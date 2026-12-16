@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v1.16</title>
-<meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
+<title>Fractionné Home Trainer v1.0</title>
+<meta name="claude:search" content="Application tablette de fractionné vélo : séances XML, home trainer Bluetooth FTMS en mode ERG (Wahoo KICKR CORE 2), puissance, cadence, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -64,7 +64,7 @@ svg{width:100%;height:110px;display:block}
 .end-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #49616b;padding-bottom:12px}
 .end-heading h2{font-size:clamp(24px,3vw,36px);margin:0}
 .end-heading p{margin:0;color:#b8cbd2;text-align:right}
-.result-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 20px}
+.result-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 20px}
 .result-metrics .metric{background:#203640;border-radius:12px;padding:12px 8px;min-height:88px}
 .result-metrics .metric span{color:#b8cbd2;font-size:clamp(13px,1.3vw,17px)}
 .result-metrics .metric strong{font-size:clamp(24px,3vw,38px);white-space:normal}
@@ -216,10 +216,10 @@ body.ending .end-actions{background:var(--card)}
 </head>
 <body>
 <main>
-<h1>Fractionné Run500 <small>v1.16</small></h1>
+<h1>Fractionné Home Trainer <small>v1.0</small></h1>
 <button id="installApp" hidden>Installer l’application</button>
 <div id="edit">
- <section><button id="bt">Connecter le tapis</button> <label style="display:inline"><input id="ctl" type="checkbox" checked style="min-height:0;width:auto"> Régler le tapis automatiquement</label><p id="bts" role="status">Tapis non connecté</p></section>
+ <section><button id="bt">Connecter le home trainer</button> <label style="display:inline"><input id="ctl" type="checkbox" checked style="min-height:0;width:auto"> Piloter la puissance automatiquement (mode ERG)</label><p id="bts" role="status">Home trainer non connecté</p></section>
  <section><button id="hrConnect">Connecter la ceinture Garmin HRM</button><p id="hrStatus" role="status">Ceinture cardio non connectée</p></section>
  <section class="picker-section">
   <div class="picker-heading"><h2>Choisir une séance</h2><span class="picker-count" id="trainingCount"></span></div>
@@ -240,25 +240,25 @@ body.ending .end-actions{background:var(--card)}
   <div id="previewContent" hidden>
    <div id="sum" class="metrics program-summary">
     <div class="metric"><span>Durée totale</span><strong id="programTime"></strong></div>
-    <div class="metric"><span>Distance estimée</span><strong id="programDistance"></strong></div>
-    <div class="metric"><span>Dénivelé cumulé</span><strong id="programElevation"></strong></div>
+    <div class="metric"><span>Puissance moyenne</span><strong id="programDistance"></strong></div>
+    <div class="metric"><span>Travail</span><strong id="programElevation"></strong></div>
    </div>
    <div id="previewPlot"></div>
-   <div class="preview-legend"><span><i></i>Vitesse (km/h)</span><span id="previewElevationLegend"><i class="elevation-key"></i>Dénivelé cumulé (m)</span><span id="previewGradeLegend"><i class="grade-key"></i>Pente programmée (%)</span></div>
+   <div class="preview-legend"><span><i></i>Puissance cible (W)</span><span id="previewElevationLegend"><i class="elevation-key"></i>Travail cumulé (kJ)</span><span id="previewGradeLegend"><i class="grade-key"></i>Cadence cible (tr/min)</span></div>
    <div class="preview-options">
-    <label><input id="previewElevation" type="checkbox" checked> Dénivelé cumulé</label>
-    <label><input id="previewGrade" type="checkbox" checked> Pente programmée en barres</label>
+    <label><input id="previewElevation" type="checkbox"> Travail cumulé</label>
+    <label><input id="previewGrade" type="checkbox" checked> Cadence cible en barres</label>
    </div>
   </div>
  </div></section>
  <button class="go" id="start" disabled>Démarrer la séance</button>
  <div id="programEditor" hidden>
- <section><details class="program-editor"><summary>Programme</summary><div class="row head"><span>Étape</span><span>Durée (min:s)</span><span>km/h</span><span>Pente %</span><span></span></div><div id="rows"></div>
+ <section><details class="program-editor"><summary>Programme</summary><div class="row head"><span>Étape</span><span>Durée (min:s)</span><span>Watts</span><span>Cadence tr/min</span><span></span></div><div id="rows"></div>
   <button id="add">Ajouter une étape</button> <button id="clear">Tout effacer</button>
  <h3>Ajouter des intervalles</h3><div class="flex">
   <label>Répétitions<input id="n" type="number" value="6"></label>
-  <label>Effort<input id="ed" value="1:00"></label><label>km/h<input id="es" type="number" value="15" step="0.1"></label><label>Pente %<input id="ei" type="number" value="2" step="0.5"></label>
-  <label>Récup<input id="rd" value="1:30"></label><label>km/h<input id="rs" type="number" value="9" step="0.1"></label><label>Pente %<input id="ri" type="number" value="1" step="0.5"></label>
+  <label>Effort<input id="ed" value="1:00"></label><label>Watts<input id="es" type="number" value="250" step="5" min="0" max="1800"></label><label>Cadence tr/min<input id="ei" type="number" value="95" step="1" min="0" max="200"></label>
+  <label>Récup<input id="rd" value="1:30"></label><label>Watts<input id="rs" type="number" value="120" step="5" min="0" max="1800"></label><label>Cadence tr/min<input id="ri" type="number" value="85" step="1" min="0" max="200"></label>
   <button id="rep">Ajouter</button></div></details></section>
  <section><div class="program-actions"><label>Nom de la séance<input id="name"></label><button id="save">Enregistrer la séance</button></div><p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p></section>
  </div>
@@ -268,30 +268,28 @@ body.ending .end-actions{background:var(--card)}
    <select id="voiceLead"><option value="3">3 secondes avant</option><option value="5" selected>5 secondes avant</option><option value="10">10 secondes avant</option></select>
   </label><span id="voiceStatus" role="status"></span>
  </div></section>
- <section><label><span><input id="gps" type="checkbox" checked style="min-height:0"> Ajouter une piste virtuelle de 400 m (aide Strava à garder le dénivelé)</span></label>
-  <label>Position de la piste · Stade Jouhanisson, Le Quesnoy (latitude, longitude)<input id="pos" value="50.24522, 3.64779" style="width:260px"></label></section>
 </div>
 <div id="run" hidden>
  <section class="run-timer"><h2 id="step" style="text-align:center"></h2><div class="big" id="left"></div></section>
  <section class="run-plot-card"><h2>Profil de la séance</h2><div id="runPlot" class="run-plot"></div>
-  <div class="legend"><span><i></i>Vitesse (km/h)</span><span><i class="grade-key"></i>Pente (%)</span><span><i class="play-key"></i>Vous êtes ici</span></div></section>
+  <div class="legend"><span><i></i>Puissance cible (W)</span><span><i class="grade-key"></i>Cadence cible (tr/min)</span><span><i class="play-key"></i>Vous êtes ici</span></div></section>
  <section class="run-values current-values" aria-label="Étape actuelle">
   <div class="run-value-grid">
-   <div class="run-value"><span>Vitesse (km/h)</span><strong id="spd"></strong><small id="pace"></small></div>
-   <div class="run-value"><span>Pente (%)</span><strong id="inc"></strong></div>
+   <div class="run-value"><span>Puissance cible (W)</span><strong id="spd"></strong><small id="pace"></small></div>
+   <div class="run-value"><span>Cadence cible (tr/min)</span><strong id="inc"></strong><small id="cadenceNow"></small></div>
   </div>
  </section>
  <section class="run-values next-step" id="nextStep" aria-label="Étape suivante">
   <div class="next-step-name" id="next"></div>
   <div class="run-value-grid" id="nextValues">
-   <div class="run-value"><span>Vitesse (km/h)</span><strong id="nextSpeed"></strong></div>
-   <div class="run-value"><span>Pente (%)</span><strong id="nextIncline"></strong></div>
+   <div class="run-value"><span>Puissance (W)</span><strong id="nextSpeed"></strong></div>
+   <div class="run-value"><span>Cadence (tr/min)</span><strong id="nextIncline"></strong></div>
   </div>
  </section>
  <section id="metrics" class="metrics run-metrics">
   <div class="metric"><span>Temps total</span><strong id="elapsed"></strong></div>
   <div class="metric"><span>Distance</span><strong id="distance"></strong></div>
-  <div class="metric"><span>Dénivelé cumulé</span><strong id="elevation"></strong></div>
+  <div class="metric"><span>Travail</span><strong id="elevation"></strong></div>
   <div class="metric"><span>Fréquence cardiaque</span><strong id="heartRate">—</strong></div>
   <p class="stats" id="meas"></p>
  </section>
@@ -305,14 +303,16 @@ body.ending .end-actions{background:var(--card)}
   <div class="end-heading"><h2>Séance terminée</h2><p id="resultName"></p></div>
   <div class="metrics result-metrics">
    <div class="metric"><span>Temps total</span><strong id="resultTime"></strong></div>
-   <div class="metric"><span>Odomètre total</span><strong id="resultDistance"></strong></div>
-   <div class="metric"><span>Dénivelé cumulé</span><strong id="resultElevation"></strong></div>
-   <div class="metric"><span>Allure moyenne</span><strong id="resultAvgPace"></strong></div>
+   <div class="metric"><span>Distance</span><strong id="resultDistance"></strong></div>
+   <div class="metric"><span>Travail</span><strong id="resultElevation"></strong></div>
+   <div class="metric"><span>Puissance moyenne</span><strong id="resultAvgPace"></strong></div>
+   <div class="metric"><span>Puissance max.</span><strong id="resultMaxPower"></strong></div>
+   <div class="metric"><span>Cadence moyenne</span><strong id="resultAvgCadence"></strong></div>
    <div class="metric"><span>FC moyenne</span><strong id="resultAvgHeartRate"></strong></div>
    <div class="metric"><span>FC max.</span><strong id="resultMaxHeartRate"></strong></div>
   </div>
   <div class="result-chart"><h3>Profil de la séance</h3><label class="hr-toggle"><input id="showHr" type="checkbox"> Afficher la fréquence cardiaque</label><div id="resultPlot"></div>
-   <div class="result-legend"><span><i></i>Vitesse (km/h)</span><span><i class="elevation-key"></i>Dénivelé cumulé (m)</span><span id="heartLegend" hidden><i class="heart-key"></i>Fréquence cardiaque (bpm)</span></div>
+   <div class="result-legend"><span><i></i>Puissance (W)</span><span><i class="elevation-key"></i>Cadence (tr/min)</span><span id="heartLegend" hidden><i class="heart-key"></i>Fréquence cardiaque (bpm)</span></div>
    <p id="heartPlotStatus" role="status" style="text-align:center"></p>
   </div>
  </section>
@@ -324,25 +324,40 @@ body.ending .end-actions{background:var(--card)}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// Préfixe « ht. » : la page partage son origine (mikyfaz59.github.io) avec l'appli tapis.
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ht.'+k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem('ht.'+k,JSON.stringify(v))}catch{}};
 const sec=t=>{const p=String(t).replace(',','.').split(':').map(Number);return Math.max(0,Math.round(p.length>1?p[0]*60+p[1]:p[0]*60))||0};
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const pace=v=>v>0?mmss(Math.round(3600/v))+' /km':'arrêt';
-const mk=(name,d,s,i)=>({name,d,s:+s,i:+i});
+const MAX_POWER=1800,MAX_CADENCE=200;
+const clampPower=w=>Math.min(MAX_POWER,Math.max(0,Math.round(+w||0)));
+const clampCadence=c=>Math.min(MAX_CADENCE,Math.max(0,Math.round(+c||0)));
+const mk=(name,d,w,c)=>({name,d,w:clampPower(w),c:clampCadence(c)});
+const watts=w=>`${Math.round(w)} W`;
+const kj=j=>`${Math.round(j/1000)} kJ`;
 let prog=[],editing=false,selectedName=null,baseline='';
 let lib=Object.assign(Object.create(null),load('lib',{}));
-const legacyDraft=load('prog',null);
+// Reprise unique des séances de l'ancienne version de Home-Trainer-ERG.
+if(localStorage.getItem('ht.lib')===null){
+ try{
+  const old=JSON.parse(localStorage.getItem('home-trainer-erg-workouts-v1')||'[]');
+  if(Array.isArray(old))old.forEach(item=>{
+   if(item&&typeof item.name==='string'&&Array.isArray(item.steps)&&item.name.trim()&&!Object.hasOwn(lib,item.name.trim()))
+    lib[item.name.trim()]=item.steps.map(p=>mk(String(p.name||'Étape'),mmss(+p.seconds||0),p.watts,p.cadence)).filter(p=>sec(p.d)>0)
+  });
+  if(Object.keys(lib).length)store('lib',lib)
+ }catch{}
+}
 let pendingDraft=load('trainingDraft',null);
-if(!pendingDraft||!Array.isArray(pendingDraft.steps))pendingDraft=Array.isArray(legacyDraft)&&legacyDraft.length?{steps:legacyDraft,name:'Ma séance',selectedName:null}:null;
+if(!pendingDraft||!Array.isArray(pendingDraft.steps))pendingDraft=null;
 const snapshot=()=>JSON.stringify([$('name').value,prog]);
 function persistDraft(){
  const draft={steps:structuredClone(prog),name:$('name').value,selectedName};
- try{localStorage.setItem('trainingDraft',JSON.stringify(draft));pendingDraft=draft;$('resumeDraft').hidden=false;return true}
+ try{localStorage.setItem('ht.trainingDraft',JSON.stringify(draft));pendingDraft=draft;$('resumeDraft').hidden=false;return true}
  catch{$('editorStatus').textContent='Impossible de sauvegarder le brouillon sur cet appareil.';return false}
 }
 function persistLibrary(next){
- try{localStorage.setItem('lib',JSON.stringify(next));lib=next;return true}
+ try{localStorage.setItem('ht.lib',JSON.stringify(next));lib=next;return true}
  catch{$('importStatus').textContent='Impossible d’enregistrer les séances sur cet appareil.';return false}
 }
 function mayLeaveEditor(resuming=false){
@@ -361,12 +376,13 @@ function beginEditor(steps,name,source){
  $('programEditor').hidden=false;$('editorStatus').textContent='';$('importStatus').textContent='';
  baseline=snapshot();rows(false);saved()
 }
+const fieldLabels={name:'Nom de l’étape',d:'Durée',w:'Puissance cible en watts',c:'Cadence cible en tours par minute (0 = aucune)'};
 function rows(saveDraft=true){
  $('rows').innerHTML='';
  prog.forEach((st,k)=>{const r=document.createElement('div');r.className='row';
-  ['name','d','s','i'].forEach(f=>{const e=document.createElement('input');e.value=st[f];e.setAttribute('aria-label',f);
-   if(f=='s'||f=='i'){e.type='number';e.step=f=='s'?0.1:0.5}
-   e.onchange=()=>{st[f]=f=='s'||f=='i'?+e.value:e.value;sum();if(f=='s'||f=='i')e.value=st[f]};r.append(e)});
+  ['name','d','w','c'].forEach(f=>{const e=document.createElement('input');e.value=st[f];e.setAttribute('aria-label',fieldLabels[f]);
+   if(f=='w'||f=='c'){e.type='number';e.step=f=='w'?5:1;e.min=0;e.max=f=='w'?MAX_POWER:MAX_CADENCE}
+   e.onchange=()=>{st[f]=f=='w'?clampPower(e.value):f=='c'?clampCadence(e.value):e.value;sum();if(f=='w'||f=='c')e.value=st[f]};r.append(e)});
   const actions=document.createElement('div');actions.className='row-actions';
   const duplicate=document.createElement('button');duplicate.textContent='⧉';duplicate.title='Dupliquer cette étape';duplicate.setAttribute('aria-label','Dupliquer cette étape');duplicate.onclick=()=>{prog.splice(k+1,0,structuredClone(st));rows()};actions.append(duplicate);
   const up=document.createElement('button');up.textContent='↑';up.title='Déplacer vers le haut';up.setAttribute('aria-label','Déplacer vers le haut');up.disabled=k===0;up.onclick=()=>{[prog[k-1],prog[k]]=[prog[k],prog[k-1]];rows()};actions.append(up);
@@ -374,16 +390,21 @@ function rows(saveDraft=true){
   const remove=document.createElement('button');remove.textContent='×';remove.title='Supprimer cette étape';remove.setAttribute('aria-label','Supprimer cette étape');remove.onclick=()=>{prog.splice(k,1);rows()};actions.append(remove);
   r.append(actions);$('rows').append(r)});
  sum(saveDraft)}
+function programTotals(steps){
+ let T=0,W=0;steps.forEach(p=>{const t=sec(p.d);T+=t;W+=(+p.w||0)*t});
+ return {T,W,avg:T?W/T:0}
+}
 function sum(saveDraft=true){
  $('exportStatus').textContent='';
- let T=0,D=0,U=0;prog.forEach(p=>{p.s=Math.min(16,Math.max(0,+p.s||0));p.i=Math.min(10,Math.max(0,+p.i||0));const t=sec(p.d),d=p.s/3.6*t;T+=t;D+=d;U+=d*Math.max(0,p.i)/100});
+ prog.forEach(p=>{p.w=clampPower(p.w);p.c=clampCadence(p.c)});
+ const {T,W,avg}=programTotals(prog);
  if(editing&&saveDraft)persistDraft();
  $('programTime').textContent=mmss(T);
- $('programDistance').textContent=(D/1000).toFixed(2)+' km';
- $('programElevation').textContent=`D+ ${Math.round(U)} m`;
+ $('programDistance').textContent=watts(avg);
+ $('programElevation').textContent=kj(W);
  $('start').disabled=!editing||T===0;
  drawPreviewPlot()}
-$('add').onclick=()=>{prog.push(mk('Étape','2:00',10,1));rows()};
+$('add').onclick=()=>{prog.push(mk('Étape','2:00',150,85));rows()};
 $('clear').onclick=()=>{prog=[];rows()};
 $('rep').onclick=()=>{for(let k=1;k<=+$('n').value;k++)prog.push(mk('Effort '+k,$('ed').value,$('es').value,$('ei').value),mk('Récup '+k,$('rd').value,$('rs').value,$('ri').value));rows()};
 function saved(){
@@ -396,9 +417,8 @@ function saved(){
  $('resumeDraft').hidden=!pendingDraft;renderTrainingList()
 }
 function trainingSummary(steps){
- let duration=0,distance=0;
- steps.forEach(p=>{const t=sec(p.d);duration+=t;distance+=(+p.s||0)/3.6*t});
- return [String(steps.length),mmss(duration),(distance/1000).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+'\u00a0km']
+ const {T,avg}=programTotals(steps);
+ return [String(steps.length),mmss(T),watts(avg)]
 }
 function renderTrainingList(){
  const list=$('trainingList'),query=$('trainingSearch').value.trim().toLocaleLowerCase('fr');
@@ -417,7 +437,7 @@ function renderTrainingList(){
   const meta=document.createElement('span');meta.className='training-card-meta';
   trainingSummary(lib[n]).forEach((value,i)=>{
    const item=document.createElement('span'),label=document.createElement('span'),number=document.createElement('strong');
-   label.textContent=['Étapes','Durée','Odomètre'][i];number.textContent=value;item.append(label,number);meta.append(item)
+   label.textContent=['Étapes','Durée','Puiss. moy.'][i];number.textContent=value;item.append(label,number);meta.append(item)
   });
   button.append(title,meta);button.onclick=()=>selectTraining(n);
   list.append(button)
@@ -473,19 +493,19 @@ $('name').oninput=()=>{$('exportStatus').textContent='';$('editorStatus').textCo
 $('exportXml').onclick=()=>{
  $('importStatus').textContent='';
  if(!editing){$('exportStatus').textContent='Sélectionnez ou créez une séance avant l’export.';return}
- const title=$('name').value.trim()||'Séance',invalidXml=/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
+ const title=$('name').value.trim()||'Séance',invalidXml=/[^\x09\x0A\x0D\x20-퟿-�\u{10000}-\u{10FFFF}]/u;
  if(invalidXml.test(title)){ $('exportStatus').textContent='Le nom de la séance contient un caractère interdit en XML.';return }
  if(!prog.length){$('exportStatus').textContent='Ajoutez au moins une étape avant l’export.';return}
- const doc=document.implementation.createDocument('','run500-workout');
+ const doc=document.implementation.createDocument('','hometrainer-workout');
  doc.documentElement.setAttribute('name',title);
  for(const [index,step] of prog.entries()){
   const duration=sec(step.d),name=String(step.name);
   if(!Number.isSafeInteger(duration)||duration<=0){$('exportStatus').textContent=`Durée invalide à l’étape ${index+1} : indiquez une durée supérieure à zéro.`;return}
   if(invalidXml.test(name)){$('exportStatus').textContent=`Le nom de l’étape ${index+1} contient un caractère interdit en XML.`;return}
-  if(!Number.isFinite(step.s)||step.s<0||step.s>16||!Number.isFinite(step.i)||step.i<0||step.i>10){$('exportStatus').textContent=`Vitesse ou pente invalide à l’étape ${index+1}.`;return}
+  if(!Number.isInteger(step.w)||step.w<0||step.w>MAX_POWER||!Number.isInteger(step.c)||step.c<0||step.c>MAX_CADENCE){$('exportStatus').textContent=`Puissance ou cadence invalide à l’étape ${index+1}.`;return}
   const row=doc.createElement('row'),event=doc.createElement('textevent');
   const h=String(Math.floor(duration/3600)).padStart(2,'0'),m=String(Math.floor(duration%3600/60)).padStart(2,'0'),s=String(duration%60).padStart(2,'0');
-  row.setAttribute('duration',`${h}:${m}:${s}`);row.setAttribute('speed',step.s);row.setAttribute('inclination',step.i);
+  row.setAttribute('duration',`${h}:${m}:${s}`);row.setAttribute('power',step.w);row.setAttribute('cadence',step.c);
   event.setAttribute('message',name);row.append(event);doc.documentElement.append(row)
  }
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(doc);
@@ -500,20 +520,21 @@ $('xmlFile').onchange=async e=>{
  try{
   const doc=new DOMParser().parseFromString(await file.text(),'application/xml');
   if(doc.querySelector('parsererror'))throw Error('Le fichier XML est mal formé.');
+  if(doc.documentElement.tagName==='run500-workout')throw Error('Ce fichier est une séance tapis (vitesse et pente) : il ne peut pas être importé ici.');
   const entries=[...doc.getElementsByTagName('row')];
   if(!entries.length)throw Error('Aucune étape <row> trouvée dans le fichier XML.');
   const imported=entries.map((row,index)=>{
    const duration=row.getAttribute('duration')||'',parts=duration.split(':').map(Number);
    if(!/^\d{2,}:[0-5]\d:[0-5]\d$/.test(duration)||parts.length!==3)throw Error(`Durée invalide à l’étape ${index+1}.`);
    const t=parts[0]*3600+parts[1]*60+parts[2];
-   const speedRaw=row.getAttribute('speed'),inclinationRaw=row.getAttribute('inclination');
-   const speed=Number(speedRaw?.replace(',','.')),inclination=Number(inclinationRaw?.replace(',','.'));
-   if(!t||speedRaw===null||inclinationRaw===null||!Number.isFinite(speed)||speed<0||speed>16||!Number.isFinite(inclination)||inclination<0||inclination>10)
-    throw Error(`Vitesse, pente ou durée hors limites à l’étape ${index+1}.`);
+   const powerRaw=row.getAttribute('power'),cadenceRaw=row.getAttribute('cadence');
+   const power=Number(powerRaw?.replace(',','.')),cadence=cadenceRaw===null?0:Number(cadenceRaw.replace(',','.'));
+   if(!t||powerRaw===null||!Number.isFinite(power)||power<0||power>MAX_POWER||!Number.isFinite(cadence)||cadence<0||cadence>MAX_CADENCE)
+    throw Error(`Puissance, cadence ou durée hors limites à l’étape ${index+1}.`);
    const label=row.querySelector('textevent')?.getAttribute('message')??`Étape ${index+1}`;
-   return mk(label,mmss(t),speed,inclination)
+   return mk(label,mmss(t),power,cadence)
   });
-  const name=(doc.documentElement.tagName==='run500-workout'?doc.documentElement.getAttribute('name')?.trim():'')||file.name.replace(/\.xml$/i,'').trim()||'Séance importée';
+  const name=(doc.documentElement.tagName==='hometrainer-workout'?doc.documentElement.getAttribute('name')?.trim():'')||file.name.replace(/\.xml$/i,'').trim()||'Séance importée';
   if(!mayLeaveEditor())return;
   if(Object.hasOwn(lib,name)&&!confirm(`Une séance « ${name} » existe déjà. La remplacer par le fichier importé ?`))return;
   const next=Object.assign(Object.create(null),lib);next[name]=imported;
@@ -524,29 +545,54 @@ $('xmlFile').onchange=async e=>{
  }catch(err){$('importStatus').textContent=err.message||'Impossible de lire ce fichier XML.'}
  finally{e.target.value=''}
 };
+// Bluetooth FTMS : service Fitness Machine 0x1826, Indoor Bike Data 0x2AD2, point de contrôle 0x2AD9.
 let cp=null,M=null,Q=Promise.resolve();
 let hrDevice=null,hrBpm=null,hrAt=0;
 const status=t=>$('bts').textContent=t;
-const cmd=bytes=>{if(!cp)return;Q=Q.then(()=>cp.writeValueWithResponse(new Uint8Array(bytes))).catch(()=>status('Le tapis a refusé une commande : réglez-le à la main.'))};
-function send(){if(!cp||!S||!$('ctl').checked)return;const p=S.q[S.k],v=Math.round(p.s*100),i=Math.round(p.i*10);if(v>0)cmd([2,v&255,v>>8]);cmd([3,i&255,(i>>8)&255])}
-function stopTreadmill(){
+const cmd=bytes=>{if(!cp)return;Q=Q.then(()=>cp.writeValueWithResponse(new Uint8Array(bytes))).catch(()=>status('Le home trainer a refusé une commande : vérifiez sa résistance.'))};
+const ftmsNames={0:'prise de contrôle',4:'résistance',5:'puissance cible',7:'démarrage',8:'arrêt ou pause'};
+function controlResponse(e){
+ const v=e.target.value;if(v.byteLength<3||v.getUint8(0)!==0x80)return;
+ const code=v.getUint8(2);
+ if(code!==1)status(`Le home trainer a refusé la commande « ${ftmsNames[v.getUint8(1)]||'FTMS'} » (code ${code}) : vérifiez sa résistance.`)
+}
+const autoControl=()=>cp&&$('ctl').checked;
+function send(){
+ if(!autoControl()||!S)return;
+ const w=S.q[S.k].w;
+ // 0 W : roue libre, on relâche le mode ERG (résistance minimale).
+ if(w>0)cmd([5,w&255,w>>8]);else cmd([4,0])
+}
+function startTrainer(){if(autoControl()){cmd([0]);cmd([7])}}
+function pauseTrainer(paused){if(!autoControl())return;if(paused)cmd([8,2]);else{cmd([7]);send()}}
+function stopTrainer(){
  if(!cp){
-  if($('bts').textContent.includes('lecture seule'))status('Tapis connecté en lecture seule : arrêtez-le manuellement.');
+  if($('bts').textContent.includes('lecture seule'))status('Home trainer connecté en lecture seule : la résistance n’a pas été relâchée.');
   return
  }
- if(!$('ctl').checked){status('Séance terminée : arrêtez le tapis manuellement (réglage automatique désactivé).');return}
- cmd([8,1]);status('Commande d’arrêt envoyée au tapis.')
+ if(!$('ctl').checked){status('Séance terminée (pilotage automatique désactivé).');return}
+ cmd([8,1]);status('Commande d’arrêt envoyée au home trainer.')
 }
-function data(e){const d=e.target.value,f=d.getUint16(0,true);let o=2;const m={...M,t:Date.now()};
- if(!(f&1)){m.v=d.getUint16(o,true)/100;o+=2}if(f&2)o+=2;if(f&4)o+=3;if(f&8)m.i=d.getInt16(o,true)/10;M=m}
+function data(e){
+ const d=e.target.value;if(d.byteLength<2)return;
+ const f=d.getUint16(0,true),m={...M,t:Date.now()};let o=2;
+ const has=n=>o+n<=d.byteLength;
+ if(!(f&1)){if(!has(2))return;m.v=d.getUint16(o,true)/100;o+=2}
+ if(f&2)o+=2;
+ if(f&4){if(!has(2))return;m.c=d.getUint16(o,true)/2;o+=2}
+ if(f&8)o+=2;if(f&16)o+=3;if(f&32)o+=2;
+ if(f&64){if(!has(2))return;m.w=Math.max(0,d.getInt16(o,true))}
+ M=m
+}
 const fresh=()=>M&&Date.now()-M.t<3000?M:null;
 $('bt').onclick=async()=>{if(!navigator.bluetooth){status('Bluetooth indisponible : ouvrez la page dans Chrome, en https.');return}
  try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]}]});status('Connexion…');
-  const sv=await(await dev.gatt.connect()).getPrimaryService(0x1826),td=await sv.getCharacteristic(0x2ACD);
-  td.addEventListener('characteristicvaluechanged',data);await td.startNotifications();
-  dev.addEventListener('gattserverdisconnected',()=>{cp=null;M=null;status('Tapis déconnecté')});
-  try{const c=await sv.getCharacteristic(0x2AD9);await c.startNotifications();cp=c;cmd([0])}catch{cp=null}
-  status('Connecté à '+dev.name+(cp?'':' (lecture seule)'))}catch(e){status('Connexion impossible : '+e.message)}};
+  const sv=await(await dev.gatt.connect()).getPrimaryService(0x1826),bd=await sv.getCharacteristic(0x2AD2);
+  bd.addEventListener('characteristicvaluechanged',data);await bd.startNotifications();
+  dev.addEventListener('gattserverdisconnected',()=>{cp=null;M=null;status('Home trainer déconnecté : vérifiez sa résistance.')});
+  try{const c=await sv.getCharacteristic(0x2AD9);c.addEventListener('characteristicvaluechanged',controlResponse);await c.startNotifications();cp=c;cmd([0]);if(S){startTrainer();if(!S.paused)send()}}catch{cp=null}
+  status('Connecté à '+(dev.name||'home trainer')+(cp?'':' (lecture seule)'))}catch(e){status('Connexion impossible : '+e.message)}};
+$('ctl').onchange=()=>{if(!S||!cp)return;if($('ctl').checked){startTrainer();if(!S.paused)send()}else{cmd([4,0]);status('Pilotage désactivé : résistance relâchée, réglez le home trainer à la main.')}};
 function heartRateData(e){
  const data=e.target.value,flags=data.getUint8(0),bpm=flags&1?data.getUint16(1,true):data.getUint8(1);
  if(!bpm)return;
@@ -576,7 +622,8 @@ let S=null,timer,ac,lock;
 function speakSegment(p,prefix='Prochain segment'){
  if(!$('voiceEnabled').checked||!('speechSynthesis'in window))return;
  speechSynthesis.cancel();
- const text=`${prefix} : ${p.name}, ${spokenDuration(p.t)}, ${p.s} kilomètres heure, pente ${p.i} pour cent.`;
+ const effort=p.w>0?`${p.w} watts`:'roue libre',cadence=p.c>0?`, cadence ${p.c} tours par minute`:'';
+ const text=`${prefix} : ${p.name}, ${spokenDuration(p.t)}, ${effort}${cadence}.`;
  const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=1;
  speechSynthesis.speak(utterance)
 }
@@ -592,27 +639,29 @@ function voicePause(paused){if('speechSynthesis'in window)paused?speechSynthesis
 const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden)wake()});
 const view=v=>{['edit','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.toggle('running',v==='run');document.body.classList.toggle('ending',v==='end')};
+const powerScale=values=>Math.max(100,Math.ceil(Math.max(0,...values)/50)*50);
+const cadenceScale=values=>Math.max(120,Math.ceil(Math.max(0,...values)/20)*20);
 function buildRunPlot(){
  const total=S.q.reduce((t,p)=>t+p.t,0),left=75,width=850,top=40,base=325,height=base-top;
- const maxSpeed=Math.max(16,Math.ceil(Math.max(...S.q.map(p=>p.s))/4)*4);
- const maxGrade=Math.max(10,Math.ceil(Math.max(...S.q.map(p=>p.i))/2)*2);
+ const maxPower=powerScale(S.q.map(p=>p.w*1.1));
+ const maxCadence=cadenceScale(S.q.map(p=>p.c));
  let elapsed=0,path='',bars='';
  S.q.forEach(p=>{
   const x1=left+elapsed/total*width;elapsed+=p.t;
-  const x2=left+elapsed/total*width,y=base-p.s/maxSpeed*height,h=p.i/maxGrade*height;
+  const x2=left+elapsed/total*width,y=base-p.w/maxPower*height,h=p.c/maxCadence*height;
   path+=path?` V${y} H${x2}`:`M${x1} ${y} H${x2}`;
-  if(p.i>0)bars+=`<rect x="${x1+1}" y="${base-h}" width="${Math.max(x2-x1-2,1)}" height="${h}" fill="var(--grade)" fill-opacity=".4" stroke="var(--grade)" vector-effect="non-scaling-stroke"/>`;
+  if(p.c>0)bars+=`<rect x="${x1+1}" y="${base-h}" width="${Math.max(x2-x1-2,1)}" height="${h}" fill="var(--grade)" fill-opacity=".4" stroke="var(--grade)" vector-effect="non-scaling-stroke"/>`;
  });
  const grid=Array.from({length:5},(_,i)=>{
-  const y=base-i/4*height,x=left+i/4*width,grade=maxGrade*i/4;
+  const y=base-i/4*height,x=left+i/4*width;
   return `<line x1="${left}" y1="${y}" x2="${left+width}" y2="${y}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>
-   <text x="${left-10}" y="${y+5}" text-anchor="end" fill="var(--speed)">${maxSpeed*i/4}</text>
-   <text x="${left+width+10}" y="${y+5}" fill="var(--grade)">${Number.isInteger(grade)?grade:grade.toFixed(1)}</text>
+   <text x="${left-10}" y="${y+5}" text-anchor="end" fill="var(--speed)">${Math.round(maxPower*i/4)}</text>
+   <text x="${left+width+10}" y="${y+5}" fill="var(--grade)">${Math.round(maxCadence*i/4)}</text>
    <text x="${x}" y="${base+25}" text-anchor="middle" fill="var(--mut)">${mmss(total*i/4)}</text>`
  }).join('');
- $('runPlot').innerHTML=`<svg viewBox="0 0 1000 390" preserveAspectRatio="none" role="img" aria-label="Graphique de la vitesse et de la pente prévue pendant la séance">
-  <text x="${left}" y="22" fill="var(--speed)" font-weight="700">Vitesse (km/h)</text>
-  <text x="${left+width}" y="22" text-anchor="end" fill="var(--grade)" font-weight="700">Pente (%)</text>
+ $('runPlot').innerHTML=`<svg viewBox="0 0 1000 390" preserveAspectRatio="none" role="img" aria-label="Graphique de la puissance et de la cadence cibles pendant la séance">
+  <text x="${left}" y="22" fill="var(--speed)" font-weight="700">Puissance (W)</text>
+  <text x="${left+width}" y="22" text-anchor="end" fill="var(--grade)" font-weight="700">Cadence (tr/min)</text>
   ${grid}
   <line x1="${left}" y1="${top}" x2="${left}" y2="${base}" stroke="var(--speed)" vector-effect="non-scaling-stroke"/>
   <line x1="${left+width}" y1="${top}" x2="${left+width}" y2="${base}" stroke="var(--grade)" vector-effect="non-scaling-stroke"/>
@@ -629,17 +678,17 @@ $('start').onclick=()=>{
  const q=prog.map(p=>({...p,t:sec(p.d)})).filter(p=>p.t);if(!q.length)return;
  try{ac=new AudioContext()}catch{}
  S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,name:$('name').value.trim()||'Séance'};
- lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()};
-function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0})}
+ startTrainer();lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()};
+function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,U:0})}
 function point(){
- const measured=fresh(),speed=S.paused?0:(measured?.v??S.q[Math.min(S.k,S.q.length-1)].s)/3.6;
- S.pts.push({time:S.clock,elapsed:S.T,d:S.D,a:100+S.U,e:S.U,v:speed,hr:freshHeartRate(),paused:S.paused})
+ const m=S.paused?null:fresh(),target=S.q[Math.min(S.k,S.q.length-1)].w;
+ S.pts.push({time:S.clock,elapsed:S.T,d:S.D,e:S.U,v:S.paused?0:(m?.v??0)/3.6,w:S.paused?0:(m?.w??null),c:S.paused?0:(m?.c??null),wt:S.paused?0:target,hr:freshHeartRate(),paused:S.paused})
 }
 function tick(){
  if(!S)return;
  const now=Date.now();let dt=(now-S.last)/1000;S.last=now;if(S.paused){S.clock+=dt*1000;return}
- while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=fresh(),d=(m?.v??p.s)/3.6*h,L=S.laps.at(-1),before=p.t-S.el;
-  S.clock+=h*1000;S.el+=h;S.T+=h;S.D+=d;S.U+=d*Math.max(0,m?.i??p.i)/100;L.T+=h;L.D+=d;dt-=h;
+ while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=fresh(),d=(m?.v??0)/3.6*h,work=(m?.w??p.w)*h,L=S.laps.at(-1);
+  S.clock+=h*1000;S.el+=h;S.T+=h;S.D+=d;S.U+=work;L.T+=h;L.D+=d;L.U+=work;dt-=h;
   const upcoming=S.q[S.k+1],lead=+$('voiceLead').value;
   if(upcoming&&!S.announcedNext&&p.t-S.el<=lead){speakSegment(upcoming);S.announcedNext=true}
   if(S.clock-S.pts.at(-1).time>=999)point();
@@ -650,19 +699,22 @@ function advance(){
  if(upcoming&&!S.announcedNext)speakSegment(upcoming);
  S.k++;S.el=0;S.announcedNext=false;if(S.k>=S.q.length)return finish();lap()
 }
-function draw(){const p=S.q[S.k],n=S.q[S.k+1];
+const fr=(n,d=0)=>n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function draw(){const p=S.q[S.k],n=S.q[S.k+1],m=fresh();
  $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})`;$('left').textContent=mmss(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
  $('nextStep').classList.toggle('is-last',!n);
  $('nextValues').hidden=!n;
- if(n){$('nextSpeed').textContent=n.s.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});$('nextIncline').textContent=n.i}
- $('spd').textContent=p.s.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});$('pace').textContent=pace(p.s);$('inc').textContent=p.i;
- $('elapsed').textContent=mmss(S.T);$('distance').textContent=(S.D/1000).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km';$('elevation').textContent=Math.round(S.U)+' m';
+ if(n){$('nextSpeed').textContent=n.w>0?n.w:'Libre';$('nextIncline').textContent=n.c>0?n.c:'—'}
+ $('spd').textContent=p.w>0?p.w:'Libre';$('inc').textContent=p.c>0?p.c:'—';
+ $('pace').textContent=Number.isFinite(m?.w)?`Mesurée : ${m.w} W`:'';
+ $('cadenceNow').textContent=Number.isFinite(m?.c)?`Mesurée : ${Math.round(m.c)} tr/min`:'';
+ $('elapsed').textContent=mmss(S.T);$('distance').textContent=fr(S.D/1000,2)+' km';$('elevation').textContent=kj(S.U);
  $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
- const m=fresh();$('meas').textContent=m?`Tapis : ${m.v??'?'} km/h, pente ${m.i??'?'} %`:'';
+ $('meas').textContent=m?`Home trainer : ${Number.isFinite(m.w)?m.w+' W':'? W'}, ${Number.isFinite(m.c)?Math.round(m.c)+' tr/min':'? tr/min'}, ${Number.isFinite(m.v)?fr(m.v,1)+' km/h':'? km/h'}`:'';
  updateRunCursor(S.q.reduce((t,step)=>t+step.t,0));
  $('pause').textContent=S.paused?'Reprendre':'Pause'}
-$('pause').onclick=()=>{tick();if(!S)return;S.paused=!S.paused;voicePause(S.paused);point();draw()};
+$('pause').onclick=()=>{tick();if(!S)return;S.paused=!S.paused;voicePause(S.paused);pauseTrainer(S.paused);point();draw()};
 $('skip').onclick=()=>{tick();if(S){advance();if(S)draw()}};
 if(matchMedia('(display-mode: fullscreen)').matches){
  $('fullscreen').hidden=true;
@@ -679,47 +731,60 @@ document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=do
 $('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null);
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
- stopTreadmill();
- result={name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,gps:$('gps').checked,pos:$('pos').value};S=null;store('result',result);showEnd()}
+ stopTrainer();
+ result={name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps};S=null;store('result',result);showEnd()}
 function resultPoints(r){
+ const num=v=>Number.isFinite(v)?v:null;
  return (r.pts||[]).map(p=>({
   t:Number.isFinite(p.elapsed)?p.elapsed:Math.max(0,(p.time-r.t0)/1000),
-  speed:Math.max(0,(+p.v||0)*3.6),
-  elevation:Math.max(0,Number.isFinite(p.e)?p.e:(+p.a||100)-100),
+  power:num(p.w)??num(p.wt),
+  measuredPower:num(p.w),
+  cadence:num(p.c),
+  work:Math.max(0,num(p.e)??0)/1000,
   heartRate:Number.isFinite(p.hr)&&p.hr>0?p.hr:null,
   paused:!!p.paused
- })).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.speed)&&Number.isFinite(p.elevation))
+ })).filter(p=>Number.isFinite(p.t))
+}
+// Trace une courbe en s'interrompant là où la mesure manque.
+function linePath(pts,value,x,y){
+ let out='',open=false;
+ pts.forEach(p=>{const v=value(p);if(v===null){open=false;return}out+=`${open?'L':'M'}${x(p.t).toFixed(1)} ${y(v).toFixed(1)} `;open=true});
+ return out.trim()
 }
 function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').checked,previewOptions={}){
- const showHeartRate=includeHeartRate,showElevation=target!=='previewPlot'||previewOptions.showElevation;
- const showGrade=target==='previewPlot'&&previewOptions.showGrade,gradeSegments=previewOptions.gradeSegments||[];
+ const preview=target==='previewPlot',showHeartRate=includeHeartRate;
+ // Axe secondaire : cadence mesurée (résultat) ou travail cumulé (aperçu).
+ const showSecondary=!preview||previewOptions.showElevation;
+ const showGrade=preview&&previewOptions.showGrade,gradeSegments=previewOptions.gradeSegments||[];
  const pts=resultPoints(r).filter(p=>!p.paused),total=Math.max(1,+r.T||0);
+ const secondary=p=>preview?p.work:p.cadence;
  const heartPoints=pts.filter(p=>p.heartRate!==null),hasHeartRate=heartPoints.length>0;
- const left=78,right=showHeartRate?148:showElevation&&showGrade?210:78,viewWidth=1000+right-78,top=38,bottom=62,w=viewWidth-left-right,h=390-top-bottom;
- const maxSpeed=Math.max(5,Math.ceil(Math.max(0,...pts.map(p=>p.speed))/5)*5);
- const maxElevation=Math.max(5,Math.ceil(Math.max(0,...pts.map(p=>p.elevation))/5)*5);
- const maxGrade=Math.max(2,Math.ceil(Math.max(0,...gradeSegments.map(p=>p.grade))/2)*2);
+ const left=78,right=showHeartRate?148:showSecondary&&showGrade?210:78,viewWidth=1000+right-78,top=38,bottom=62,w=viewWidth-left-right,h=390-top-bottom;
+ const maxPower=powerScale(pts.map(p=>(p.power??0)*1.1));
+ const secondaryValues=pts.map(secondary).filter(v=>v!==null);
+ const maxSecondary=preview?Math.max(50,Math.ceil(Math.max(0,...secondaryValues)/50)*50):cadenceScale(secondaryValues);
+ const maxGrade=cadenceScale(gradeSegments.map(p=>p.grade));
  const maxHeartRate=Math.max(100,Math.ceil(Math.max(0,...heartPoints.map(p=>p.heartRate))/20)*20);
  const x=t=>left+Math.min(total,Math.max(0,t))/total*w;
- const ySpeed=v=>top+h-(v/maxSpeed)*h,yElevation=v=>top+h-(v/maxElevation)*h;
+ const yPower=v=>top+h-(v/maxPower)*h,ySecondary=v=>top+h-(v/maxSecondary)*h;
  const yGrade=v=>top+h-(v/maxGrade)*h;
  const yHeartRate=v=>top+h-(v/maxHeartRate)*h;
- const speedPath=pts.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${ySpeed(p.speed).toFixed(1)}`).join(' ');
- const elevationPath=showElevation?pts.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${yElevation(p.elevation).toFixed(1)}`).join(' '):'';
+ const powerPath=linePath(pts,p=>p.power,x,yPower);
+ const secondaryPath=showSecondary?linePath(pts,secondary,x,ySecondary):'';
  const gradeBars=showGrade?gradeSegments.filter(p=>p.grade>0).map(p=>{
   const x1=x(p.start),x2=x(p.end),y=yGrade(p.grade);
   return `<rect x="${x1.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,x2-x1-2).toFixed(1)}" height="${(top+h-y).toFixed(1)}" fill="var(--plot-grade)" opacity=".5"/>`
  }).join(''):'';
- const heartRatePath=heartPoints.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${yHeartRate(p.heartRate).toFixed(1)}`).join(' ');
+ const heartRatePath=linePath(heartPoints,p=>p.heartRate,x,yHeartRate);
  const ticks=4;
  const grid=Array.from({length:ticks+1},(_,i)=>{
-  const yy=top+h-i/ticks*h,sv=maxSpeed*i/ticks,ev=maxElevation*i/ticks,tt=total*i/ticks,xx=x(tt);
+  const yy=top+h-i/ticks*h,pv=maxPower*i/ticks,sv=maxSecondary*i/ticks,tt=total*i/ticks,xx=x(tt);
   const hrLabel=showHeartRate?`<text x="${left+w+75}" y="${yy+5}" fill="var(--plot-heart)">${Math.round(maxHeartRate*i/ticks)}</text>`:'';
-  const elevationLabel=showElevation?`<text x="${left+w+10}" y="${yy+5}" fill="var(--plot-elevation)">${Math.round(ev)}</text>`:'';
-  const gradeValue=maxGrade*i/ticks,gradeLabel=showGrade?`<text x="${left+w+(showElevation?102:10)}" y="${yy+5}" fill="var(--plot-grade)">${Number.isInteger(gradeValue)?gradeValue:gradeValue.toFixed(1)}</text>`:'';
+  const secondaryLabel=showSecondary?`<text x="${left+w+10}" y="${yy+5}" fill="var(--plot-elevation)">${Math.round(sv)}</text>`:'';
+  const gradeLabel=showGrade?`<text x="${left+w+(showSecondary?102:10)}" y="${yy+5}" fill="var(--plot-grade)">${Math.round(maxGrade*i/ticks)}</text>`:'';
   return `<line x1="${left}" y1="${yy}" x2="${left+w}" y2="${yy}" stroke="var(--plot-grid)"/>
-   <text x="${left-10}" y="${yy+5}" text-anchor="end" fill="var(--plot-speed)">${Math.round(sv)}</text>
-   ${elevationLabel}${gradeLabel}
+   <text x="${left-10}" y="${yy+5}" text-anchor="end" fill="var(--plot-speed)">${Math.round(pv)}</text>
+   ${secondaryLabel}${gradeLabel}
    ${hrLabel}
    <line x1="${xx}" y1="${top+h}" x2="${xx}" y2="${top+h+5}" stroke="var(--plot-axis)"/>
    <text x="${xx}" y="${top+h+25}" text-anchor="middle" fill="var(--plot-text)">${mmss(tt)}</text>`
@@ -728,22 +793,23 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
   $('heartLegend').hidden=!showHeartRate;
   $('heartPlotStatus').textContent=showHeartRate&&!hasHeartRate?'Aucune donnée de fréquence cardiaque enregistrée pour cette séance.':''
  }else{
-  $('previewElevationLegend').hidden=!showElevation;
+  $('previewElevationLegend').hidden=!showSecondary;
   $('previewGradeLegend').hidden=!showGrade
  }
- $(target).innerHTML=`<svg viewBox="0 0 ${viewWidth} 390" role="img" aria-label="Graphique de la vitesse${showElevation?', du dénivelé cumulé':''}${showGrade?', de la pente programmée':''}${showHeartRate?' et de la fréquence cardiaque':''} en fonction du temps">
+ const secondaryTitle=preview?'Travail cumulé (kJ)':'Cadence (tr/min)';
+ $(target).innerHTML=`<svg viewBox="0 0 ${viewWidth} 390" role="img" aria-label="Graphique de la puissance${showSecondary?(preview?', du travail cumulé':', de la cadence'):''}${showGrade?', de la cadence cible':''}${showHeartRate?' et de la fréquence cardiaque':''} en fonction du temps">
   ${grid}
   <line x1="${left}" y1="${top}" x2="${left}" y2="${top+h}" stroke="var(--plot-speed)" stroke-width="2"/>
-  ${showElevation?`<line x1="${left+w}" y1="${top}" x2="${left+w}" y2="${top+h}" stroke="var(--plot-elevation)" stroke-width="2"/>`:''}
-  ${showGrade?`<line x1="${left+w+(showElevation?92:0)}" y1="${top}" x2="${left+w+(showElevation?92:0)}" y2="${top+h}" stroke="var(--plot-grade)" stroke-width="2"/>`:''}
+  ${showSecondary?`<line x1="${left+w}" y1="${top}" x2="${left+w}" y2="${top+h}" stroke="var(--plot-elevation)" stroke-width="2"/>`:''}
+  ${showGrade?`<line x1="${left+w+(showSecondary?92:0)}" y1="${top}" x2="${left+w+(showSecondary?92:0)}" y2="${top+h}" stroke="var(--plot-grade)" stroke-width="2"/>`:''}
   <line x1="${left}" y1="${top+h}" x2="${left+w}" y2="${top+h}" stroke="var(--plot-axis)"/>
-  <text x="${left}" y="22" fill="var(--plot-speed)" font-weight="700">Vitesse (km/h)</text>
-  ${showElevation?`<text x="${left+w}" y="22" text-anchor="end" fill="var(--plot-elevation)" font-weight="700">Dénivelé cumulé (m)</text>`:''}
-  ${showGrade?`<text x="${left+w+(showElevation?200:0)}" y="22" text-anchor="end" fill="var(--plot-grade)" font-weight="700">Pente (%)</text>`:''}
+  <text x="${left}" y="22" fill="var(--plot-speed)" font-weight="700">Puissance (W)</text>
+  ${showSecondary?`<text x="${left+w}" y="22" text-anchor="end" fill="var(--plot-elevation)" font-weight="700">${secondaryTitle}</text>`:''}
+  ${showGrade?`<text x="${left+w+(showSecondary?200:0)}" y="22" text-anchor="end" fill="var(--plot-grade)" font-weight="700">Cadence (tr/min)</text>`:''}
   ${showHeartRate?`<text x="${left+w+75}" y="22" text-anchor="start" fill="var(--plot-heart)" font-weight="700">FC (bpm)</text>`:''}
   ${gradeBars}
-  ${speedPath?`<path d="${speedPath}" fill="none" stroke="var(--plot-speed)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
-  ${elevationPath?`<path d="${elevationPath}" fill="none" stroke="var(--plot-elevation)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+  ${powerPath?`<path d="${powerPath}" fill="none" stroke="var(--plot-speed)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+  ${secondaryPath?`<path d="${secondaryPath}" fill="none" stroke="var(--plot-elevation)" stroke-width="${preview?4:2.5}" stroke-linejoin="round" stroke-linecap="round"/>`:''}
   ${showHeartRate&&heartRatePath?`<path d="${heartRatePath}" fill="none" stroke="var(--plot-heart)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
   <text x="${left+w/2}" y="382" text-anchor="middle" fill="var(--plot-text)">Temps écoulé (min:s)</text>
  </svg>`
@@ -758,16 +824,13 @@ function drawPreviewPlot(){
   return
  }
  const total=steps.reduce((n,p)=>n+p.t,0),pts=[],gradeSegments=[];
- let elapsed=0,elevation=0,previousSpeed=null;
+ let elapsed=0,work=0;
  steps.forEach(p=>{
-  const speed=Math.max(0,+p.s||0)/3.6;
-  if(previousSpeed===null)pts.push({elapsed:0,v:speed,e:0,a:100});
-  else pts.push({elapsed,v:speed,e:elevation,a:100+elevation});
-  gradeSegments.push({start:elapsed,end:elapsed+p.t,grade:Math.max(0,+p.i||0)});
-  const distance=speed*p.t;
-  elevation+=distance*Math.max(0,+p.i||0)/100;
-  elapsed+=p.t;previousSpeed=speed;
-  pts.push({elapsed,v:speed,e:elevation,a:100+elevation})
+  const power=Math.max(0,+p.w||0);
+  pts.push({elapsed,wt:power,e:work});
+  gradeSegments.push({start:elapsed,end:elapsed+p.t,grade:Math.max(0,+p.c||0)});
+  work+=power*p.t;elapsed+=p.t;
+  pts.push({elapsed,wt:power,e:work})
  });
  drawResultPlot({T:total,pts},'previewPlot',false,{
   showElevation:$('previewElevation').checked,showGrade:$('previewGrade').checked,gradeSegments
@@ -775,31 +838,42 @@ function drawPreviewPlot(){
 }
 ['previewElevation','previewGrade'].forEach(id=>$(id).onchange=drawPreviewPlot);
 document.querySelector('#showHr').onchange=()=>{if(result)drawResultPlot(result)};
+const average=values=>values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
 function showEnd(){
  view('end');$('msg').textContent='';
- const pts=resultPoints(result);
- const heartRates=pts.filter(p=>!p.paused&&p.heartRate!==null).map(p=>p.heartRate);
- const averagePace=result.D>0?result.T/(result.D/1000):0;
- const averageHeartRate=heartRates.length?Math.round(heartRates.reduce((sum,value)=>sum+value,0)/heartRates.length):null;
+ const pts=resultPoints(result).filter(p=>!p.paused);
+ const heartRates=pts.filter(p=>p.heartRate!==null).map(p=>p.heartRate);
+ const powers=pts.filter(p=>p.measuredPower!==null).map(p=>p.measuredPower);
+ const cadences=pts.filter(p=>p.cadence>0).map(p=>p.cadence);
+ const averagePower=powers.length?average(powers):result.T>0?result.U/result.T:null;
+ const averageHeartRate=heartRates.length?Math.round(average(heartRates)):null;
  const maxHeartRate=heartRates.length?Math.max(...heartRates):null;
  $('resultName').textContent=`${result.name||'Séance'} · ${new Date(result.t0).toLocaleDateString('fr-FR')}`;
  $('resultTime').textContent=mmss(result.T);
- $('resultDistance').textContent=(result.D/1000).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km';
- $('resultElevation').textContent=Math.round(result.U)+' m';
- $('resultAvgPace').textContent=averagePace?mmss(averagePace)+' /km':'—';
+ $('resultDistance').textContent=fr(result.D/1000,2)+' km';
+ $('resultElevation').textContent=kj(result.U);
+ $('resultAvgPace').textContent=averagePower===null?'—':watts(averagePower);
+ $('resultMaxPower').textContent=powers.length?watts(Math.max(...powers)):'—';
+ $('resultAvgCadence').textContent=cadences.length?`${Math.round(average(cadences))} tr/min`:'—';
  $('resultAvgHeartRate').textContent=averageHeartRate===null?'—':`${averageHeartRate} bpm`;
  $('resultMaxHeartRate').textContent=maxHeartRate===null?'—':`${maxHeartRate} bpm`;
  drawResultPlot(result)
 }
 $('back').onclick=()=>view('edit');
 function tcx(r){
- const iso=t=>new Date(t).toISOString(),[la,lo]=r.pos.split(',').map(Number),R=400/(2*Math.PI);
- const pos=d=>{if(!r.gps)return'';const a=d/R,y=(la||50.24522)+R*Math.sin(a)/111320,x=(lo||3.64779)+R*Math.cos(a)/(111320*Math.cos((la||50.24522)*Math.PI/180));return`<Position><LatitudeDegrees>${y.toFixed(7)}</LatitudeDegrees><LongitudeDegrees>${x.toFixed(7)}</LongitudeDegrees></Position>`};
+ const iso=t=>new Date(t).toISOString();
+ const trackpoint=p=>{
+  const cadence=Number.isFinite(p.c)?`<Cadence>${Math.min(254,Math.round(p.c))}</Cadence>`:'';
+  const speed=Number.isFinite(p.v)&&p.v>0||Number.isFinite(p.w)?`<Speed>${(+p.v||0).toFixed(2)}</Speed>`:'';
+  const power=Number.isFinite(p.w)?`<Watts>${Math.round(p.w)}</Watts>`:'';
+  const ext=speed||power?`<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2">${speed}${power}</TPX></Extensions>`:'';
+  return `<Trackpoint><Time>${iso(p.time)}</Time><DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>${p.hr?`<HeartRateBpm><Value>${p.hr}</Value></HeartRateBpm>`:''}${cadence}${ext}</Trackpoint>`
+ };
  const laps=r.laps.map((l,k)=>{const end=r.laps[k+1]?.from??r.pts.length,pts=r.pts.slice(l.from,end);
-  return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(p=>`<Trackpoint><Time>${iso(p.time)}</Time>${pos(p.d)}<AltitudeMeters>${p.a.toFixed(2)}</AltitudeMeters><DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>${p.hr?`<HeartRateBpm><Value>${p.hr}</Value></HeartRateBpm>`:''}<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${p.v.toFixed(2)}</Speed></TPX></Extensions></Trackpoint>`).join('')}</Track></Lap>`}).join('');
- return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Running"><Id>${iso(r.t0)}</Id>${laps}<Creator xsi:type="Device_t"><Name>Tapis fractionne with barometer</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
+  return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>${Math.round((l.U||0)/1000)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(trackpoint).join('')}</Track></Lap>`}).join('');
+ return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Biking"><Id>${iso(r.t0)}</Id>${laps}<Creator xsi:type="Device_t"><Name>Fractionne Home Trainer</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
- a.download='tapis-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
+ a.download='hometrainer-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
 rows();saved();
 if(!('speechSynthesis'in window)){$('voiceEnabled').checked=false;$('voiceEnabled').disabled=true;$('voiceStatus').textContent='Synthèse vocale non disponible sur ce navigateur.'}
 if(result){const b=document.createElement('button');b.textContent='Revoir la dernière séance';b.onclick=showEnd;$('edit').append(b)}

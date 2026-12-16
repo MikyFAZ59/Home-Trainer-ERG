@@ -492,8 +492,6 @@ body.history-detail #history{color:var(--ink)}
    <button type="button" data-power="200">200<small>W</small></button>
    <button type="button" data-power="250">250<small>W</small></button>
   </div>
-  <strong id="countdownValue" aria-live="polite" hidden></strong>
-  <p id="countdownVoiceStatus" role="status"></p>
   <button id="cancelCountdown">Annuler le démarrage</button>
  </div>
 </div>
@@ -954,6 +952,11 @@ function freeSample(at){
  if(S.simulated)return {speed:null,cadence:null,power:S.freePower};
  return freeMeasurement(M,at)
 }
+// Pédalage détecté : cadence > 0, ou à défaut une puissance > 0 si le home trainer ne transmet pas la cadence.
+function freePedaling(m){
+ if(S.simulated)return true;
+ return m.cadence!==null?m.cadence>0:(m.power??0)>0
+}
 function treadmillDisconnected(){
  if(treadmillData)treadmillData.removeEventListener('characteristicvaluechanged',data);
  if(cp)cp.removeEventListener?.('characteristicvaluechanged',controlResponse);
@@ -1209,52 +1212,12 @@ function freeChooseSpeed(){
   const visibilityChanged=()=>{if(document.hidden)pageHidden()};
   document.addEventListener('visibilitychange',visibilityChanged);window.addEventListener('pagehide',pageHidden);
   $('countdownTitle').textContent='Puissance de départ';
-  $('speedChoices').hidden=false;$('countdownValue').hidden=true;$('countdownVoiceStatus').textContent='';
+  $('speedChoices').hidden=false;
   $('cancelCountdown').disabled=false;
   buttons.forEach(button=>button.onclick=()=>finish(+button.dataset.power));
   $('cancelCountdown').onclick=()=>{$('startStatus').textContent='Démarrage annulé.';finish(null)};
   $('freeCountdown').hidden=false;buttons[0].focus();
   if(document.hidden)pageHidden()
- })
-}
-function freeStartCountdown(target,speed){
- return new Promise(resolve=>{
-  let remaining=5,timerId=null,finished=false;
-  const finish=proceed=>{
-   if(finished)return;
-   finished=true;clearTimeout(timerId);document.removeEventListener('visibilitychange',visibilityChanged);window.removeEventListener('pagehide',pageHidden);
-   $('cancelCountdown').onclick=null;$('cancelCountdown').disabled=true;
-   if(!proceed&&'speechSynthesis'in window)speechSynthesis.cancel();
-   resolve(proceed)
-  };
-  const pageHidden=()=>{$('startStatus').textContent='Application en arrière-plan : démarrage annulé.';finish(false)};
-  const visibilityChanged=()=>{if(document.hidden)pageHidden()};
-  const announce=()=>{
-   $('countdownValue').textContent=String(remaining);
-   if(!$('voiceEnabled').checked){$('countdownVoiceStatus').textContent='Annonces vocales désactivées.';return}
-   if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){
-    $('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible sur ce navigateur.';return
-   }
-   try{
-    speechSynthesis.cancel();speechSynthesis.resume();
-    const utterance=new SpeechSynthesisUtterance(remaining===0?'Début de séance':String(remaining));utterance.lang='fr-FR';
-    utterance.onerror=()=>{$('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible.'};
-    speechSynthesis.speak(utterance)
-   }catch(error){$('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible.'}
-  };
-  const next=()=>{
-   if(target&&(cp!==target||!treadmillDevice?.gatt.connected)){$('startStatus').textContent='Home trainer déconnecté : démarrage annulé.';finish(false);return}
-   announce();
-   if(remaining===0){finish(true);return}
-   remaining--;timerId=setTimeout(next,1000)
-  };
-  document.addEventListener('visibilitychange',visibilityChanged);window.addEventListener('pagehide',pageHidden);
-  $('countdownTitle').textContent=target?`Démarrage du home trainer à ${speed} W`:`Simulation à ${speed} W`;
-  $('speedChoices').hidden=true;$('countdownValue').hidden=false;
-  $('countdownVoiceStatus').textContent='';$('cancelCountdown').disabled=false;
-  $('cancelCountdown').onclick=()=>{$('startStatus').textContent='Démarrage annulé.';finish(false)};
-  $('freeCountdown').hidden=false;$('cancelCountdown').focus();
-  if(document.hidden)pageHidden();else next()
  })
 }
 async function startFreeSession(){
@@ -1274,7 +1237,6 @@ async function startFreeSession(){
  try{
   const speed=await freeChooseSpeed();
   if(speed===null)return;
-  if(!await freeStartCountdown(target,speed))return;
   if(!simulated){
    await Q;
    await freeControlCommand(target,[0]);
@@ -1285,8 +1247,9 @@ async function startFreeSession(){
   $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;
   $('freeSpeedStatus').textContent='';$('runSpeedStatus').textContent='';$('runPlotTitle').textContent='Profil de la séance libre';$('elapsedLabel').textContent='Temps';$('spdLabel').textContent='Puissance (W)';$('incLabel').textContent='Cadence (tr/min)';$('cadenceNow').textContent='';
   const now=Date.now();
-  S={free:true,autoControl:false,simulated,freePower:speed,controlTarget:target,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,U:0,type:'effort'}],missingSpeed:0,missingPower:0,name:'Séance libre'};
-  point();view('run');wake();timer=setInterval(tick,250);draw()
+  // Le chrono ne démarre qu'au premier coup de pédale, puis ne tourne que pendant le pédalage.
+  S={free:true,autoControl:false,simulated,freePower:speed,controlTarget:target,waiting:true,idle:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,U:0,type:'effort'}],missingSpeed:0,missingPower:0,name:'Séance libre'};
+  view('run');wake();timer=setInterval(tick,250);draw()
  }catch(error){
   $('startStatus').textContent=`Démarrage impossible : ${error.message}. Vérifiez la résistance du home trainer.`;
  }finally{$('freeCountdown').hidden=true;freeStarting=false;$('startManual').disabled=editing&&!prog.some(p=>sec(p.d)>0)}
@@ -1362,8 +1325,8 @@ $('freeSpeedControls').querySelectorAll('button[data-power]').forEach(button=>{
 function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,U:0,type:stepType(S.q[S.k])})}
 function point(){
  if(S.free){
-  const m=freeSample(Date.now()),speed=S.paused?0:m.speed===null?null:m.speed/3.6;
-  S.pts.push({time:S.clock,elapsed:S.T,d:S.D,distanceKnown:!S.missingSpeed,e:S.missingPower?null:S.U,v:speed,w:S.paused?0:m.power,c:S.paused?0:m.cadence,wt:S.paused?0:S.freePower,hr:freshHeartRate(),paused:S.paused});return
+  const stopped=S.paused||S.idle,m=freeSample(Date.now()),speed=stopped?0:m.speed===null?null:m.speed/3.6;
+  S.pts.push({time:S.clock,elapsed:S.T,d:S.D,distanceKnown:!S.missingSpeed,e:S.missingPower?null:S.U,v:speed,w:stopped?0:m.power,c:stopped?0:m.cadence,wt:stopped?0:S.freePower,hr:freshHeartRate(),paused:stopped});return
  }
  const measured=S.simulated?null:fresh(),target=S.q[Math.min(S.k,S.q.length-1)].w;
  S.pts.push({time:S.clock,elapsed:S.T,d:S.D,e:S.U,v:S.paused?0:Number.isFinite(measured?.v)?measured.v/3.6:null,w:S.paused?0:measured?.w??null,c:S.paused?0:measured?.c??null,wt:S.paused?0:target,hr:freshHeartRate(),paused:S.paused})
@@ -1372,10 +1335,20 @@ function tick(){
  if(!S)return;
  const now=Date.now();let dt=(now-S.last)/1000;S.last=now;if(S.paused){S.clock+=dt*1000;return}
  if(S.free){
+  if(S.waiting){
+   S.clock=now;
+   if(!freePedaling(freeSample(now))){draw();return}
+   S.waiting=false;S.t0=now;S.laps[0].start=now;S.pts=[];point();
+   if($('voiceEnabled').checked&&'speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Début de séance');u.lang='fr-FR';speechSynthesis.speak(u)}catch{}}
+   draw();return
+  }
   while(dt>0){
-   const h=Math.min(dt,1),m=freeSample(now-dt*1000+h*500),L=S.laps[0];
+   const h=Math.min(dt,1),m=freeSample(now-dt*1000+h*500),L=S.laps[0],active=freePedaling(m);
+   S.clock+=h*1000;
+   if(active===!!S.idle){S.idle=!active;point()}
+   if(!active){dt-=h;continue}
    const d=m.speed===null?0:m.speed/3.6*h,work=m.power===null?0:m.power*h;
-   S.clock+=h*1000;S.T+=h;S.D+=d;S.U+=work;L.T+=h;L.D+=d;L.U+=work;
+   S.T+=h;S.D+=d;S.U+=work;L.T+=h;L.D+=d;L.U+=work;
    if(!S.simulated&&m.speed===null)S.missingSpeed+=h;
    if(m.power===null)S.missingPower+=h;
    dt-=h;if(S.clock-S.pts.at(-1).time>=999)point()
@@ -1403,6 +1376,7 @@ function draw(){
   $('elapsed').textContent=formatElapsed(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=kilojoules(S.U);
   $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
   $('meas').textContent=m.power===null?'Puissance du home trainer indisponible : le travail ne peut pas être enregistré.':m.speed===null&&!S.simulated?'Vitesse non transmise : distance incomplète.':'';
+  $('elapsedLabel').textContent=S.waiting?'Temps · pédalez pour démarrer':S.idle&&!S.paused?'Temps · arrêté':'Temps';
   $('runControlStatus').textContent=S.simulated?'Simulation : home trainer non connecté au démarrage, aucun pilotage ni enregistrement.':S.missingPower?'Connexion ou puissance interrompue : travail et puissance moyenne seront incomplets.':S.missingSpeed?'Vitesse non transmise : distance incomplète.':$('meas').textContent;
   if(S.plotPoints!==S.pts.length){drawResultPlot(S,'runPlot',true);S.plotPoints=S.pts.length}
   $('pause').textContent=S.paused?'Reprendre':'Pause';return
@@ -1448,6 +1422,7 @@ let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
  $('stop').textContent='Terminer la séance';
  if(!S.simulated)stopTreadmill();
+ if(S.free&&S.waiting){S=null;view('edit');$('startStatus').textContent='Séance libre annulée : aucun pédalage détecté.';return}
  result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})};S=null;
  resultFromHistory=false;pendingHistoryResult=result.simulated?null:result;showEnd();if(pendingHistoryResult)savePendingHistory()}
 function openHistoryDb(){

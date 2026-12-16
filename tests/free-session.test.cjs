@@ -63,39 +63,29 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
  const click = () => vm.runInContext('startFreeSession()', context);
  const flushTasks = () => new Promise(resolve => setImmediate(resolve));
  const choose = async power => { choices.find(button => button.dataset.power === String(power)).onclick(); await flushTasks(); };
- const step = () => {
-  const [id, timer] = timeouts.entries().next().value;
-  assert.equal(timer.delay, 1000);
-  timeouts.delete(id);timer.fn();
- };
- const start = async (speed = 250) => { const pending = click(); await choose(speed); for (let i=0;i<5;i++) step(); return pending; };
+ const start = async (speed = 250) => { const pending = click(); await choose(speed); return pending; };
  const respond = opcode => {
   const value = new DataView(new Uint8Array([0x80,opcode,1]).buffer);
   for (const listener of listeners) listener({target:{value}});
  };
- return {context, elements, writes, timeouts, spoken, events, choices, speedButtons, click, choose, step, start, respond};
+ return {context, elements, writes, timeouts, spoken, events, choices, speedButtons, click, choose, start, respond};
 }
 
-test('counts down visually and vocally before starting at the chosen power', async () => {
+test('starts at the chosen power without a countdown and waits for pedaling', async () => {
  const h = startHarness();
  const pending = h.click();
  assert.deepEqual(h.choices.map(button => button.dataset.power), ['100','150','200','250']);
  assert.equal(h.elements.get('speedChoices').hidden, false);
  assert.deepEqual(h.writes, []);
  await h.choose(250);
- assert.equal(h.elements.get('speedChoices').hidden, true);
- assert.match(h.elements.get('countdownTitle').textContent, /250 W/);
- for(let i=5;i>0;i--){
-  assert.equal(h.elements.get('countdownValue').textContent, String(i));
-  assert.deepEqual(h.writes, []);
-  h.step();
- }
  await pending;
- assert.deepEqual(h.spoken, ['5','4','3','2','1','Début de séance']);
- assert.equal(h.elements.get('countdownValue').textContent, '0');
  assert.deepEqual(h.writes, [[0], [5, 250, 0], [7]]);
+ assert.deepEqual(h.spoken, []);
+ assert.equal(h.timeouts.size, 0);
  assert.equal(h.elements.get('freeCountdown').hidden, true);
  assert.equal(h.context.S.free, true);
+ assert.equal(h.context.S.waiting, true);
+ assert.equal(h.context.S.T, 0);
  assert.equal(h.context.S.autoControl, false);
  assert.equal(h.elements.get('skip').hidden, true);
 });
@@ -118,40 +108,26 @@ test('cancelling the speed choice sends no commands', async () => {
  assert.equal(h.elements.get('freeCountdown').hidden, true);
 });
 
-test('cancelling the countdown sends no commands', async () => {
+test('backgrounding the application cancels the power choice', async () => {
  const h = startHarness();
  const pending = h.click();
- await h.choose(250);
- h.step();
- h.elements.get('cancelCountdown').onclick();
- await pending;
- assert.deepEqual(h.writes, []);
- assert.equal(h.context.S, null);
- assert.match(h.elements.get('startStatus').textContent, /annulé/);
- assert.equal(h.timeouts.size, 0);
-});
-
-test('disconnecting during countdown cancels without sending commands', async () => {
- const h = startHarness();
- const pending = h.click();
- await h.choose(250);
- h.context.treadmillDevice.gatt.connected = false;
- h.step();
- await pending;
- assert.deepEqual(h.writes, []);
- assert.match(h.elements.get('startStatus').textContent, /déconnecté/);
-});
-
-test('backgrounding the application cancels the countdown', async () => {
- const h = startHarness();
- const pending = h.click();
- await h.choose(250);
  h.context.document.hidden = true;
  h.events.get('visibilitychange')();
  await pending;
  assert.deepEqual(h.writes, []);
+ assert.equal(h.context.S, null);
  assert.match(h.elements.get('startStatus').textContent, /arrière-plan/);
- assert.equal(h.timeouts.size, 0);
+});
+
+test('a home trainer disconnected before the start command is reported', async () => {
+ const h = startHarness();
+ const pending = h.click();
+ h.context.treadmillDevice.gatt.connected = false;
+ await h.choose(250);
+ await pending;
+ assert.deepEqual(h.writes, []);
+ assert.equal(h.context.S, null);
+ assert.match(h.elements.get('startStatus').textContent, /déconnecté/);
 });
 
 test('simulates a free session without a home trainer and never sends commands', async () => {
@@ -159,7 +135,6 @@ test('simulates a free session without a home trainer and never sends commands',
  const pending = h.click();
  assert.equal(h.elements.get('countdownSimulation').hidden, false);
  await h.choose(150);
- for(let i=0;i<5;i++) h.step();
  await pending;
  assert.equal(h.context.S.simulated, true);
  assert.equal(h.context.S.freePower, 150);
@@ -404,23 +379,25 @@ test('reports an unanswered start command without recording a false start', asyn
  assert.match(h.elements.get('startStatus').textContent, /Réponse du home trainer non reçue.*résistance/);
 });
 
-function harness() {
+function harness({waiting = false} = {}) {
  let now = 100000;
  const context = vm.createContext({
   Date: {now: () => now},
-  S: {free:true, T:0, D:0, U:0, last:now, clock:now, paused:false,
-   pts:[{time:now}], laps:[{T:0,D:0,U:0}], missingSpeed:0, missingPower:0},
+  $: () => ({checked:false}),
+  S: {free:true, waiting, idle:false, T:0, D:0, U:0, last:now, clock:now, t0:now, paused:false,
+   pts:waiting ? [] : [{time:now}], laps:[{start:now,T:0,D:0,U:0}], missingSpeed:0, missingPower:0},
   M: {v:12, w:200, vAt:now, wAt:now},
-  point() { context.S.pts.push({time:context.S.clock}); },
+  point() { context.S.pts.push({time:context.S.clock, paused:!!(context.S.paused || context.S.idle)}); },
   draw() {}
  });
  vm.runInContext(measurement + tick, context);
  return {
   state:context.S,
   advance(ms) { now += ms; vm.runInContext('tick()', context); },
-  sample(speed, power) {
-   context.M = {v:speed, w:power, vAt:now, wAt:now};
+  sample(speed, power, cadence = null) {
+   context.M = {v:speed, w:power, vAt:now, wAt:now, ...(cadence === null ? {} : {c:cadence, cAt:now})};
   },
+  cadence(value) { context.M = {v:20, w:150, c:value, vAt:now, wAt:now, cAt:now}; },
   disconnect() { context.M = null; }
  };
 }
@@ -434,23 +411,47 @@ test('free session integrates measured speed and power, not a planned target', (
  assert.equal(h.state.missingPower, 0);
 });
 
-test('missing readings preserve time without inventing distance and recovery resumes recording', () => {
+test('lost readings stop the timer instead of inventing time, and recording resumes with pedaling', () => {
  const h = harness();
  h.advance(1000);
  h.disconnect();
  h.advance(2000);
- const incompleteDistance = h.state.D;
+ const distance = h.state.D;
  h.sample(9, 150);
  h.advance(1000);
- assert.equal(h.state.T, 4);
- assert.equal(h.state.missingSpeed, 2);
- assert.equal(h.state.missingPower, 2);
- assert.ok(Math.abs(h.state.D - incompleteDistance - 2.5) < 0.0001);
+ assert.equal(h.state.T, 2);
+ assert.ok(Math.abs(h.state.D - distance - 2.5) < 0.0001);
+ assert.ok(h.state.pts.some(p => p.paused));
+});
+
+test('the timer waits for the first pedal stroke and only runs while pedaling', () => {
+ const h = harness({waiting:true});
+ h.cadence(0);
+ h.advance(3000);
+ assert.equal(h.state.waiting, true);
+ assert.equal(h.state.T, 0);
+ assert.equal(h.state.pts.length, 0);
+ h.cadence(85);
+ h.advance(250);
+ assert.equal(h.state.waiting, false);
+ assert.equal(h.state.T, 0);
+ assert.equal(h.state.pts.length, 1);
+ h.advance(2000);
+ assert.equal(h.state.T, 2);
+ h.cadence(0);
+ h.advance(5000);
+ assert.equal(h.state.T, 2);
+ assert.equal(h.state.idle, true);
+ assert.equal(h.state.pts.at(-1).paused, true);
+ h.cadence(90);
+ h.advance(1000);
+ assert.equal(h.state.T, 3);
+ assert.equal(h.state.idle, false);
 });
 
 test('missing power and pause do not invent work or advance the active timer', () => {
  const h = harness();
- h.sample(12, null);
+ h.sample(12, null, 80);
  h.advance(1000);
  assert.equal(h.state.missingSpeed, 0);
  assert.equal(h.state.missingPower, 1);

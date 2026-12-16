@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Fractionné Home Trainer",
-  "short_name": "Home Trainer",
-  "description": "Séances de fractionné sur home trainer (Wahoo KICKR CORE 2, mode ERG)",
+  "name": "Fractionné Run500",
+  "short_name": "Run500",
+  "description": "Séances de fractionné sur tapis de course",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -10,10 +10,7 @@
   "orientation": "any",
   "background_color": "#e9eef0",
   "theme_color": "#14262e",
-  "categories": [
-    "health",
-    "sports"
-  ],
+  "categories": ["health", "sports"],
   "icons": [
     {
       "src": "./icons/icon-192.png",

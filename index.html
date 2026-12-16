@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c30">
+  <title>Home Trainer ERG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header><h1>Home Trainer <span>ERG</span></h1><p>Séances de vélo en puissance · Bluetooth FTMS</p></header>
+  <section>
+    <div class="heading"><h2>Home trainer</h2><button id="connect">Connecter le home trainer</button></div>
+    <p id="connection" role="status" aria-live="polite">Non connecté. Chrome ou Edge, en HTTPS ou sur localhost.</p>
+    <p class="hint">Fermez les autres applications qui contrôlent le home trainer. La cadence est une consigne à suivre, pas un réglage automatique.</p>
+  </section>
+  <section id="editor">
+    <div class="heading"><h2>Choisir une séance</h2><button id="new">Nouvelle séance</button></div>
+    <div class="toolbar">
+      <label>Séance enregistrée <select id="library"><option value="">— Sélectionner —</option></select></label>
+      <button id="load">Ouvrir</button><button id="delete" class="secondary">Supprimer</button>
+      <label class="file-button">Importer XML<input id="import" type="file" accept=".xml,text/xml,application/xml"></label>
+      <button id="export" class="secondary">Exporter XML</button>
+    </div>
+    <p id="editorStatus" role="status" aria-live="polite"></p>
+    <label>Nom de la séance <input id="name" maxlength="100" value="Ma séance"></label>
+    <h3>Programme</h3>
+    <p class="hint">Durée en minutes:secondes · puissance en watts · cadence cible facultative en tours/min.</p>
+    <div class="table-wrap"><table><thead><tr><th>Étape</th><th>Durée</th><th>Puissance (W)</th><th>Cadence (tr/min)</th><th></th></tr></thead><tbody id="steps"></tbody></table></div>
+    <div class="toolbar"><button id="add" class="secondary">Ajouter une étape</button><button id="save">Enregistrer la séance</button></div>
+    <details><summary>Ajouter des intervalles</summary>
+      <div class="intervals">
+        <label>Répétitions <input id="repeat" type="number" min="1" max="50" value="4"></label>
+        <label>Effort · durée <input id="effortTime" value="1:00"></label>
+        <label>Effort · W <input id="effortPower" type="number" value="200" min="1" max="1800"></label>
+        <label>Récupération · durée <input id="restTime" value="1:00"></label>
+        <label>Récupération · W <input id="restPower" type="number" value="100" min="1" max="1800"></label>
+        <label>Cadence cible <input id="intervalCadence" type="number" min="1" max="200" placeholder="facultatif"></label>
+        <button id="addIntervals" class="secondary">Ajouter les intervalles</button>
+      </div>
+    </details>
+    <h3>Profil de la séance</h3><div id="profile" class="profile"></div><p id="summary"></p>
+    <button id="start" class="primary">Démarrer la séance</button>
+    <p class="hint">Le démarrage active le mode ERG et change la résistance. Restez prêt à arrêter de pédaler si nécessaire.</p>
+  </section>
+  <section id="session" hidden>
+    <h2 id="currentStep"></h2><div id="remaining" class="timer">0:00</div>
+    <div class="metrics">
+      <div><span>Puissance mesurée</span><strong id="power">—</strong><small>W</small></div>
+      <div><span>Puissance cible</span><strong id="targetPower">—</strong><small>W</small></div>
+      <div><span>Cadence mesurée</span><strong id="cadence">—</strong><small>tr/min</small></div>
+      <div><span>Cadence cible</span><strong id="targetCadence">—</strong><small>tr/min</small></div>
+    </div>
+    <p id="next"></p><p id="elapsed"></p><p id="sessionStatus" role="status" aria-live="polite"></p>
+    <div class="toolbar"><button id="pause">Pause</button><button id="skip" class="secondary">Étape suivante</button><button id="stop" class="secondary">Terminer</button></div>
+  </section>
+  <section id="result" hidden><h2>Séance terminée</h2><p id="resultText"></p><button id="back">Retour au programme</button></section>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

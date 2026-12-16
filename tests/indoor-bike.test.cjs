@@ -43,3 +43,16 @@ test('sends ERG target power, or releases resistance at 0 W', () => {
  assert.deepEqual(Array.from(vm.runInContext('powerCommand(1800)', context)), [5, 8, 7]);
  assert.deepEqual(Array.from(vm.runInContext('powerCommand(0)', context)), [4, 0]);
 });
+
+test('detects pedaling with thresholds that ignore residual values after stopping', () => {
+ const context = vm.createContext({});
+ vm.runInContext(html.slice(html.indexOf('const MIN_PEDALING_CADENCE='), html.indexOf('function freePedaling(')), context);
+ const pedaling = (c, w) => vm.runInContext(`pedalingFrom(${c}, ${w})`, context);
+ assert.equal(pedaling(85, 150), true);
+ assert.equal(pedaling(15, 0), true);
+ assert.equal(pedaling(8, 150), false);
+ assert.equal(pedaling(0, 120), false);
+ assert.equal(pedaling(null, 120), true);
+ assert.equal(pedaling(null, 12), false);
+ assert.equal(pedaling(null, null), false);
+});

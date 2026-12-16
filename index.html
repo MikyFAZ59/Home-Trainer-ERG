@@ -306,12 +306,12 @@ body.running .run-plot-card{--plot-speed:var(--speed);--plot-elevation:var(--ses
 .live-title{font-size:clamp(16px,1.8vw,23px);font-weight:600;color:var(--ink)}
 .live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .live-values .run-value strong{color:var(--session-timer)}
-body.running.free-running #liveValues{display:none}
+body.running.free-running #liveValues,body.running.free-running .free-speed-value{display:none!important}
 .free-power-adjust{display:contents}
 .free-power-adjust button{display:none}
 body.running.free-running .free-power-adjust{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
-body.running.free-running .free-power-adjust #pace{font-size:calc(var(--free-value-size) * .8);flex:1;min-width:0;text-align:center}
-body.running.free-running .free-power-adjust button{display:block;flex:0 0 auto;width:clamp(36px,4vw,56px);height:clamp(36px,4vw,56px);min-height:0;padding:0;border-radius:50%;background:var(--session-dialog-button);border:2px solid var(--session-speed);color:var(--ink);font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1}
+body.running.free-running .free-power-adjust #pace{font-size:var(--free-value-size);flex:1;min-width:0;text-align:center}
+body.running.free-running .free-power-adjust button{display:block;flex:0 0 auto;width:clamp(52px,7vw,80px);height:clamp(52px,7vw,80px);min-height:0;padding:0;border-radius:50%;background:var(--session-dialog-button);border:2px solid var(--session-speed);color:var(--ink);font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
 body.running.free-running .free-power-adjust button:active:not(:disabled){background:color-mix(in srgb,var(--session-speed) 25%,var(--session-dialog-button))}
 body.running .legend{color:var(--mut)}
 body.running .run-metrics{background:var(--card)}
@@ -319,7 +319,7 @@ body.running .run-metrics .metric+.metric{border-left:1px solid var(--line)}
 body.running .run-metrics .metric span,body.ending .result-metrics .metric span{color:var(--mut)}
 body.running .run-metrics .metric strong{font-size:clamp(24px,3vw,38px)}
 body.running.free-running{--free-value-size:clamp(26px,min(7.5vh,calc((100vw - 42px) / 7.6)),64px)}
-body.running.free-running #run{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"elapsed elapsed" "distance distance" "heart heart" "speed pace" "incline elevation" "plot plot" "actions actions";gap:10px}
+body.running.free-running #run{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"elapsed elapsed" "distance distance" "heart heart" "pace pace" "incline elevation" "plot plot" "actions actions";gap:10px}
 body.running.free-running #run .run-timer,body.running.free-running #metrics #meas{display:none}
 body.running.free-running #run #metrics{display:contents}
 body.running.free-running #metrics .metric,body.running.free-running .free-speed-value,body.running.free-running .free-pace-value,body.running.free-running .free-incline{background:var(--card);border:0;border-radius:12px;padding:12px 8px;min-height:90px;text-align:center}
@@ -377,7 +377,7 @@ body.history-detail #history{color:var(--ink)}
  body.running main{width:100%;max-width:none;height:100dvh;padding:12px;display:flex;flex-direction:column}
  body.running h1{display:none}
  body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);grid-template-rows:repeat(4,minmax(0,1fr)) auto auto;grid-template-areas:"timer plot" "current plot" "live plot" "next plot" "metrics metrics" "actions actions";gap:10px}
- body.running.free-running #run{grid-template-columns:minmax(0,.34fr) minmax(0,.34fr) minmax(0,1.32fr);grid-template-rows:repeat(5,minmax(0,1fr)) auto;grid-template-areas:"elapsed elapsed plot" "distance distance plot" "heart heart plot" "speed pace plot" "incline elevation plot" "actions actions actions"}
+ body.running.free-running #run{grid-template-columns:minmax(0,.34fr) minmax(0,.34fr) minmax(0,1.32fr);grid-template-rows:repeat(5,minmax(0,1fr)) auto;grid-template-areas:"elapsed elapsed plot" "distance distance plot" "heart heart plot" "pace pace plot" "incline elevation plot" "actions actions actions"}
  body.running #run>section{margin:0;min-height:0;padding:clamp(10px,1.5vh,20px)}
  body.running #run .run-timer{grid-area:timer;display:flex;flex-direction:column;justify-content:center}
  body.running #run .run-plot-card{grid-area:plot;display:flex;flex-direction:column;justify-content:center}
@@ -509,7 +509,7 @@ body.history-detail #history{color:var(--ink)}
  </dialog>
  <section class="run-values current-values" aria-label="Étape actuelle">
   <div class="run-value-grid">
-   <div class="run-value free-speed"><div class="free-speed-value"><span id="spdLabel">Puissance cible (W)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la puissance"></button></div><div class="free-pace-value"><span class="free-pace-label">Puissance demandée (W)</span><div class="free-power-adjust"><button type="button" id="powerMinus" aria-label="Diminuer la puissance de 5 W">−</button><small id="pace"></small><button type="button" id="powerPlus" aria-label="Augmenter la puissance de 5 W">+</button></div></div></div>
+   <div class="run-value free-speed"><div class="free-speed-value"><span id="spdLabel">Puissance cible (W)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la puissance"></button></div><div class="free-pace-value"><span class="free-pace-label">Puissance (W)</span><div class="free-power-adjust"><button type="button" id="powerMinus" aria-label="Diminuer la puissance de 5 W">−</button><small id="pace"></small><button type="button" id="powerPlus" aria-label="Augmenter la puissance de 5 W">+</button></div></div></div>
    <div class="run-value free-incline"><span id="incLabel">Cadence cible (tr/min)</span><strong id="inc"></strong></div>
   </div>
  </section>
@@ -950,9 +950,16 @@ function freeSample(at){
  return freeMeasurement(M,at)
 }
 // Pédalage détecté : cadence > 0, ou à défaut une puissance > 0 si le home trainer ne transmet pas la cadence.
+// Pédalage détecté : cadence d'au moins 15 tr/min ; à défaut de cadence transmise, puissance d'au moins 20 W.
+// Les seuils évitent de compter l'inertie du volant et les valeurs résiduelles après l'arrêt.
+const MIN_PEDALING_CADENCE=15,MIN_PEDALING_POWER=20;
+function pedalingFrom(cadence,power){
+ if(Number.isFinite(cadence))return cadence>=MIN_PEDALING_CADENCE;
+ return Number.isFinite(power)&&power>=MIN_PEDALING_POWER
+}
 function freePedaling(m){
  if(S.simulated)return true;
- return m.cadence!==null?m.cadence>0:(m.power??0)>0
+ return pedalingFrom(m.cadence,m.power)
 }
 function treadmillDisconnected(){
  if(treadmillData)treadmillData.removeEventListener('characteristicvaluechanged',data);
@@ -1322,8 +1329,8 @@ function point(){
   const stopped=S.paused||S.idle,m=freeSample(Date.now()),speed=stopped?0:m.speed===null?null:m.speed/3.6;
   S.pts.push({time:S.clock,elapsed:S.T,d:S.D,distanceKnown:!S.missingSpeed,e:S.missingPower?null:S.U,v:speed,w:stopped?0:m.power,c:stopped?0:m.cadence,wt:stopped?0:S.freePower,hr:freshHeartRate(),paused:stopped});return
  }
- const measured=S.simulated?null:fresh(),target=S.q[Math.min(S.k,S.q.length-1)].w;
- S.pts.push({time:S.clock,elapsed:S.T,d:S.D,e:S.U,v:S.paused?0:Number.isFinite(measured?.v)?measured.v/3.6:null,w:S.paused?0:measured?.w??null,c:S.paused?0:measured?.c??null,wt:S.paused?0:target,hr:freshHeartRate(),paused:S.paused})
+ const measured=S.simulated?null:fresh(),target=S.q[Math.min(S.k,S.q.length-1)].w,stopped=S.paused||S.idle;
+ S.pts.push({time:S.clock,elapsed:S.T,d:S.D,e:S.U,v:stopped?0:Number.isFinite(measured?.v)?measured.v/3.6:null,w:stopped?0:measured?.w??null,c:stopped?0:measured?.c??null,wt:stopped?0:target,hr:freshHeartRate(),paused:stopped})
 }
 function tick(){
  if(!S)return;
@@ -1349,7 +1356,12 @@ function tick(){
   }
   draw();return
  }
- while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=S.simulated?null:fresh(),d=(Number.isFinite(m?.v)?m.v:0)/3.6*h,work=(Number.isFinite(m?.w)?m.w:p.w)*h,L=S.laps.at(-1);
+ while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=S.simulated?null:fresh();
+  // Sans mesure (simulation ou home trainer muet), le chrono suit le programme ; sinon il ne tourne que pendant le pédalage.
+  const active=!m||pedalingFrom(m.c,m.w);
+  if(active===!!S.idle){S.idle=!active;point()}
+  if(!active){S.clock+=h*1000;dt-=h;continue}
+  const d=(Number.isFinite(m?.v)?m.v:0)/3.6*h,work=(Number.isFinite(m?.w)?m.w:p.w)*h,L=S.laps.at(-1);
   S.clock+=h*1000;S.el+=h;S.T+=h;S.D+=d;S.U+=work;L.T+=h;L.D+=d;L.U+=work;dt-=h;
   const upcoming=S.q[S.k+1],lead=+$('voiceLead').value;
   if(upcoming&&!S.announcedNext&&p.t-S.el<=lead){speakSegment(upcoming);S.announcedNext=true}
@@ -1376,7 +1388,7 @@ function draw(){
   $('pause').textContent=S.paused?'Reprendre':'Pause';return
  }
  const p=S.q[S.k],n=S.q[S.k+1];
- $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})`;$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
+ $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · arrêt':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Temps total · pédalez pour reprendre':'Temps total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
  $('nextStep').classList.toggle('is-last',!n);
  $('nextValues').hidden=!n;

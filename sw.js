@@ -1,10 +1,10 @@
-const CACHE_NAME = 'hometrainer-pwa-v8';
+const CACHE_NAME = 'hometrainer-pwa-v9';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/clickride-192.png',
+  './icons/clickride-512.png'
 ];
 
 self.addEventListener('install', event => {

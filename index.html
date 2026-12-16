@@ -307,6 +307,7 @@ body.running .run-plot-card{--plot-speed:var(--speed);--plot-elevation:var(--ses
 .live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .live-values .run-value strong{color:var(--session-timer)}
 body.running.free-running #liveValues,body.running.free-running .free-speed-value{display:none!important}
+body.running #installApp{display:none!important}
 .free-power-adjust{display:contents}
 .free-power-adjust button{display:none}
 body.running.free-running .free-power-adjust #pace{display:block;flex:1;min-width:0;width:auto;height:auto;min-height:0;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:var(--free-value-size);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;text-decoration:underline dotted color-mix(in srgb,var(--session-speed) 60%,transparent);text-underline-offset:6px}
@@ -393,6 +394,8 @@ body.history-detail #history{color:var(--ink)}
  body.running #run .current-values{grid-area:current}
  body.running #run .next-step{grid-area:next}
  body.running #run .live-values{grid-area:live}
+ body.running .live-values .run-value span,body.running .live-title{font-size:clamp(11px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ body.running .live-values .run-value strong{font-size:clamp(26px,5.6vh,56px)}
  body.running #run #metrics{grid-area:metrics}
  body.running #run #meas{grid-column:1/-1;margin:4px 0 0;font-size:13px}
  body.running #runActions{align-self:center}
@@ -406,6 +409,40 @@ body.history-detail #history{color:var(--ink)}
 @media(min-width:700px) and (min-height:500px) and (max-height:700px) and (orientation:landscape){
  body.running .run-metrics .metric strong{font-size:clamp(26px,6vh,42px)}
  body.running .run-actions button{height:52px}
+}
+/* Portrait (téléphone, tablette verticale) : toute la séance tient sur un écran, sans défilement. */
+@media(orientation:portrait){
+ body.running{overflow:hidden}
+ body.running.free-running{--free-value-size:clamp(24px,min(5.2vh,calc((100vw - 60px) / 8)),52px)}
+ body.running #runControlStatus:not(:empty),body.running #fullStatus:not(:empty){font-size:13px;padding:4px 6px}
+ body.running #installApp,body.running #meas,body.running #runLegend{display:none!important}
+ body.running main{width:100%;max-width:none;height:100dvh;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"timer timer" "current current" "live live" "next next" "plot plot" "metrics metrics" "actions actions";gap:6px}
+ body.running #run>section{margin:0;min-height:0;padding:6px 8px;border-radius:12px}
+ body.running #run .run-timer{grid-area:timer}
+ body.running #run .current-values{grid-area:current}
+ body.running #run .live-values{grid-area:live}
+ body.running #run .next-step{grid-area:next;padding:6px 8px}
+ body.running #run #metrics{grid-area:metrics}
+ body.running #runActions{grid-area:actions;gap:6px}
+ body.running #run .run-plot-card{grid-area:plot;display:flex;flex-direction:column}
+ body.running #run .run-plot-card h2{font-size:14px;margin:0 0 2px}
+ body.running #run .run-plot-card #runPlot{flex:1;min-height:0;display:flex}
+ body.running #run .run-plot-card svg{flex:1;min-height:0;height:100%;max-height:none;aspect-ratio:auto}
+ body.running .run-timer h2{font-size:clamp(14px,2.2vh,20px);margin:0}
+ body.running .run-timer .big{font-size:clamp(36px,7vh,72px)}
+ body.running .run-value span,body.running .live-title{font-size:clamp(11px,1.6vh,15px)}
+ body.running .run-value strong{font-size:clamp(24px,4.6vh,48px)}
+ body.running .next-step-name{font-size:clamp(13px,1.9vh,18px)}
+ body.running .run-values{gap:2px}
+ body.running .run-metrics .metric span{font-size:clamp(10px,1.4vh,13px)}
+ body.running .run-metrics .metric strong{font-size:clamp(16px,2.8vh,26px)}
+ body.running .run-actions button{height:clamp(44px,6vh,56px);font-size:clamp(13px,1.8vh,16px);padding:4px}
+ body.running.free-running #run{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"elapsed elapsed" "pace pace" "incline heart" "distance elevation" "plot plot" "actions actions"}
+ body.running.free-running #metrics .metric,body.running.free-running .free-pace-value,body.running.free-running .free-incline{min-height:0;padding:6px 8px}
+ body.running.free-running #metrics .metric span,body.running.free-running .free-pace-label,body.running.free-running .free-incline span{font-size:clamp(12px,1.7vh,16px)}
+ body.running.free-running #metrics .metric:first-child strong{font-size:clamp(36px,7vh,72px)}
+ body.running.free-running .free-power-adjust button:not(#pace){width:clamp(48px,6.5vh,72px);height:clamp(48px,6.5vh,72px)}
 }
 [hidden]{display:none!important}
 html,body,button,input,select,label{touch-action:manipulation}
@@ -1106,11 +1143,17 @@ function spokenDuration(seconds){
 function voicePause(paused){if('speechSynthesis'in window)paused?speechSynthesis.pause():speechSynthesis.resume()}
 const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden)wake()});
+// Redessine le profil quand l'écran tourne ou change de taille.
+let plotResize=null;
+window.addEventListener('resize',()=>{clearTimeout(plotResize);plotResize=setTimeout(()=>{if(S&&!S.free&&!$('run').hidden)buildRunPlot();else if(S?.free)S.plotPoints=null},200)});
 const powerScale=values=>Math.max(100,Math.ceil(Math.max(0,...values)/50)*50);
 const cadenceScale=values=>Math.max(120,Math.ceil(Math.max(0,...values)/20)*20);
 const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
 function buildRunPlot(){
- const total=S.q.reduce((t,p)=>t+p.t,0),left=75,width=850,top=40,base=325,height=base-top;
+ // Hauteur du dessin adaptée au cadre (téléphone ou tablette en portrait) pour ne pas étirer les textes.
+ const box=$('runPlot').getBoundingClientRect?.(),viewHeight=box?.width>0&&box.height>0?Math.min(1400,Math.max(390,Math.round(1000*box.height/box.width))):390;
+ const total=S.q.reduce((t,p)=>t+p.t,0),left=75,width=850,top=40,base=viewHeight-65,height=base-top;
+ S.plotGeom={left,width,top,base};
  const maxSpeed=powerScale(S.q.map(p=>p.w*1.1));
  const maxGrade=cadenceScale(S.q.map(p=>p.c));
  let elapsed=0,path='',bars='';
@@ -1127,7 +1170,7 @@ function buildRunPlot(){
    <text x="${left+width+10}" y="${y+5}" fill="var(--grade)">${Math.round(grade)}</text>
    <text x="${x}" y="${base+25}" text-anchor="middle" fill="var(--mut)">${formatElapsed(total*i/4)}</text>`
  }).join('');
- $('runPlot').innerHTML=`<svg viewBox="0 0 1000 390" preserveAspectRatio="none" role="img" aria-label="Graphique de la puissance et de la cadence cibles pendant la séance">
+ $('runPlot').innerHTML=`<svg viewBox="0 0 1000 ${viewHeight}" preserveAspectRatio="none" role="img" aria-label="Graphique de la puissance et de la cadence cibles pendant la séance">
   <text x="${left}" y="22" fill="var(--speed)" font-weight="700">Puissance (W)</text>
   <text x="${left+width}" y="22" text-anchor="end" fill="var(--grade)" font-weight="700">Cadence (tr/min)</text>
   ${grid}
@@ -1139,7 +1182,7 @@ function buildRunPlot(){
   <path id="runHr" d="" fill="none" stroke="var(--hr)" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
   <line id="runCursor" x1="${left}" y1="${top}" x2="${left}" y2="${base}" stroke="var(--play)" stroke-width="3" vector-effect="non-scaling-stroke"/>
  </svg>`;
- updateRunCursor(total,left,width);
+ updateRunCursor(total);
 }
 function updateRunHeartRate(total,left=75,width=850,top=40,base=325){
  const pts=S.pts.filter(p=>!p.paused&&Number.isFinite(p.hr)&&p.hr>0);
@@ -1158,8 +1201,9 @@ function updateRunHeartRate(total,left=75,width=850,top=40,base=325){
  $('runHr').setAttribute('d',path.trim());
  $('runHrScale').innerHTML=[0,1,2].map(i=>{const hr=minHr+(maxHr-minHr)*i/2;return `<text x="${left+8}" y="${y(hr)-5}" font-size="13">${Math.round(hr)}</text>`}).join('')
 }
-function updateRunCursor(total,left=75,width=850){
- updateRunHeartRate(total,left,width);
+function updateRunCursor(total){
+ const {left=75,width=850,top=40,base=325}=S.plotGeom||{};
+ updateRunHeartRate(total,left,width,top,base);
  const elapsed=S.q.slice(0,S.k).reduce((t,p)=>t+p.t,0)+S.el,x=left+Math.min(elapsed,total)/total*width;
  $('runCursor').setAttribute('x1',x);$('runCursor').setAttribute('x2',x);
 }
@@ -1190,7 +1234,7 @@ function startSession(autoControl){
  try{ac=new AudioContext()}catch{}
  S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,autoControl:autoControl&&!simulated,simulated,name:$('name').value.trim()||'Séance'};
  if(S.autoControl){cmd([0]);cmd([7])}
- lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()
+ lap();point();buildRunPlot();view('run');buildRunPlot();wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()
 }
 $('start').onclick=()=>startSession(true);
 $('startManual').onclick=()=>editing?startSession(false):startFreeSession();
@@ -1585,7 +1629,7 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const heartPoints=pts.filter(p=>p.heartRate!==null),hasHeartRate=heartPoints.length>0;
  const freePlot=target==='runPlot'&&r.free;
  const left=78,right=showHeartRate?148:showElevation&&showGrade?210:78,viewWidth=1000+right-78;
- const bounds=freePlot&&window.matchMedia('(min-width:700px) and (min-height:500px) and (orientation:landscape)').matches?$(target).getBoundingClientRect():null;
+ const bounds=freePlot&&window.matchMedia('(min-width:700px) and (min-height:500px) and (orientation:landscape), (orientation:portrait)').matches?$(target).getBoundingClientRect():null;
  const viewHeight=bounds?.width&&bounds.height?Math.round(viewWidth*bounds.height/bounds.width):freePlot?600:target==='resultPlot'?480:390;
  const top=38,bottom=62,w=viewWidth-left-right,h=viewHeight-top-bottom;
  const maxSpeed=powerScale(pts.map(p=>(p.power??0)*1.1));

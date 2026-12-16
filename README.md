@@ -33,6 +33,8 @@ Sans séance sélectionnée, **Démarrer en manuel** lance une **séance libre**
 
 Si la réponse Bluetooth à une commande de puissance manque ou qu'une écriture échoue, vérifiez la résistance du home trainer : la commande a pu être appliquée malgré l'erreur. L'application demande alors de reconnecter le home trainer avant une nouvelle commande. Une commande explicitement refusée peut être tentée à nouveau.
 
+Pendant la séance, l’écran tient sur une seule page, sans défilement, en portrait comme en paysage (téléphone ou tablette).
+
 Les durées s'affichent en minutes et secondes, puis en heures, minutes et secondes à partir d'une heure.
 
 Sans home trainer connecté, les démarrages auto et manuel affichent une simulation signalée à l'écran. Pour une séance programmée, la puissance suit le programme ; pour une séance libre, la puissance choisie reste constante sauf si vous la modifiez dans l'écran de choix. La simulation n'envoie aucune commande, même si le home trainer se reconnecte pendant l'aperçu. Elle n'est ni enregistrée dans l'historique ni exportable en TCX.

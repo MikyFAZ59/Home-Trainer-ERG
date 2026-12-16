@@ -310,7 +310,8 @@ body.running.free-running #liveValues,body.running.free-running .free-speed-valu
 body.running #installApp{display:none!important}
 .free-power-adjust{display:contents}
 .free-power-adjust button{display:none}
-body.running.free-running .free-power-adjust #pace{display:block;flex:1;min-width:0;width:auto;height:auto;min-height:0;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:var(--free-value-size);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;text-decoration:underline dotted color-mix(in srgb,var(--session-speed) 60%,transparent);text-underline-offset:6px}
+body.running.free-running .free-power-adjust #pace{display:block;flex:1;min-width:0;width:auto;height:auto;min-height:0;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:var(--free-value-size);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
+body.running.free-running .free-power-adjust #pace::after{content:"✎";display:inline-block;margin-left:.15em;font-size:.38em;font-weight:400;color:var(--session-speed);vertical-align:super;transform:translateY(-.1em)}
 .power-entry{width:min(92vw,420px);border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink)}
 .power-entry::backdrop{background:rgba(0,0,0,.7)}
 .power-entry h2{margin:0 0 12px;text-align:center;font-size:clamp(20px,3vw,28px)}

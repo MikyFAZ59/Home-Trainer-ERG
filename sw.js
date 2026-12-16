@@ -1,4 +1,4 @@
-const CACHE_NAME = 'run500-pwa-v211';
+const CACHE_NAME = 'hometrainer-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith('run500-pwa-') && key !== CACHE_NAME)
+        keys.filter(key => key.startsWith('hometrainer-pwa-') && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())

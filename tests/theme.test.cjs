@@ -10,7 +10,7 @@ const settingsStart = html.indexOf("$('theme').value=");
 const themeSettings = html.slice(settingsStart, html.indexOf("if(!('speechSynthesis'", settingsStart));
 
 function harness(saved, {readFails = false, writeFails = false} = {}) {
- const dataset = {theme:'dark'}, storage = new Map(saved == null ? [] : [['theme', saved]]);
+ const dataset = {theme:'dark'}, storage = new Map(saved == null ? [] : [['ht.theme', saved]]);
  const elements = {
   theme:{value:'', addEventListener(event, callback) {this[event] = callback;}},
   themeStatus:{textContent:''}
@@ -41,8 +41,8 @@ test('applies and persists theme changes', () => {
  for (const theme of ['light','auto','dark']) {
   h.change(theme);
   assert.equal(h.dataset.theme, theme);
-  assert.equal(h.storage.get('theme'), theme);
-  assert.equal(harness(h.storage.get('theme')).elements.theme.value, theme);
+  assert.equal(h.storage.get('ht.theme'), theme);
+  assert.equal(harness(h.storage.get('ht.theme')).elements.theme.value, theme);
  }
 });
 

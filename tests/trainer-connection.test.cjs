@@ -16,7 +16,7 @@ function device(id, failures = 0) {
  const control = {
   async startNotifications() {}, async writeValueWithResponse() {}
  };
- const service = {async getCharacteristic(uuid) { return uuid === 0x2ACD ? data : control; }};
+ const service = {async getCharacteristic(uuid) { return uuid === 0x2AD2 ? data : control; }};
  const dev = {
   id, name: id, attempts: 0,
   addEventListener(name, fn) { listeners.set(name, fn); },
@@ -36,10 +36,11 @@ function device(id, failures = 0) {
 }
 
 function harness({id = null, devices = [], bluetooth = {}, storageFails = false} = {}) {
- const elements = {bt: {}, bts: {}, ctl: {checked: true}};
+ const indicator = () => ({classList: {toggle() {}}, setAttribute() {}});
+ const elements = {bt: {}, bts: {}, ctl: {checked: true}, btIndicator: indicator(), hrIndicator: indicator(), hrStatus: {}};
  const timers = new Map();
  let nextTimer = 0;
- const storage = new Map(id ? [['treadmillDeviceId', id]] : []);
+ const storage = new Map(id ? [['ht.trainerDeviceId', id]] : []);
  const context = vm.createContext({
   $: id => elements[id],
   navigator: {bluetooth: {async getDevices() { return devices; }, ...bluetooth}},
@@ -49,7 +50,7 @@ function harness({id = null, devices = [], bluetooth = {}, storageFails = false}
   },
   setTimeout(fn, delay) { const id = ++nextTimer; timers.set(id, {fn, delay}); return id; },
   clearTimeout(id) { timers.delete(id); },
-  Uint8Array
+  Uint8Array, S: null
  });
  vm.runInContext(source, context);
  return {
@@ -88,7 +89,7 @@ test('requires a first manual selection and remembers it even if connection fail
  h.start();
  assert.match(h.elements.bts.textContent, /première fois/);
  await h.click();
- assert.equal(h.storage.get('treadmillDeviceId'), 'treadmill');
+ assert.equal(h.storage.get('ht.trainerDeviceId'), 'treadmill');
  assert.equal(h.timers.size, 1);
  await h.retry();
  assert.match(h.elements.bts.textContent, /Connecté à treadmill/);

@@ -42,7 +42,7 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
  };
  const context = vm.createContext({
   $: id => {
-   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false, checked:true, focus() {}, showModal() {this.open=true}, close() {this.open=false}});
+   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false, checked:true, focus() {}, select() {}, showModal() {this.open=true}, close() {this.open=false}});
    if (id === 'freeSpeedControls' && !elements.get(id).querySelectorAll) elements.get(id).querySelectorAll = () => speedButtons;
    return elements.get(id);
   },
@@ -117,6 +117,28 @@ test('minus never goes below 0 W and simulation changes power without commands',
  assert.equal(h.context.S.freePower, 5);
  assert.deepEqual(h.writes, []);
  assert.match(h.elements.get('runSpeedStatus').textContent, /Simulation/);
+});
+
+test('tapping the power opens a manual entry that sends the typed value at once', async () => {
+ const h = startHarness();
+ await h.start();
+ h.writes.length = 0;
+ h.elements.get('pace').onclick();
+ assert.equal(h.elements.get('powerEntry').open, true);
+ assert.equal(h.elements.get('powerEntryValue').value, 80);
+ h.elements.get('powerEntryValue').value = '2000';
+ h.elements.get('powerEntryForm').onsubmit({preventDefault() {}});
+ assert.equal(h.elements.get('powerEntry').open, true);
+ assert.match(h.elements.get('powerEntryStatus').textContent, /entre 0 et 1800/);
+ h.elements.get('powerEntryValue').value = '173';
+ h.elements.get('powerEntryForm').onsubmit({preventDefault() {}});
+ assert.equal(h.elements.get('powerEntry').open, false);
+ assert.equal(h.context.S.freePower, 173);
+ const [id, timer] = h.timeouts.entries().next().value;
+ assert.equal(timer.delay, 0);
+ h.timeouts.delete(id);
+ await timer.fn();
+ assert.deepEqual(h.writes, [[5, 173, 0]]);
 });
 
 test('power cannot be changed while paused', async () => {

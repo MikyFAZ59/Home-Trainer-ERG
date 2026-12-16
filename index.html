@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Fractionné Home Trainer v1.0</title>
 <meta name="claude:search" content="Application tablette de fractionné vélo : séances XML, home trainer Bluetooth FTMS en mode ERG (Wahoo KICKR CORE 2), puissance, cadence, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
@@ -309,9 +309,16 @@ body.running .run-plot-card{--plot-speed:var(--speed);--plot-elevation:var(--ses
 body.running.free-running #liveValues,body.running.free-running .free-speed-value{display:none!important}
 .free-power-adjust{display:contents}
 .free-power-adjust button{display:none}
+body.running.free-running .free-power-adjust #pace{display:block;flex:1;min-width:0;width:auto;height:auto;min-height:0;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:var(--free-value-size);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;text-decoration:underline dotted color-mix(in srgb,var(--session-speed) 60%,transparent);text-underline-offset:6px}
+.power-entry{width:min(92vw,420px);border:0;border-radius:16px;padding:20px;background:var(--card);color:var(--ink)}
+.power-entry::backdrop{background:rgba(0,0,0,.7)}
+.power-entry h2{margin:0 0 12px;text-align:center;font-size:clamp(20px,3vw,28px)}
+.power-entry input{width:100%;font-size:clamp(44px,10vw,72px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.power-entry p{min-height:1.2em;margin:8px 0;color:var(--mut);text-align:center}
+.power-entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.power-entry-actions button{min-height:56px;font-size:20px}
 body.running.free-running .free-power-adjust{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
-body.running.free-running .free-power-adjust #pace{font-size:var(--free-value-size);flex:1;min-width:0;text-align:center}
-body.running.free-running .free-power-adjust button{display:block;flex:0 0 auto;width:clamp(52px,7vw,80px);height:clamp(52px,7vw,80px);min-height:0;padding:0;border-radius:50%;background:var(--session-dialog-button);border:2px solid var(--session-speed);color:var(--ink);font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
+body.running.free-running .free-power-adjust button:not(#pace){display:block;flex:0 0 auto;width:clamp(52px,7vw,80px);height:clamp(52px,7vw,80px);min-height:0;padding:0;border-radius:50%;background:var(--session-dialog-button);border:2px solid var(--session-speed);color:var(--ink);font-size:clamp(30px,4vw,44px);font-weight:700;line-height:1}
 body.running.free-running .free-power-adjust button:active:not(:disabled){background:color-mix(in srgb,var(--session-speed) 25%,var(--session-dialog-button))}
 body.running .legend{color:var(--mut)}
 body.running .run-metrics{background:var(--card)}
@@ -401,6 +408,7 @@ body.history-detail #history{color:var(--ink)}
  body.running .run-actions button{height:52px}
 }
 [hidden]{display:none!important}
+html,body,button,input,select,label{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -499,6 +507,14 @@ body.history-detail #history{color:var(--ink)}
   <div class="legend" id="runLegend"><span><i></i>Puissance cible (W)</span><span><i class="grade-key"></i>Cadence cible (tr/min)</span><span><i class="hr-key"></i>FC (bpm)</span><span><i class="play-key"></i>Vous êtes ici</span></div>
   <p id="runSpeedStatus" role="status" aria-live="polite"></p>
  </section>
+ <dialog id="powerEntry" class="power-entry" aria-labelledby="powerEntryTitle">
+  <form method="dialog" id="powerEntryForm">
+   <h2 id="powerEntryTitle">Puissance souhaitée (W)</h2>
+   <input id="powerEntryValue" type="number" inputmode="numeric" min="0" max="1800" step="1" aria-label="Puissance en watts" required>
+   <p id="powerEntryStatus" role="status"></p>
+   <div class="power-entry-actions"><button type="button" id="powerEntryCancel">Annuler</button><button type="submit" class="go" id="powerEntryOk">Valider</button></div>
+  </form>
+ </dialog>
  <dialog id="freeSpeedControls" class="free-speed-controls" aria-labelledby="freeSpeedTitle">
   <h2 id="freeSpeedTitle">Choisir la puissance (W)</h2>
   <div class="free-speed-buttons" role="group" aria-label="Choisir la puissance">
@@ -509,7 +525,7 @@ body.history-detail #history{color:var(--ink)}
  </dialog>
  <section class="run-values current-values" aria-label="Étape actuelle">
   <div class="run-value-grid">
-   <div class="run-value free-speed"><div class="free-speed-value"><span id="spdLabel">Puissance cible (W)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la puissance"></button></div><div class="free-pace-value"><span class="free-pace-label">Puissance (W)</span><div class="free-power-adjust"><button type="button" id="powerMinus" aria-label="Diminuer la puissance de 5 W">−</button><small id="pace"></small><button type="button" id="powerPlus" aria-label="Augmenter la puissance de 5 W">+</button></div></div></div>
+   <div class="run-value free-speed"><div class="free-speed-value"><span id="spdLabel">Puissance cible (W)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la puissance"></button></div><div class="free-pace-value"><span class="free-pace-label">Puissance (W)</span><div class="free-power-adjust"><button type="button" id="powerMinus" aria-label="Diminuer la puissance de 5 W">−</button><button type="button" id="pace" aria-label="Saisir la puissance"></button><button type="button" id="powerPlus" aria-label="Augmenter la puissance de 5 W">+</button></div></div></div>
    <div class="run-value free-incline"><span id="incLabel">Cadence cible (tr/min)</span><strong id="inc"></strong></div>
   </div>
  </section>
@@ -1092,7 +1108,7 @@ const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}
 document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden)wake()});
 const powerScale=values=>Math.max(100,Math.ceil(Math.max(0,...values)/50)*50);
 const cadenceScale=values=>Math.max(120,Math.ceil(Math.max(0,...values)/20)*20);
-const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();['edit','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
+const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
 function buildRunPlot(){
  const total=S.q.reduce((t,p)=>t+p.t,0),left=75,width=850,top=40,base=325,height=base-top;
  const maxSpeed=powerScale(S.q.map(p=>p.w*1.1));
@@ -1290,12 +1306,17 @@ async function setFreeSpeed(speed){
 let freePowerTimer=null;
 function adjustFreePower(delta){
  if(!S?.free)return;
+ requestFreePower(S.freePower+delta,400)
+}
+// Puissance demandée : affichée tout de suite, envoyée après « delay » ms (regroupe les appuis rapides).
+function requestFreePower(value,delay){
+ if(!S?.free)return;
  if(S.paused){$('runSpeedStatus').textContent='Reprenez la séance avant de changer la puissance.';return}
- const next=Math.min(MAX_POWER,Math.max(0,S.freePower+delta));
+ const next=Math.min(MAX_POWER,Math.max(0,Math.round(value)));
  if(next===S.freePower)return;
  if(S.simulated){tick();S.freePower=S.confirmedPower=next;point();draw();$('runSpeedStatus').textContent=`Simulation : puissance réglée à ${next} W.`;return}
  S.freePower=next;S.pendingPower=next;draw();
- clearTimeout(freePowerTimer);freePowerTimer=setTimeout(flushFreePower,400)
+ clearTimeout(freePowerTimer);freePowerTimer=setTimeout(flushFreePower,delay)
 }
 async function flushFreePower(){
  const session=S;
@@ -1306,6 +1327,20 @@ async function flushFreePower(){
 }
 $('powerMinus').onclick=()=>adjustFreePower(-FREE_POWER_STEP);
 $('powerPlus').onclick=()=>adjustFreePower(FREE_POWER_STEP);
+function openPowerEntry(){
+ if(!S?.free)return;
+ if(S.paused){$('runSpeedStatus').textContent='Reprenez la séance avant de changer la puissance.';return}
+ $('powerEntryValue').value=S.freePower;$('powerEntryStatus').textContent='De 0 à 1800 W.';
+ $('powerEntry').showModal();$('powerEntryValue').select()
+}
+$('pace').onclick=openPowerEntry;
+$('powerEntryCancel').onclick=()=>$('powerEntry').close();
+$('powerEntryForm').onsubmit=event=>{
+ event.preventDefault();
+ const value=Number(String($('powerEntryValue').value).replace(',','.'));
+ if(!Number.isFinite(value)||value<0||value>MAX_POWER){$('powerEntryStatus').textContent='Indiquez une puissance entre 0 et 1800 W.';return}
+ $('powerEntry').close();requestFreePower(value,0)
+};
 function openFreeSpeed(){
  if(!S?.free||freeSpeedBusy)return;
  $('freeSpeedStatus').textContent='';

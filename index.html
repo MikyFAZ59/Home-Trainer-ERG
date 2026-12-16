@@ -169,16 +169,6 @@ svg{width:100%;height:110px;display:block}
 .version{text-align:right;font-size:10px;color:var(--mut);margin:2px 3px 0}
 .home-status:empty{display:none}
 .home-status{margin:8px 0;color:var(--mut);font-size:14px}
-.countdown-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
-.countdown-overlay[hidden]{display:none}
-.countdown-card{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;text-align:center;max-width:440px;width:100%}
-.countdown-card strong{display:block;font-size:clamp(72px,18vw,140px);line-height:1.1}
-.countdown-card p{margin:10px 0}
-.countdown-card button{margin-top:12px}
-.speed-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-.speed-choices button{margin:0;min-height:96px;font-size:clamp(34px,7vw,56px);font-weight:800;line-height:1}
-.speed-choices small{display:block;margin-top:6px;font-size:14px;font-weight:600}
-.countdown-card [hidden]{display:none}
 .dashboard-settings{margin-top:12px}
 .dashboard-settings summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600}
 .dashboard-settings summary span{font-weight:400}
@@ -313,6 +303,16 @@ body.running .run-plot-card{--plot-speed:var(--speed);--plot-elevation:var(--ses
 .free-speed-value,.free-pace-value{display:contents}
 .free-pace-label{display:none}
 .run-values.is-last .next-step-name{width:100%}
+.live-title{font-size:clamp(16px,1.8vw,23px);font-weight:600;color:var(--ink)}
+.live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.live-values .run-value strong{color:var(--session-timer)}
+body.running.free-running #liveValues{display:none}
+.free-power-adjust{display:contents}
+.free-power-adjust button{display:none}
+body.running.free-running .free-power-adjust{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
+body.running.free-running .free-power-adjust #pace{font-size:calc(var(--free-value-size) * .8);flex:1;min-width:0;text-align:center}
+body.running.free-running .free-power-adjust button{display:block;flex:0 0 auto;width:clamp(36px,4vw,56px);height:clamp(36px,4vw,56px);min-height:0;padding:0;border-radius:50%;background:var(--session-dialog-button);border:2px solid var(--session-speed);color:var(--ink);font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1}
+body.running.free-running .free-power-adjust button:active:not(:disabled){background:color-mix(in srgb,var(--session-speed) 25%,var(--session-dialog-button))}
 body.running .legend{color:var(--mut)}
 body.running .run-metrics{background:var(--card)}
 body.running .run-metrics .metric+.metric{border-left:1px solid var(--line)}
@@ -332,6 +332,7 @@ body.running.free-running .free-elevation{grid-area:elevation}
 body.running.free-running .free-heart{grid-area:heart}
 body.running.free-running .current-values,body.running.free-running .current-values .run-value-grid,body.running.free-running .free-speed{display:contents}
 body.running.free-running .free-speed-value,body.running.free-running .free-pace-value{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+body.running.free-running .free-pace-value{padding-left:6px;padding-right:6px}
 body.running.free-running .free-speed-value{grid-area:speed;position:relative}
 body.running.free-running .free-pace-value{grid-area:pace}
 body.running.free-running .free-incline{grid-area:incline}
@@ -375,7 +376,7 @@ body.history-detail #history{color:var(--ink)}
  body.running{overflow:hidden}
  body.running main{width:100%;max-width:none;height:100dvh;padding:12px;display:flex;flex-direction:column}
  body.running h1{display:none}
- body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);grid-template-rows:repeat(3,minmax(0,1fr)) auto auto;grid-template-areas:"timer plot" "current plot" "next plot" "metrics metrics" "actions actions";gap:10px}
+ body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);grid-template-rows:repeat(4,minmax(0,1fr)) auto auto;grid-template-areas:"timer plot" "current plot" "live plot" "next plot" "metrics metrics" "actions actions";gap:10px}
  body.running.free-running #run{grid-template-columns:minmax(0,.34fr) minmax(0,.34fr) minmax(0,1.32fr);grid-template-rows:repeat(5,minmax(0,1fr)) auto;grid-template-areas:"elapsed elapsed plot" "distance distance plot" "heart heart plot" "speed pace plot" "incline elevation plot" "actions actions actions"}
  body.running #run>section{margin:0;min-height:0;padding:clamp(10px,1.5vh,20px)}
  body.running #run .run-timer{grid-area:timer;display:flex;flex-direction:column;justify-content:center}
@@ -384,6 +385,7 @@ body.history-detail #history{color:var(--ink)}
  body.running #run .run-plot-card svg{flex:1;min-height:0;height:100%;max-height:none;aspect-ratio:auto}
  body.running #run .current-values{grid-area:current}
  body.running #run .next-step{grid-area:next}
+ body.running #run .live-values{grid-area:live}
  body.running #run #metrics{grid-area:metrics}
  body.running #run #meas{grid-column:1/-1;margin:4px 0 0;font-size:13px}
  body.running #runActions{align-self:center}
@@ -446,7 +448,7 @@ body.history-detail #history{color:var(--ink)}
       </div>
      </div>
     </div>
-    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Puissance pilotée (mode ERG)</small></button><button id="startManual"><strong>▶ &nbsp;Démarrer en manuel</strong><small id="manualHint">Séance libre · choix de la puissance de départ</small></button></div>
+    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Puissance pilotée (mode ERG)</small></button><button id="startManual"><strong>▶ &nbsp;Démarrer en manuel</strong><small id="manualHint">Séance libre · départ à 80 W, réglable par 5 W</small></button></div>
     <p id="startStatus" class="home-status" role="status"></p>
     <p id="homeFullStatus" class="home-status" role="status"></p>
     <p id="classificationStatus" class="classification-status" role="status"></p>
@@ -482,19 +484,6 @@ body.history-detail #history{color:var(--ink)}
   </section>
  </div>
 </div>
-<div id="freeCountdown" class="countdown-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="countdownTitle">
- <div class="countdown-card">
-  <h2 id="countdownTitle">Puissance de départ</h2>
-  <p id="countdownSimulation" role="status" hidden>Home trainer non connecté au démarrage : simulation sans pilotage ni enregistrement.</p>
-  <div id="speedChoices" class="speed-choices" role="group" aria-label="Puissance de départ">
-   <button type="button" data-power="100">100<small>W</small></button>
-   <button type="button" data-power="150">150<small>W</small></button>
-   <button type="button" data-power="200">200<small>W</small></button>
-   <button type="button" data-power="250">250<small>W</small></button>
-  </div>
-  <button id="cancelCountdown">Annuler le démarrage</button>
- </div>
-</div>
 <div id="history" hidden>
  <section class="picker-section">
   <div class="picker-heading"><h2>Historique des séances</h2><span class="picker-count" id="historyCount"></span></div>
@@ -520,8 +509,16 @@ body.history-detail #history{color:var(--ink)}
  </dialog>
  <section class="run-values current-values" aria-label="Étape actuelle">
   <div class="run-value-grid">
-   <div class="run-value free-speed"><div class="free-speed-value"><span id="spdLabel">Puissance cible (W)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la puissance"></button></div><div class="free-pace-value"><span class="free-pace-label">Puissance demandée (W)</span><small id="pace"></small></div></div>
-   <div class="run-value free-incline"><span id="incLabel">Cadence cible (tr/min)</span><strong id="inc"></strong><small id="cadenceNow"></small></div>
+   <div class="run-value free-speed"><div class="free-speed-value"><span id="spdLabel">Puissance cible (W)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la puissance"></button></div><div class="free-pace-value"><span class="free-pace-label">Puissance demandée (W)</span><div class="free-power-adjust"><button type="button" id="powerMinus" aria-label="Diminuer la puissance de 5 W">−</button><small id="pace"></small><button type="button" id="powerPlus" aria-label="Augmenter la puissance de 5 W">+</button></div></div></div>
+   <div class="run-value free-incline"><span id="incLabel">Cadence cible (tr/min)</span><strong id="inc"></strong></div>
+  </div>
+ </section>
+ <section class="run-values live-values" id="liveValues" aria-label="Mesures du home trainer">
+  <div class="live-title">Home trainer</div>
+  <div class="run-value-grid live-grid">
+   <div class="run-value"><span>Puissance (W)</span><strong id="livePower">—</strong></div>
+   <div class="run-value"><span>Cadence (tr/min)</span><strong id="liveCadence">—</strong></div>
+   <div class="run-value"><span>Vitesse (km/h)</span><strong id="liveSpeed">—</strong></div>
   </div>
  </section>
  <section class="run-values next-step" id="nextStep" aria-label="Étape suivante">
@@ -697,7 +694,7 @@ function sum(saveDraft=true){
  $('programElevation').textContent=kilojoules(W);
  $('start').disabled=!editing||T===0;
  $('startManual').disabled=editing&&T===0;
- $('manualHint').textContent=editing?'Résistance réglée par vous, sans ERG':'Séance libre · choix de la puissance de départ';
+ $('manualHint').textContent=editing?'Résistance réglée par vous, sans ERG':'Séance libre · départ à 80 W, réglable par 5 W';
  $('startStatus').textContent='';
  const unclassified=prog.filter(p=>!stepType(p)).length;
  $('classificationStatus').textContent=unclassified?`Choisissez le type de ${unclassified} étape${unclassified>1?'s':''} avant de démarrer.`:'';
@@ -1198,28 +1195,6 @@ function freeControlCommand(target,bytes){
   }catch(error){finish(error)}
  })
 }
-function freeChooseSpeed(){
- return new Promise(resolve=>{
-  let finished=false;
-  const buttons=[...$('speedChoices').querySelectorAll('button')];
-  const finish=speed=>{
-   if(finished)return;
-   finished=true;document.removeEventListener('visibilitychange',visibilityChanged);window.removeEventListener('pagehide',pageHidden);
-   buttons.forEach(button=>button.onclick=null);$('cancelCountdown').onclick=null;
-   resolve(speed)
-  };
-  const pageHidden=()=>{$('startStatus').textContent='Application en arrière-plan : démarrage annulé.';finish(null)};
-  const visibilityChanged=()=>{if(document.hidden)pageHidden()};
-  document.addEventListener('visibilitychange',visibilityChanged);window.addEventListener('pagehide',pageHidden);
-  $('countdownTitle').textContent='Puissance de départ';
-  $('speedChoices').hidden=false;
-  $('cancelCountdown').disabled=false;
-  buttons.forEach(button=>button.onclick=()=>finish(+button.dataset.power));
-  $('cancelCountdown').onclick=()=>{$('startStatus').textContent='Démarrage annulé.';finish(null)};
-  $('freeCountdown').hidden=false;buttons[0].focus();
-  if(document.hidden)pageHidden()
- })
-}
 async function startFreeSession(){
  if(freeStarting||S)return;
  if(freeSpeedBusy){$('startStatus').textContent='Attendez la fin de la commande de vitesse.';return}
@@ -1233,10 +1208,8 @@ async function startFreeSession(){
  }
  freeStarting=true;$('startManual').disabled=true;$('startStatus').textContent='';
  const target=simulated?null:cp;
- $('countdownSimulation').hidden=!simulated;
  try{
-  const speed=await freeChooseSpeed();
-  if(speed===null)return;
+  const speed=FREE_START_POWER;
   if(!simulated){
    await Q;
    await freeControlCommand(target,[0]);
@@ -1245,24 +1218,24 @@ async function startFreeSession(){
   }
   $('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
   $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;
-  $('freeSpeedStatus').textContent='';$('runSpeedStatus').textContent='';$('runPlotTitle').textContent='Profil de la séance libre';$('elapsedLabel').textContent='Temps';$('spdLabel').textContent='Puissance (W)';$('incLabel').textContent='Cadence (tr/min)';$('cadenceNow').textContent='';
+  $('freeSpeedStatus').textContent='';$('runSpeedStatus').textContent='';$('runPlotTitle').textContent='Profil de la séance libre';$('elapsedLabel').textContent='Temps';$('spdLabel').textContent='Puissance (W)';$('incLabel').textContent='Cadence (tr/min)';
   const now=Date.now();
   // Le chrono ne démarre qu'au premier coup de pédale, puis ne tourne que pendant le pédalage.
-  S={free:true,autoControl:false,simulated,freePower:speed,controlTarget:target,waiting:true,idle:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,U:0,type:'effort'}],missingSpeed:0,missingPower:0,name:'Séance libre'};
+  S={free:true,autoControl:false,simulated,freePower:speed,confirmedPower:speed,pendingPower:null,controlTarget:target,waiting:true,idle:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,U:0,type:'effort'}],missingSpeed:0,missingPower:0,name:'Séance libre'};
   view('run');wake();timer=setInterval(tick,250);draw()
  }catch(error){
   $('startStatus').textContent=`Démarrage impossible : ${error.message}. Vérifiez la résistance du home trainer.`;
- }finally{$('freeCountdown').hidden=true;freeStarting=false;$('startManual').disabled=editing&&!prog.some(p=>sec(p.d)>0)}
+ }finally{freeStarting=false;$('startManual').disabled=editing&&!prog.some(p=>sec(p.d)>0)}
 }
-const freePowers=[100,150,200,250,300,350];
+const FREE_START_POWER=80,FREE_POWER_STEP=5;
 async function setFreeSpeed(speed){
  const session=S;
  if(!session?.free||freeSpeedBusy)return;
- if(!freePowers.includes(speed)){$('freeSpeedStatus').textContent='Puissance non disponible.';return}
+ if(!Number.isInteger(speed)||speed<0||speed>MAX_POWER){$('freeSpeedStatus').textContent='Puissance non disponible.';return}
  if(session.paused){$('freeSpeedStatus').textContent='Reprenez la séance avant de changer la puissance.';return}
  if(session.simulated){
   tick();if(S!==session)return;
-  session.freePower=speed;point();draw();
+  session.freePower=session.confirmedPower=speed;point();draw();
   $('freeSpeedStatus').textContent=`Simulation : puissance réglée à ${speed} W.`;
   return true
  }
@@ -1293,18 +1266,39 @@ async function setFreeSpeed(speed){
    session.controlTarget=target
   }
   await freeControlCommand(target,powerCommand(speed));
-  if(S===session){tick();session.freePower=speed;point();$('freeSpeedStatus').textContent=`Puissance demandée : ${speed} W. Vérifiez la puissance affichée.`;return true}
+  if(S===session){tick();session.confirmedPower=speed;if(session.pendingPower===null)session.freePower=speed;point();$('freeSpeedStatus').textContent=`Puissance demandée : ${speed} W. Vérifiez la puissance affichée.`;return true}
   else $('endControlStatus').textContent=$('startStatus').textContent=`Commande de ${speed} W acceptée après la fin : vérifiez la résistance du home trainer.`
  }catch(error){
   session.controlTarget=null;
   if(error.code!=='FTMS_REJECTED')freeSpeedBlocked=true;
   const message=`Commande de puissance non confirmée : ${error.message}. Vérifiez la résistance du home trainer.${freeSpeedBlocked?' Reconnectez le home trainer avant de réessayer.':''}`;
-  if(S===session)$('freeSpeedStatus').textContent=message;
+  if(S===session){$('freeSpeedStatus').textContent=message;if(session.pendingPower===null)session.freePower=session.confirmedPower}
   else $('endControlStatus').textContent=$('startStatus').textContent=message
  }finally{
-  freeSpeedBusy=false;buttons.forEach(button=>button.disabled=false);$('cancelFreeSpeed').disabled=false
+  freeSpeedBusy=false;buttons.forEach(button=>button.disabled=false);$('cancelFreeSpeed').disabled=false;
+  if(S?.free&&S.pendingPower!==null)setTimeout(flushFreePower,0)
  }
 }
+// Boutons − et + : palier de 5 W, envoi groupé 400 ms après le dernier appui.
+let freePowerTimer=null;
+function adjustFreePower(delta){
+ if(!S?.free)return;
+ if(S.paused){$('runSpeedStatus').textContent='Reprenez la séance avant de changer la puissance.';return}
+ const next=Math.min(MAX_POWER,Math.max(0,S.freePower+delta));
+ if(next===S.freePower)return;
+ if(S.simulated){tick();S.freePower=S.confirmedPower=next;point();draw();$('runSpeedStatus').textContent=`Simulation : puissance réglée à ${next} W.`;return}
+ S.freePower=next;S.pendingPower=next;draw();
+ clearTimeout(freePowerTimer);freePowerTimer=setTimeout(flushFreePower,400)
+}
+async function flushFreePower(){
+ const session=S;
+ if(!session?.free||session.pendingPower===null||freeSpeedBusy)return;
+ const power=session.pendingPower;session.pendingPower=null;
+ await setFreeSpeed(power);
+ if(S===session&&session.pendingPower===null)$('runSpeedStatus').textContent=$('freeSpeedStatus').textContent
+}
+$('powerMinus').onclick=()=>adjustFreePower(-FREE_POWER_STEP);
+$('powerPlus').onclick=()=>adjustFreePower(FREE_POWER_STEP);
 function openFreeSpeed(){
  if(!S?.free||freeSpeedBusy)return;
  $('freeSpeedStatus').textContent='';
@@ -1388,11 +1382,14 @@ function draw(){
  $('nextValues').hidden=!n;
  if(n){$('nextSpeed').textContent=n.w>0?n.w:'Libre';$('nextIncline').textContent=n.c>0?n.c:'—'}
  const m=S.simulated?null:fresh();
- $('spd').textContent=p.w>0?p.w:'Libre';$('pace').textContent=Number.isFinite(m?.w)?`Mesurée : ${watts(m.w)}`:'';
- $('inc').textContent=p.c>0?p.c:'—';$('cadenceNow').textContent=Number.isFinite(m?.c)?`Mesurée : ${rpm(m.c)}`:'';
+ $('spd').textContent=p.w>0?p.w:'Libre';$('pace').textContent='';
+ $('inc').textContent=p.c>0?p.c:'—';
+ $('livePower').textContent=Number.isFinite(m?.w)?Math.round(m.w):'—';
+ $('liveCadence').textContent=Number.isFinite(m?.c)?Math.round(m.c):'—';
+ $('liveSpeed').textContent=Number.isFinite(m?.v)?m.v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
  $('elapsed').textContent=formatElapsed(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=kilojoules(S.U);
  $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
- $('meas').textContent=m?`Home trainer : ${Number.isFinite(m.w)?watts(m.w):'? W'}, ${Number.isFinite(m.c)?rpm(m.c):'? tr/min'}, ${Number.isFinite(m.v)?m.v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km/h':'? km/h'}`:'';
+ $('meas').textContent=S.simulated?'':m?'':'Aucune mesure reçue du home trainer.';
  updateRunCursor(S.q.reduce((t,step)=>t+step.t,0));
  $('pause').textContent=S.paused?'Reprendre':'Pause'}
 $('pause').onclick=()=>{tick();if(!S)return;S.paused=!S.paused;voicePause(S.paused);pauseTrainer(S.paused);point();draw()};
@@ -1602,7 +1599,7 @@ function drawPreviewPlot(){
  $('previewContent').hidden=!hasPreview;$('previewEmpty').hidden=hasPreview;
  if(!hasPreview){
   $('previewPlot').innerHTML='';
-  $('previewEmpty').textContent=editing?'Ajoutez une étape avec une durée pour afficher son profil.':'Sans séance sélectionnée, démarrez en manuel pour une séance libre (puissance de départ au choix).';
+  $('previewEmpty').textContent=editing?'Ajoutez une étape avec une durée pour afficher son profil.':'Sans séance sélectionnée, démarrez en manuel pour une séance libre (départ à 80 W, réglable par paliers de 5 W).';
   return
  }
  const total=steps.reduce((n,p)=>n+p.t,0),pts=[],gradeSegments=[];

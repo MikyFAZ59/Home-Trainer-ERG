@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Fractionné Home Trainer",
-  "short_name": "Home Trainer",
+  "name": "ClickRide",
+  "short_name": "ClickRide",
   "description": "Séances de fractionné sur home trainer (Wahoo KICKR CORE 2, mode ERG)",
   "lang": "fr",
   "start_url": "./",

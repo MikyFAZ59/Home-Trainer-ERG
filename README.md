@@ -1,4 +1,4 @@
-# Home-Trainer-ERG
+# ClickRide
 Création de fractionné sur home trainer (Wahoo KICKR CORE 2)
 
 Cette application reprend à l’identique [Tapis-RUN-500](https://github.com/MikyFAZ59/Tapis-RUN-500) version 2.11, adaptée au home trainer : chaque étape définit une **puissance cible en watts**, appliquée par le home trainer en mode ERG, et une **cadence cible en tours par minute**, affichée et annoncée comme consigne. Il n’y a ni vitesse ni pente à piloter.
@@ -71,4 +71,4 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est la 1.0, issue de la version 2.11 de Tapis-RUN-500. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.0. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.

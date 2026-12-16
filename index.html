@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Fractionné Home Trainer v1.0</title>
+<title>ClickRide</title>
 <meta name="claude:search" content="Application tablette de fractionné vélo : séances XML, home trainer Bluetooth FTMS en mode ERG (Wahoo KICKR CORE 2), puissance, cadence, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -510,7 +510,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 1.0 · basée sur Fractionné tapis 2.11</p>
+  <p class="version">ClickRide · version 1.0</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -1762,7 +1762,7 @@ function tcx(r){
  const laps=r.laps.map((l,k)=>{const end=r.laps[k+1]?.from??r.pts.length,pts=r.pts.slice(l.from,end);
   return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>${Math.round((l.U||0)/1000)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(trackpoint).join('')}</Track></Lap>`}).join('');
  const notes=r.free&&(r.missingSpeed||r.missingPower)?'<Notes>Mesures incomplètes : vitesse ou puissance indisponible pendant la séance.</Notes>':'';
- return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Biking"><Id>${iso(r.t0)}</Id>${laps}${notes}<Creator xsi:type="Device_t"><Name>Fractionne Home Trainer</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
+ return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Biking"><Id>${iso(r.t0)}</Id>${laps}${notes}<Creator xsi:type="Device_t"><Name>ClickRide</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
 $('dl').onclick=()=>{if(result.simulated)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
  a.download='hometrainer-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
 rows();saved();

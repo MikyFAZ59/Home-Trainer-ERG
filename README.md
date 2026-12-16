@@ -6,8 +6,9 @@ Séances de vélo en fractionné dans le navigateur, inspirées de [Tapis-RUN-50
 
 1. Ouvrir la page `index.html` depuis un serveur HTTPS, ou depuis `http://localhost:8000` après avoir lancé `python3 -m http.server 8000` dans ce dossier. Ne pas ouvrir le fichier directement.
 2. Dans Chrome ou Edge sur un appareil prenant en charge Web Bluetooth, alimenter le home trainer et choisir **Connecter le home trainer**. Fermer les autres logiciels qui pourraient en avoir le contrôle.
-3. Créer ou charger une séance, régler les durées, puissances et éventuelles cadences cibles, puis démarrer. Les changements de puissance sont envoyés automatiquement en mode ERG ; la cadence est une indication à suivre, elle ne pilote pas le vélo.
+3. Créer ou charger une séance, régler les durées, puissances et éventuelles cadences cibles, puis démarrer. Les changements de puissance sont envoyés automatiquement en mode ERG ; la cadence est une indication à suivre, elle ne pilote pas le vélo. Pour pédaler sans programme, démarrer une séance libre avec une puissance de départ et modifier la cible pendant la sortie.
 4. Utiliser **Pause**, **Étape suivante** ou **Terminer** pendant la séance. Si une commande est refusée, si la connexion est perdue ou si l'arrêt n'est pas confirmé, vérifier directement la résistance du home trainer.
+5. Connecter séparément une ceinture cardio Bluetooth compatible pour afficher la fréquence cardiaque. La mesure disparaît si elle devient périmée ou si la ceinture se déconnecte.
 
 Les séances sont enregistrées dans le stockage local du navigateur, sur l'appareil utilisé. L'import et l'export XML permettent de les transférer ou de les sauvegarder ; leur format est propre à ce projet et différent du format tapis. Les modifications importées doivent être enregistrées.
 

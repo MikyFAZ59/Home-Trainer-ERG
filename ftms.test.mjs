@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ControlPoint, parseIndoorBikeData, powerCommand } from './ftms.mjs';
+import { ControlPoint, parseHeartRateMeasurement, parseIndoorBikeData, powerCommand } from './ftms.mjs';
 
 const view = bytes => new DataView(Uint8Array.from(bytes).buffer);
 test('décode cadence et puissance après les champs optionnels', () => {
@@ -11,6 +11,11 @@ test('décode cadence et puissance après les champs optionnels', () => {
 test('ne fabrique pas les mesures absentes et refuse les données tronquées', () => {
   assert.deepEqual(parseIndoorBikeData(view([1, 0])), {});
   assert.throws(() => parseIndoorBikeData(view([0x40, 0, 0, 0, 10])), /incomplètes/);
+});
+test('décode une fréquence cardiaque sur 8 ou 16 bits', () => {
+  assert.equal(parseHeartRateMeasurement(view([0, 142])), 142);
+  assert.equal(parseHeartRateMeasurement(view([1 | (1 << 3), 0x2c, 0x01, 0x10, 0x00])), 300);
+  assert.throws(() => parseHeartRateMeasurement(view([1, 0x2c])), /incomplètes/);
 });
 test('encode la puissance ERG en little endian', () => {
   assert.deepEqual(powerCommand(300), [5, 44, 1]);

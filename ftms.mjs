@@ -20,6 +20,14 @@ export function parseIndoorBikeData(view) {
   return result;
 }
 
+export function parseHeartRateMeasurement(view) {
+  if (view.byteLength < 1) throw new Error('Données cardio Bluetooth incomplètes.');
+  const flags = view.getUint8(0);
+  const size = flags & 1 ? 2 : 1;
+  if (view.byteLength < 1 + size) throw new Error('Données cardio Bluetooth incomplètes.');
+  return size === 2 ? view.getUint16(1, true) : view.getUint8(1);
+}
+
 export class ControlPoint {
   constructor(characteristic, timeout = 5000) {
     this.characteristic = characteristic;

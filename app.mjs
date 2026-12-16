@@ -1,4 +1,4 @@
-import { ControlPoint, parseIndoorBikeData, powerCommand } from './ftms.mjs';
+import { ControlPoint, parseHeartRateMeasurement, parseIndoorBikeData, powerCommand } from './ftms.mjs';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'home-trainer-erg-workouts-v1';
@@ -7,7 +7,7 @@ const defaultSteps = () => [
   { name: 'Effort', seconds: 300, watts: 180, cadence: 90 },
   { name: 'Retour au calme', seconds: 300, watts: 90, cadence: 80 }
 ];
-let steps = defaultSteps(), device = null, control = null, measurements = {}, run = null, busy = false;
+let steps = defaultSteps(), device = null, control = null, heartRateDevice = null, heartRate = null, heartRateAt = 0, measurements = {}, run = null, busy = false;
 let library = [];
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -178,10 +178,13 @@ function showMeasurement() {
   const fresh = Date.now() - (measurements.at || 0) < 5000;
   $('power').textContent = fresh && measurements.power !== undefined ? measurements.power : '—';
   $('cadence').textContent = fresh && measurements.cadence !== undefined ? measurements.cadence : '—';
+  const heartRateFresh = Date.now() - heartRateAt < 5000;
+  $('heartRate').textContent = heartRateFresh && heartRate !== null ? heartRate : '—';
+  $('sessionHeartRate').textContent = heartRateFresh && heartRate !== null ? heartRate : '—';
 }
 function setBusy(value) {
   busy = value;
-  for (const id of ['connect', 'start', 'pause', 'skip', 'stop']) $(id).disabled = value;
+  for (const id of ['connect', 'connectHeartRate', 'start', 'startFree', 'applyFreePower', 'pause', 'skip', 'stop']) $(id).disabled = value;
 }
 function freezeRun(message) {
   if (!run || run.paused) return;
@@ -223,6 +226,45 @@ $('connect').onclick = async () => {
     $('connection').textContent = `Connexion impossible : ${error.message}`;
   } finally { setBusy(false); }
 };
+$('connectHeartRate').onclick = async () => {
+  if (heartRateDevice?.gatt.connected) {
+    heartRateDevice.gatt.disconnect();
+    return;
+  }
+  if (!navigator.bluetooth) {
+    $('heartRateStatus').textContent = 'Bluetooth indisponible : utilisez Chrome ou Edge sur une page HTTPS ou localhost.';
+    return;
+  }
+  let selected;
+  setBusy(true);
+  try {
+    selected = await navigator.bluetooth.requestDevice({ filters: [{ services: [0x180d] }] });
+    const service = await (await selected.gatt.connect()).getPrimaryService(0x180d);
+    const data = await service.getCharacteristic(0x2a37);
+    data.addEventListener('characteristicvaluechanged', event => {
+      if (heartRateDevice !== selected) return;
+      try {
+        heartRate = parseHeartRateMeasurement(event.target.value);
+        heartRateAt = Date.now();
+        showMeasurement();
+      } catch (error) { $('heartRateStatus').textContent = error.message; }
+    });
+    selected.addEventListener('gattserverdisconnected', () => {
+      if (heartRateDevice !== selected) return;
+      heartRateDevice = null; heartRate = null; heartRateAt = 0;
+      $('connectHeartRate').textContent = 'Connecter une ceinture cardio';
+      $('heartRateStatus').textContent = 'Ceinture cardio déconnectée.';
+      showMeasurement();
+    });
+    await data.startNotifications();
+    heartRateDevice = selected;
+    $('connectHeartRate').textContent = 'Déconnecter la ceinture cardio';
+    $('heartRateStatus').textContent = `Connectée : ${selected.name || 'ceinture cardio Bluetooth'}.`;
+  } catch (error) {
+    if (selected?.gatt.connected) selected.gatt.disconnect();
+    $('heartRateStatus').textContent = `Connexion cardio impossible : ${error.message}`;
+  } finally { setBusy(false); }
+};
 async function activate(watts) {
   if (!control || !device?.gatt.connected) throw new Error('Connectez le home trainer avant de démarrer ou reprendre.');
   await control.send([0x00]);
@@ -233,6 +275,18 @@ async function activate(watts) {
 function updateRun() {
   if (!run) return;
   const elapsed = run.elapsed + (run.paused ? 0 : (performance.now() - run.started) / 1000);
+  if (run.free) {
+    $('currentStep').textContent = 'Séance libre';
+    $('remaining').textContent = duration(elapsed);
+    $('targetPower').textContent = run.targetWatts;
+    $('targetCadence').textContent = '—';
+    $('next').textContent = 'Aucune étape programmée';
+    $('elapsed').textContent = 'Temps écoulé';
+    $('freePowerControls').hidden = false;
+    $('skip').hidden = true;
+    showMeasurement();
+    return;
+  }
   const step = run.steps[run.index];
   $('currentStep').textContent = `${run.index + 1}/${run.steps.length} · ${step.name}`;
   $('remaining').textContent = duration(Math.max(0, Math.ceil(step.seconds - (elapsed - run.stepStart))));
@@ -240,6 +294,8 @@ function updateRun() {
   const next = run.steps[run.index + 1];
   $('next').textContent = next ? `À suivre : ${next.name} · ${next.watts} W${next.cadence ? ` · ${next.cadence} tr/min` : ''}` : 'Dernière étape';
   $('elapsed').textContent = `Temps écoulé : ${duration(elapsed)}`;
+  $('freePowerControls').hidden = true;
+  $('skip').hidden = false;
   showMeasurement();
 }
 async function stopWorkout() {
@@ -254,7 +310,7 @@ async function stopWorkout() {
   run = null; $('session').hidden = true; $('result').hidden = false;
 }
 async function advance() {
-  if (!run) return;
+  if (!run || run.free) return;
   if (run.index + 1 >= run.steps.length) { await stopWorkout(); return; }
   const next = run.steps[run.index + 1];
   try {
@@ -276,12 +332,44 @@ $('start').onclick = async () => {
   } catch (error) { $('editorStatus').textContent = `Démarrage impossible : ${error.message} Vérifiez la résistance du home trainer.`; }
   finally { setBusy(false); }
 };
+$('startFree').onclick = async () => {
+  try {
+    const watts = Number($('freePower').value);
+    if (!Number.isInteger(watts) || watts < 1 || watts > 1800) throw new Error('La puissance doit être comprise entre 1 et 1800 W.');
+    setBusy(true);
+    await activate(watts);
+    run = { name: 'Séance libre', free: true, targetWatts: watts, elapsed: 0, started: performance.now(), paused: false };
+    $('sessionFreePower').value = watts;
+    $('editor').hidden = true; $('result').hidden = true; $('session').hidden = false;
+    $('pause').textContent = 'Pause'; $('sessionStatus').textContent = ''; updateRun();
+  } catch (error) { $('editorStatus').textContent = `Démarrage impossible : ${error.message} Vérifiez la résistance du home trainer.`; }
+  finally { setBusy(false); }
+};
+$('applyFreePower').onclick = async () => {
+  if (!run?.free || run.paused) { $('sessionStatus').textContent = 'Reprenez la séance avant de modifier la puissance.'; return; }
+  const watts = Number($('sessionFreePower').value);
+  if (!Number.isInteger(watts) || watts < 1 || watts > 1800) {
+    $('sessionStatus').textContent = 'La puissance doit être comprise entre 1 et 1800 W.';
+    return;
+  }
+  setBusy(true);
+  try {
+    if (!control || !device?.gatt.connected) throw new Error('Home trainer déconnecté.');
+    await control.send(powerCommand(watts));
+    if (!run?.free || run.paused) return;
+    run.targetWatts = watts;
+    $('sessionStatus').textContent = 'Puissance cible appliquée.';
+    updateRun();
+  } catch (error) {
+    $('sessionStatus').textContent = `Changement de puissance non confirmé : ${error.message} Vérifiez le home trainer.`;
+  } finally { setBusy(false); }
+};
 $('pause').onclick = async () => {
   if (!run) return;
   setBusy(true);
   try {
     if (run.paused) {
-      await activate(run.steps[run.index].watts);
+      await activate(run.free ? run.targetWatts : run.steps[run.index].watts);
       run.started = performance.now(); run.paused = false; $('pause').textContent = 'Pause'; $('sessionStatus').textContent = '';
     } else {
       freezeRun('Mise en pause…');
@@ -298,10 +386,10 @@ $('skip').onclick = async () => {
 $('stop').onclick = async () => { setBusy(true); try { await stopWorkout(); } finally { setBusy(false); } };
 $('back').onclick = () => { $('result').hidden = true; $('editor').hidden = false; };
 setInterval(async () => {
-  if (!run) return;
+  if (!run) { showMeasurement(); return; }
   updateRun();
   const elapsed = run.elapsed + (run.paused ? 0 : (performance.now() - run.started) / 1000);
-  if (!busy && !run.paused && elapsed - run.stepStart >= run.steps[run.index].seconds) {
+  if (!run.free && !busy && !run.paused && elapsed - run.stepStart >= run.steps[run.index].seconds) {
     setBusy(true); try { await advance(); } finally { setBusy(false); }
   }
 }, 250);

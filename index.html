@@ -14,6 +14,9 @@
     <div class="heading"><h2>Home trainer</h2><button id="connect">Connecter le home trainer</button></div>
     <p id="connection" role="status" aria-live="polite">Non connecté. Chrome ou Edge, en HTTPS ou sur localhost.</p>
     <p class="hint">Fermez les autres applications qui contrôlent le home trainer. La cadence est une consigne à suivre, pas un réglage automatique.</p>
+    <div class="heading"><h2>Cardio</h2><button id="connectHeartRate" class="secondary">Connecter une ceinture cardio</button></div>
+    <p id="heartRateStatus" role="status" aria-live="polite">Ceinture cardio non connectée.</p>
+    <p class="heart-rate"><strong id="heartRate">—</strong> bpm</p>
   </section>
   <section id="editor">
     <div class="heading"><h2>Choisir une séance</h2><button id="new">Nouvelle séance</button></div>
@@ -43,6 +46,12 @@
     <h3>Profil de la séance</h3><div id="profile" class="profile"></div><p id="summary"></p>
     <button id="start" class="primary">Démarrer la séance</button>
     <p class="hint">Le démarrage active le mode ERG et change la résistance. Restez prêt à arrêter de pédaler si nécessaire.</p>
+    <div class="free-ride">
+      <h3>Séance libre</h3>
+      <p class="hint">Pédalez sans étapes prédéfinies et ajustez la puissance ERG pendant la sortie.</p>
+      <label>Puissance de départ (W) <input id="freePower" type="number" min="1" max="1800" value="100"></label>
+      <button id="startFree" class="secondary">Démarrer une séance libre</button>
+    </div>
   </section>
   <section id="session" hidden>
     <h2 id="currentStep"></h2><div id="remaining" class="timer">0:00</div>
@@ -51,6 +60,11 @@
       <div><span>Puissance cible</span><strong id="targetPower">—</strong><small>W</small></div>
       <div><span>Cadence mesurée</span><strong id="cadence">—</strong><small>tr/min</small></div>
       <div><span>Cadence cible</span><strong id="targetCadence">—</strong><small>tr/min</small></div>
+      <div><span>Fréquence cardiaque</span><strong id="sessionHeartRate">—</strong><small>bpm</small></div>
+    </div>
+    <div id="freePowerControls" class="toolbar" hidden>
+      <label>Nouvelle puissance cible (W) <input id="sessionFreePower" type="number" min="1" max="1800"></label>
+      <button id="applyFreePower">Appliquer la puissance</button>
     </div>
     <p id="next"></p><p id="elapsed"></p><p id="sessionStatus" role="status" aria-live="polite"></p>
     <div class="toolbar"><button id="pause">Pause</button><button id="skip" class="secondary">Étape suivante</button><button id="stop" class="secondary">Terminer</button></div>

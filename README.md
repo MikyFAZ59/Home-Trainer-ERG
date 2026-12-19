@@ -72,3 +72,13 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 ## Versions
 
 La version actuelle est ClickRide 1.0. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+
+## Projet Android
+
+Le dossier `android/` contient le projet TWA (Trusted Web Activity) pour le paquet `com.mikyfaz59.clickride`, construit sur le même modèle que ClickRun. Il ouvre `https://mikyfaz59.github.io/Home-Trainer-ERG/` dans un navigateur Android compatible. Il ne contient aucune clé de signature.
+
+La construction nécessite JDK 17 et les outils Android (SDK et plateforme API 36). Depuis `android/`, `./gradlew assembleDebug` construit une version de test et `./gradlew bundleRelease` un bundle de production non signé ; la clé de publication doit rester hors du dépôt.
+
+Le workflow manuel **Build Android debug** produit un APK de test (`ClickRide-debug`) en tant qu'artefact GitHub Actions, conservé 7 jours.
+
+Pour que l'application s'ouvre sans barre de navigateur, le site racine `MikyFAZ59.github.io` doit publier dans `/.well-known/assetlinks.json` une entrée pour `com.mikyfaz59.clickride` avec l'empreinte SHA-256 du certificat (celle de l'APK de test, puis celle de Play App Signing pour la version Google Play).

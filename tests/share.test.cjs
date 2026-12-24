@@ -42,12 +42,26 @@ test('Android ou navigateur incompatible : télécharge puis propose Strava et G
  }
 });
 
-test('un partage annulé ne télécharge rien, une simulation ne se partage pas', async () => {
+test('un partage annulé ne télécharge rien, une simulation se partage avec un nom distinct', async () => {
  const h = harness({share:async () => { throw Object.assign(Error(), {name:'AbortError'}); }});
  await h.elements.share.onclick();
  assert.equal(h.elements.msg.textContent, 'Partage annulé.');
  assert.equal(h.downloads.length, 0);
  const s = harness({userAgent:'Android Chrome'}); s.context.result.simulated = true;
  await s.elements.share.onclick();
- assert.equal(s.downloads.length + s.shared.length, 0);
+ assert.match(s.downloads[0], /-simulation\.tcx$/);
+ s.elements.dl.onclick();
+ assert.equal(s.downloads.length, 2);
+});
+
+test('le TCX d’une simulation contient les valeurs du programme et le signale', () => {
+ const from = html.indexOf('function tcx(r){');
+ const context = vm.createContext({r:{simulated:true, t0:0, pos:'', gps:false, laps:[{start:0, from:0, T:1, D:0, U:200}],
+  pts:[{time:0, d:0, a:100, v:null, w:null, wt:210, c:null}, {time:1000, d:0, a:100, v:null, w:0, wt:0, c:0, paused:true}]}});
+ vm.runInContext(html.slice(from, start), context);
+ const xml = vm.runInContext('tcx(r)', context);
+ assert.match(xml, /<Notes>Simulation/);
+ assert.doesNotMatch(xml, /NaN|undefined|null/);
+ assert.match(xml, /<Watts>210<\/Watts>/);
+ assert.match(xml, /<Watts>0<\/Watts>/);
 });

@@ -37,7 +37,7 @@ Pendant la séance, l’écran tient sur une seule page, sans défilement, en po
 
 Les durées s'affichent en minutes et secondes, puis en heures, minutes et secondes à partir d'une heure.
 
-Sans home trainer connecté, les démarrages auto et manuel affichent une simulation signalée à l'écran. Pour une séance programmée, la puissance suit le programme ; pour une séance libre, la puissance choisie reste constante sauf si vous la modifiez dans l'écran de choix. La simulation n'envoie aucune commande, même si le home trainer se reconnecte pendant l'aperçu. Elle n'est ni enregistrée dans l'historique ni exportable en TCX.
+Sans home trainer connecté, les démarrages auto et manuel affichent une simulation signalée à l'écran. Pour une séance programmée, la puissance suit le programme ; pour une séance libre, la puissance choisie reste constante sauf si vous la modifiez dans l'écran de choix. La simulation n'envoie aucune commande, même si le home trainer se reconnecte pendant l'aperçu. Elle n'est pas enregistrée dans l'historique, mais elle peut être téléchargée ou partagée en TCX depuis le bilan ; le nom du fichier se termine alors par `-simulation`.
 
 ## Export et import des séances
 

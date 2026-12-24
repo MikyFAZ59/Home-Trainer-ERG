@@ -1,0 +1,53 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const start = html.indexOf('const tcxName='), end = html.indexOf('\n};', html.indexOf("$('share').onclick=")) + 3;
+
+function harness({userAgent = 'iPhone', canShare = () => true, share = async () => {}} = {}) {
+ const elements = {dl:{}, share:{}, msg:{}, shareLinks:{hidden:true}};
+ const shared = [], downloads = [];
+ const context = vm.createContext({$:id => elements[id], File, Blob, setTimeout() {},
+  URL:{createObjectURL:() => 'blob:x', revokeObjectURL() {}},
+  document:{createElement:() => ({click() { downloads.push(this.download); }})},
+  result:{t0:Date.UTC(2026, 11, 24, 10, 30)}, tcx:() => '<tcx/>',
+  navigator:{userAgent, platform:'', maxTouchPoints:5, canShare, share:async d => { shared.push(d); return share(); }}});
+ vm.runInContext(html.slice(start, end), context);
+ return {elements, shared, downloads, context};
+}
+
+test('iPhone : ouvre le menu de partage avec le fichier TCX', async () => {
+ const h = harness();
+ await h.elements.share.onclick();
+ const [file] = h.shared[0].files;
+ assert.match(file.name, /-2026-12-24-10-30\.tcx$/);
+ assert.equal(await file.text(), '<tcx/>');
+ assert.equal(h.elements.msg.textContent, 'Partage terminé.');
+ assert.equal(h.elements.share.disabled, false);
+ assert.equal(h.downloads.length, 0);
+});
+
+test('Android ou navigateur incompatible : télécharge puis propose Strava et Garmin', async () => {
+ const refused = async () => { throw Object.assign(Error(), {name:'NotAllowedError'}); };
+ for (const options of [{userAgent:'Android Chrome'}, {canShare:() => false}, {share:refused}]) {
+  const h = harness(options);
+  await h.elements.share.onclick();
+  assert.match(h.downloads[0], /\.tcx$/);
+  assert.equal(h.downloads.length, 1);
+  assert.equal(h.elements.shareLinks.hidden, false);
+  assert.match(h.elements.msg.textContent, /Strava ou Garmin/);
+ }
+});
+
+test('un partage annulé ne télécharge rien, une simulation ne se partage pas', async () => {
+ const h = harness({share:async () => { throw Object.assign(Error(), {name:'AbortError'}); }});
+ await h.elements.share.onclick();
+ assert.equal(h.elements.msg.textContent, 'Partage annulé.');
+ assert.equal(h.downloads.length, 0);
+ const s = harness({userAgent:'Android Chrome'}); s.context.result.simulated = true;
+ await s.elements.share.onclick();
+ assert.equal(s.downloads.length + s.shared.length, 0);
+});

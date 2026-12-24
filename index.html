@@ -110,7 +110,8 @@ svg{width:100%;height:110px;display:block}
 .hr-toggle input{width:auto;min-height:0}
 .end-actions{max-width:1100px;margin:auto}
 .end-actions .flex{justify-content:center}
-.end-actions #msg{text-align:center}
+.end-actions #msg,.share-links{text-align:center}
+.share-links a{display:inline-block;margin:4px;padding:12px 18px;border-radius:10px;background:#a9d943;color:#101e32;font-weight:700;text-decoration:none}
 .picker-section{padding:clamp(16px,2.4vw,24px)}
 .picker-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
 .picker-heading h2{margin:0;font-size:21px}
@@ -632,8 +633,9 @@ html,body,button,input,select,label{touch-action:manipulation}
   </div>
  </section>
  <section class="end-actions"><div class="flex">
-  <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="deleteHistory" hidden>Supprimer de l’historique</button> <button id="back">Retour au programme</button>
- </div><p id="msg" role="status"></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
+  <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="share" hidden>Partager</button> <button id="deleteHistory" hidden>Supprimer de l’historique</button> <button id="back">Retour au programme</button>
+ </div><p id="msg" role="status"></p>
+  <p id="shareLinks" class="share-links" hidden><a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a> <a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
 </div>
 </main>
@@ -1737,7 +1739,7 @@ function drawPreviewPlot(){
 document.querySelector('#showHr').onchange=()=>{if(result)drawResultPlot(result)};
 function showEnd(){
  view('end');$('msg').textContent='';
- $('dl').hidden=!!result.simulated;
+ $('dl').hidden=!!result.simulated;$('share').hidden=!!result.simulated;$('shareLinks').hidden=true;
  if(result.simulated)$('endControlStatus').textContent='Simulation : séance non enregistrée et export TCX indisponible.';
  if(resultFromHistory)$('endControlStatus').textContent='';
  if(resultFromHistory){$('history').hidden=false;document.body.classList.add('history-detail')}
@@ -1789,8 +1791,34 @@ function tcx(r){
   return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>${Math.round((l.U||0)/1000)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(trackpoint).join('')}</Track></Lap>`}).join('');
  const notes=r.free&&(r.missingSpeed||r.missingPower)?'<Notes>Mesures incomplètes : vitesse ou puissance indisponible pendant la séance.</Notes>':'';
  return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Biking"><Id>${iso(r.t0)}</Id>${laps}${notes}<Creator xsi:type="Device_t"><Name>ClickRide</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
-$('dl').onclick=()=>{if(result.simulated)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
- a.download='hometrainer-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
+const tcxName=r=>'hometrainer-'+new Date(r.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';
+function downloadTcx(){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
+ a.href=url;a.download=tcxName(result);a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('dl').onclick=()=>{if(result.simulated)return;downloadTcx();$('msg').textContent='Téléchargement demandé : vérifiez que le fichier est dans vos téléchargements.'};
+// Chrome sur Android refuse de partager les fichiers .tcx : le menu de partage est réservé à iPhone et iPad.
+function canShareTcx(){
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
+ if(!apple||!navigator.share||!navigator.canShare)return false;
+ try{return navigator.canShare({files:[new File(['x'],'essai.tcx',{type:'application/xml'})]})}catch{return false}
+}
+// Ailleurs : télécharger le fichier, puis proposer les pages d’import de Strava et Garmin.
+function shareByUpload(){
+ downloadTcx();$('shareLinks').hidden=false;
+ $('msg').textContent=`Téléchargement demandé : ouvrez Strava ou Garmin, puis choisissez le fichier ${tcxName(result)} dans vos téléchargements.`
+}
+$('share').onclick=async()=>{
+ if(result.simulated)return;
+ if(!canShareTcx()){shareByUpload();return}
+ $('share').disabled=true;$('msg').textContent='';
+ try{
+  await navigator.share({files:[new File([tcx(result)],tcxName(result),{type:'application/xml'})]});
+  $('msg').textContent='Partage terminé.'
+ }catch(error){
+  if(error?.name==='AbortError')$('msg').textContent='Partage annulé.';else shareByUpload()
+ }finally{$('share').disabled=false}
+};
 rows();saved();
 updateDraftControl();
 startAutomaticTreadmill();

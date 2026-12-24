@@ -1739,7 +1739,7 @@ function drawPreviewPlot(){
 document.querySelector('#showHr').onchange=()=>{if(result)drawResultPlot(result)};
 function showEnd(){
  view('end');$('msg').textContent='';
- $('shareLinks').hidden=true;
+ $('dl').hidden=canShareTcx();$('shareLinks').hidden=true;
  if(result.simulated)$('endControlStatus').textContent='Simulation : séance non enregistrée dans l’historique. Exportez ou partagez le TCX avant de quitter cet écran si vous voulez le garder.';
  if(resultFromHistory)$('endControlStatus').textContent='';
  if(resultFromHistory){$('history').hidden=false;document.body.classList.add('history-detail')}

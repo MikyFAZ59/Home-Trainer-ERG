@@ -59,7 +59,7 @@ Au démarrage, aucune séance n'est sélectionnée. Un brouillon non enregistré
 
 Chaque séance terminée est enregistrée dans l'historique de cet appareil, sans synchronisation entre appareils. Les performances affichées en fin de séance et dans l'historique concernent uniquement les étapes **Effort** : durée et distance réalisées, puissance et cadence moyennes, fréquence cardiaque moyenne et maximale. La puissance cible est utilisée si le home trainer ne transmet pas de mesure ; les valeurs absentes sont indiquées par « — ». Le graphique et l'export TCX conservent la séance complète.
 
-Dans le bilan, **Partager** ouvre sur iPhone et iPad le menu de partage avec le fichier TCX, si le navigateur le permet, puis propose d’ouvrir la page d’import de Garmin Connect ou de Strava (l’appli Garmin Connect n’apparaît pas dans ce menu). Ailleurs, notamment sur Android où Chrome refuse de partager les fichiers TCX, le bouton télécharge le fichier puis propose d’ouvrir la page d’import de Strava ou de Garmin Connect.
+Dans le bilan, **Partager** ouvre sur iPhone et iPad le menu de partage avec le fichier TCX, si le navigateur le permet, puis propose d’ouvrir la page d’import de Garmin Connect ou de Strava (l’appli Garmin Connect n’apparaît pas dans ce menu). Le bouton de téléchargement est alors masqué. Ailleurs, notamment sur Android où Chrome refuse de partager les fichiers TCX, le bouton télécharge le fichier puis propose d’ouvrir la page d’import de Strava ou de Garmin Connect.
 
 Le fichier TCX est une activité vélo (« Biking ») avec puissance, cadence, vitesse, distance et fréquence cardiaque, à importer dans Garmin Connect ou Strava.
 

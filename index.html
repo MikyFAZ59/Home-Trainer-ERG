@@ -993,7 +993,11 @@ function data(e){
  if(f&64){if(!has(2))return;sample('w',Math.max(0,d.getInt16(o,true)))}
  M=m
 }
-const fresh=()=>M&&Date.now()-M.t<3000?M:null;
+// Chaque valeur expire séparément : une cadence que le home trainer ne transmet plus ne reste pas figée.
+const fresh=()=>{
+ const now=Date.now();if(!M||now-M.t>=3000)return null;
+ const m=freeMeasurement(M,now);return {...M,v:m.speed,c:m.cadence,w:m.power}
+};
 function freeMeasurement(m,at){
  function value(key){
   if(!m)return null;
@@ -1014,17 +1018,28 @@ function freeSample(at){
  if(S.simulated)return {speed:null,cadence:null,power:S.freePower};
  return freeMeasurement(M,at)
 }
-// Pédalage détecté : cadence > 0, ou à défaut une puissance > 0 si le home trainer ne transmet pas la cadence.
 // Pédalage détecté : cadence d'au moins 15 tr/min ; à défaut de cadence transmise, puissance d'au moins 20 W.
 // Les seuils évitent de compter l'inertie du volant et les valeurs résiduelles après l'arrêt.
 const MIN_PEDALING_CADENCE=15,MIN_PEDALING_POWER=20;
-function pedalingFrom(cadence,power){
+// Roue arrêtée ou 0 W pendant 3 s : pas de pédalage, même si une cadence résiduelle est encore transmise.
+function pedalingFrom(cadence,power,speed=null,noPower=false){
+ if(speed===0||noPower)return false;
  if(Number.isFinite(cadence))return cadence>=MIN_PEDALING_CADENCE;
  return Number.isFinite(power)&&power>=MIN_PEDALING_POWER
 }
-function freePedaling(m){
+function noPowerAt(at){
+ const samples=(M?.wHistory||[]).filter(s=>s.t<=at&&at-s.t<=3500);
+ return samples.length>1&&at-samples[0].t>=2500&&samples.every(s=>s.value===0)
+}
+function freePedaling(m,at=Date.now()){
  if(S.simulated)return true;
- return pedalingFrom(m.cadence,m.power)
+ return pedalingFrom(m.cadence,m.power,m.speed,noPowerAt(at))
+}
+function programPedaling(m){
+ if(S.simulated)return true;
+ // Connexion perdue : garder l'état en cours, sans relancer un chrono déjà en pause.
+ if(!m&&!treadmillData)return !S.idle;
+ return !!m&&pedalingFrom(m.c,m.w,m.v,noPowerAt(Date.now()))
 }
 function treadmillDisconnected(){
  if(treadmillData)treadmillData.removeEventListener('characteristicvaluechanged',data);
@@ -1435,7 +1450,7 @@ function tick(){
    draw();return
   }
   while(dt>0){
-   const h=Math.min(dt,1),m=freeSample(now-dt*1000+h*500),L=S.laps[0],active=freePedaling(m);
+   const h=Math.min(dt,1),at=now-dt*1000+h*500,m=freeSample(at),L=S.laps[0],active=freePedaling(m,at);
    S.clock+=h*1000;
    if(active===!!S.idle){S.idle=!active;point()}
    if(!active){dt-=h;continue}
@@ -1448,8 +1463,8 @@ function tick(){
   draw();return
  }
  while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=S.simulated?null:fresh();
-  // Sans mesure (simulation ou home trainer muet), le chrono suit le programme ; sinon il ne tourne que pendant le pédalage.
-  const active=!m||pedalingFrom(m.c,m.w);
+  // Le chrono suit le programme en simulation ; sinon il ne tourne que pendant le pédalage.
+  const active=programPedaling(m);
   if(active===!!S.idle){S.idle=!active;point()}
   if(!active){S.clock+=h*1000;dt-=h;continue}
   const d=(Number.isFinite(m?.v)?m.v:0)/3.6*h,work=(Number.isFinite(m?.w)?m.w:p.w)*h,L=S.laps.at(-1);
@@ -1473,13 +1488,13 @@ function draw(){
   $('elapsed').textContent=formatElapsed(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=kilojoules(S.U);
   $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
   $('meas').textContent=m.power===null?'Puissance du home trainer indisponible : le travail ne peut pas être enregistré.':m.speed===null&&!S.simulated?'Vitesse non transmise : distance incomplète.':'';
-  $('elapsedLabel').textContent=S.waiting?'Temps · pédalez pour démarrer':S.idle&&!S.paused?'Temps · arrêté':'Temps';
+  $('elapsedLabel').textContent=S.waiting?'Temps · pédalez pour démarrer':S.idle&&!S.paused?'Pause auto · pédalez pour reprendre':'Temps';
   $('runControlStatus').textContent=S.simulated?'Simulation : home trainer non connecté au démarrage, aucun pilotage ni enregistrement.':S.missingPower?'Connexion ou puissance interrompue : travail et puissance moyenne seront incomplets.':S.missingSpeed?'Vitesse non transmise : distance incomplète.':$('meas').textContent;
   if(S.plotPoints!==S.pts.length){drawResultPlot(S,'runPlot',true);S.plotPoints=S.pts.length}
   $('pause').textContent=S.paused?'Reprendre':'Pause';return
  }
  const p=S.q[S.k],n=S.q[S.k+1];
- $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · arrêt':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Temps total · pédalez pour reprendre':'Temps total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
+ $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · pause auto':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Pause auto · pédalez pour reprendre':'Temps total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
  $('nextStep').classList.toggle('is-last',!n);
  $('nextValues').hidden=!n;

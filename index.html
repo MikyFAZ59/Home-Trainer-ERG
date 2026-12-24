@@ -635,7 +635,7 @@ html,body,button,input,select,label{touch-action:manipulation}
  <section class="end-actions"><div class="flex">
   <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="share">Partager</button> <button id="deleteHistory" hidden>Supprimer de l’historique</button> <button id="back">Retour au programme</button>
  </div><p id="msg" role="status"></p>
-  <p id="shareLinks" class="share-links" hidden><a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a> <a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
+  <p id="shareLinks" class="share-links" hidden><a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a> <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
 </div>
 </main>
@@ -1807,14 +1807,15 @@ function canShareTcx(){
 // Ailleurs : télécharger le fichier, puis proposer les pages d’import de Strava et Garmin.
 function shareByUpload(){
  downloadTcx();$('shareLinks').hidden=false;
- $('msg').textContent=`Téléchargement demandé : ouvrez Strava ou Garmin, puis choisissez le fichier ${tcxName(result)} dans vos téléchargements.`
+ $('msg').textContent=`Téléchargement demandé : ouvrez Garmin ou Strava, puis choisissez le fichier ${tcxName(result)} dans vos téléchargements.`
 }
 $('share').onclick=async()=>{
  if(!canShareTcx()){shareByUpload();return}
  $('share').disabled=true;$('msg').textContent='';
  try{
   await navigator.share({files:[new File([tcx(result)],tcxName(result),{type:'application/xml'})]});
-  $('msg').textContent='Partage terminé.'
+  $('shareLinks').hidden=false;
+  $('msg').textContent='Partage terminé. Pour Garmin : après « Enregistrer dans Fichiers », ouvrez Garmin Connect ci-dessous et importez le fichier.'
  }catch(error){
   if(error?.name==='AbortError')$('msg').textContent='Partage annulé.';else shareByUpload()
  }finally{$('share').disabled=false}

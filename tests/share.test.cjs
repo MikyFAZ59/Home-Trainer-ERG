@@ -25,7 +25,8 @@ test('iPhone : ouvre le menu de partage avec le fichier TCX', async () => {
  const [file] = h.shared[0].files;
  assert.match(file.name, /-2026-12-24-10-30\.tcx$/);
  assert.equal(await file.text(), '<tcx/>');
- assert.equal(h.elements.msg.textContent, 'Partage terminé.');
+ assert.match(h.elements.msg.textContent, /Partage terminé.*Garmin/);
+ assert.equal(h.elements.shareLinks.hidden, false);
  assert.equal(h.elements.share.disabled, false);
  assert.equal(h.downloads.length, 0);
 });
@@ -38,7 +39,7 @@ test('Android ou navigateur incompatible : télécharge puis propose Strava et G
   assert.match(h.downloads[0], /\.tcx$/);
   assert.equal(h.downloads.length, 1);
   assert.equal(h.elements.shareLinks.hidden, false);
-  assert.match(h.elements.msg.textContent, /Strava ou Garmin/);
+  assert.match(h.elements.msg.textContent, /Garmin ou Strava/);
  }
 });
 

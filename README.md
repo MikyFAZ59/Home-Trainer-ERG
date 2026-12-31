@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.0. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.1. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -84,3 +84,7 @@ La construction nécessite JDK 17 et les outils Android (SDK et plateforme API 3
 Le workflow manuel **Build Android debug** produit un APK de test (`ClickRide-debug`) en tant qu'artefact GitHub Actions, conservé 7 jours.
 
 Pour que l'application s'ouvre sans barre de navigateur, le site racine `MikyFAZ59.github.io` doit publier dans `/.well-known/assetlinks.json` une entrée pour `com.mikyfaz59.clickride` avec l'empreinte SHA-256 du certificat (celle de l'APK de test, puis celle de Play App Signing pour la version Google Play).
+
+## Profils et zones de fréquence cardiaque
+
+Le bouton « Profil » de l’accueil ouvre l’écran des profils : nom, FC max et fin de chacune des 5 zones (échauffement, facile, tempo, seuil, max), avec les couleurs Garmin (blanc, bleu, vert, orange, rouge). Une case permet de choisir le profil appliqué à chaque démarrage ; le profil « Invité » n’est jamais conservé. La couleur de la zone est reprise sur le chiffre de FC pendant la séance, sur la courbe en direct et sur la courbe du bilan. Les courbes sont lissées (lissage exponentiel) ; les mesures brutes restent celles exportées en TCX et FIT.

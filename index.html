@@ -28,9 +28,9 @@ try{
 </script>
 <style>
 :root{color-scheme:light;--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a73;--acc:#d6f23c;--line:#c5d1d6;--session-bg:#e9eef0;--session-card:#fff;--session-ink:#14262e;--session-mut:#566a73;--session-line:#c5d1d6;--session-speed:#00698e;--session-grade:#36742e;--session-play:#b32240;--session-hr:#bd2543;--session-timer:#536e00;--session-panel:#e2edf0;--session-chart:#f1f6f7;--session-button:#e2edf0;--session-dialog-button:#c5e1ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root[data-theme=auto]{color-scheme:dark;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}
-:root{--hr:#e3263f;--speed:#137ea5;--grade:#91ad12;--play:#e34f4f}
+@media(prefers-color-scheme:dark){:root[data-theme=auto]{color-scheme:dark;--z1:#f2f4f7;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}}
+:root[data-theme=dark]{color-scheme:dark;--z1:#f2f4f7;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}
+:root{--hr:#e3263f;--z1:#6f7f88;--speed:#137ea5;--grade:#91ad12;--play:#e34f4f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,sans-serif}
 main{max-width:900px;margin:auto;padding:16px}h1{font-size:26px;margin:4px 0 12px}h2{font-size:19px;margin:0 0 8px}
 section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -271,6 +271,27 @@ body:not(.running):not(.ending) main{max-width:1240px}
 .effort-table th,.effort-table td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .effort-table th:first-child,.effort-table td:first-child{text-align:left}
 .effort-table th{color:var(--mut);font-size:13px}
+.profile-layout{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:16px;margin-top:12px}
+.profile-list{display:flex;flex-direction:column;gap:8px}
+.profile-item{width:100%;text-align:left;background:var(--bg);padding:12px}
+.profile-item[aria-pressed=true]{border:2px solid var(--speed);padding:11px;background:color-mix(in srgb,var(--speed) 10%,var(--card))}
+.profile-item strong,.profile-item span{display:block}
+.profile-item span{font-size:14px;color:var(--mut);margin-top:4px}
+.profile-badge{display:inline-block!important;margin-top:8px!important;padding:2px 10px;border-radius:999px;background:var(--speed);color:#fff!important;font-weight:600;font-size:13px!important}
+.profile-editor{display:flex;flex-direction:column;gap:10px;min-width:0}
+.profile-fields{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:12px}
+.profile-fields input{width:100%;box-sizing:border-box}
+.profile-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.profile-guest{padding:10px 14px;border-left:4px solid #ff9f1a;background:var(--bg);border-radius:8px;font-size:15px}
+.zone-bar{display:flex;height:18px;border-radius:9px;overflow:hidden}
+.zone-row{display:grid;grid-template-columns:14px 64px minmax(0,1fr) 110px 18px 100px;gap:10px;align-items:center;padding:4px 12px;background:var(--bg);border-radius:10px;margin-bottom:6px;min-height:46px}
+.zone-row input{min-height:40px}
+.zone-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.profile-default{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.profile-default input{width:24px;height:24px;min-height:0;flex:none}
+.profile-actions{display:flex;justify-content:space-between;gap:8px}
+#profileStatus{margin:0;font-size:14px;color:var(--mut);min-height:1.2em}
+@media(max-width:700px){.profile-layout{grid-template-columns:1fr}.zone-row{grid-template-columns:14px 1fr 90px}.zone-row .zone-name,.zone-row .zone-sep{display:none}.profile-fields{grid-template-columns:1fr}}
 .effort-note{font-size:14px;color:var(--mut)}
 .picker-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .picker-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -477,6 +498,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    <h2>Connexions</h2>
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
+   <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -548,6 +570,28 @@ html,body,button,input,select,label{touch-action:manipulation}
    <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
   </section>
  </div>
+</div>
+<div id="profiles" hidden>
+ <section class="picker-section">
+  <div class="picker-heading"><h2>Profils</h2><button id="profilesBack">Retour à l’accueil</button></div>
+  <div class="profile-layout">
+   <div class="profile-list" id="profileList"></div>
+   <div class="profile-editor">
+    <p id="guestNote" class="profile-guest" hidden>Compte invité : rien n’est conservé sur l’appareil. Les zones servent le temps de l’utilisation de l’appli, puis reviennent aux valeurs standard.</p>
+    <div class="profile-fields">
+     <label>Nom du profil<input id="profileName" type="text" maxlength="30" autocomplete="off"></label>
+     <label>FC max (bpm)<input id="profileMax" type="number" inputmode="numeric" min="100" max="250"></label>
+    </div>
+    <p class="history-status">Zones de fréquence cardiaque, mêmes couleurs que Garmin.</p>
+    <div class="zone-bar" id="zoneBar" aria-hidden="true"></div>
+    <div id="zoneRows"></div>
+    <label class="profile-default"><input id="profileDefault" type="checkbox"> Utiliser ce profil automatiquement à chaque démarrage de l’appli</label>
+    <p id="profileStatus" role="status" aria-live="polite"></p>
+    <div class="profile-actions"><button id="profileDelete">Supprimer</button><button id="profileSave">Enregistrer</button></div>
+   </div>
+  </div>
+  <button id="profileNew">＋ Nouveau profil</button>
+ </section>
 </div>
 <div id="history" hidden>
  <section class="picker-section">
@@ -1145,10 +1189,145 @@ function startAutomaticTreadmill(){
 function heartRateData(e){
  const data=e.target.value,flags=data.getUint8(0),bpm=flags&1?data.getUint16(1,true):data.getUint8(1);
  if(!bpm)return;
- hrBpm=bpm;hrAt=Date.now();
+ hrBpm=bpm;hrAt=Date.now();liveHr=liveHr===null?bpm:liveHr+.25*(bpm-liveHr);
  heartStatus(`Connecté · ${bpm} bpm`);
  if(S)draw()
 }
+// profils : logique
+const ZONE_COLORS=['var(--z1)','#2f9bff','#3dd16b','#ff9f1a','#ff4d4d'],ZONE_NAMES=['Échauffement','Facile','Tempo','Seuil','Max'];
+const PROFILE_KEY='ht.profiles';
+const standardProfile=(id,name,guest)=>({id,name,maxHr:190,ends:[118,137,155,173],...(guest?{guest:true}:{})});
+const validProfile=p=>!!p&&typeof p.id==='string'&&typeof p.name==='string'&&Number.isFinite(p.maxHr)&&Array.isArray(p.ends)&&p.ends.length===4&&p.ends.every(Number.isFinite);
+function loadProfileStore(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(PROFILE_KEY)),profiles=Array.isArray(stored?.profiles)?stored.profiles.filter(validProfile):[];
+  if(profiles.length)return {profiles,defaultId:profiles.some(p=>p.id===stored.defaultId)||stored.defaultId==='guest'?stored.defaultId:profiles[0].id}
+ }catch{}
+ const first=standardProfile('p1','Profil 1');return {profiles:[first],defaultId:first.id}
+}
+let profileStore=loadProfileStore(),guestProfile=standardProfile('guest','Invité',true),activeProfileId=profileStore.defaultId,profileDraft=null,liveHr=null;
+const allProfiles=()=>[...profileStore.profiles,guestProfile];
+const activeProfile=()=>allProfiles().find(p=>p.id===activeProfileId)||profileStore.profiles[0];
+const zoneIndex=(bpm,profile=activeProfile())=>bpm<=profile.ends[0]?0:bpm<=profile.ends[1]?1:bpm<=profile.ends[2]?2:bpm<=profile.ends[3]?3:4;
+const zoneColor=(bpm,profile)=>ZONE_COLORS[zoneIndex(bpm,profile)];
+// Lissage exponentiel de la fréquence cardiaque affichée ; les mesures brutes restent enregistrées telles quelles.
+const HR_SMOOTHING=.12;
+function smoothedHeartRates(pts){
+ let ema=null;
+ return pts.map(p=>{
+  if(p.paused||!Number.isFinite(p.hr)||p.hr<=0)return null;
+  ema=ema===null?p.hr:ema+HR_SMOOTHING*(p.hr-ema);return ema
+ })
+}
+// Trace une courbe dont chaque tronçon prend la couleur de la zone ; null = interruption.
+function heartPaths(points,profile,strokeAttributes){
+ let svg='',d='',color='',previous=null;
+ const flush=()=>{if(d)svg+=`<path d="${d.trim()}" fill="none" stroke="${color}" ${strokeAttributes}/>`;d=''};
+ points.forEach(point=>{
+  if(!point){flush();previous=null;return}
+  if(previous){
+   const next=zoneColor(point.bpm,profile);
+   if(next!==color||!d){flush();color=next;d=`M${previous.x.toFixed(1)} ${previous.y.toFixed(1)} `}
+   d+=`L${point.x.toFixed(1)} ${point.y.toFixed(1)} `
+  }
+  previous=point
+ });
+ flush();return svg
+}
+// fin de la logique des profils
+// profils : écrans
+function renderProfileButton(){$('profileButton').textContent=`Profil : ${activeProfile().name}`}
+function renderHeartNumber(){
+ const bpm=freshHeartRate(),el=$('heartRate'),label=el.previousElementSibling;
+ if(!bpm){el.textContent='—';el.style.color='';liveHr=null;if(label)label.textContent='Fréquence cardiaque';return}
+ const zone=zoneIndex(Math.round(liveHr??bpm));
+ el.textContent=`${bpm} bpm`;el.style.color=ZONE_COLORS[zone];
+ if(label)label.textContent=`Fréquence cardiaque · Zone ${zone+1} ${ZONE_NAMES[zone]}`
+}
+function saveProfileStore(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));return true}catch{return false}}
+function showProfiles(){view('profiles');selectProfile(activeProfileId)}
+function selectProfile(id){
+ activeProfileId=id;const p=activeProfile();
+ profileDraft={id:p.id,name:p.name,maxHr:p.maxHr,ends:[...p.ends],guest:!!p.guest,isDefault:profileStore.defaultId===p.id};
+ $('profileStatus').textContent='';renderProfileButton();renderProfileList();renderProfileEditor()
+}
+function renderProfileList(){
+ $('profileList').innerHTML='';
+ allProfiles().forEach(p=>{
+  const button=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('span');
+  button.className='profile-item';button.setAttribute('aria-pressed',String(p.id===activeProfileId));
+  title.textContent=p.name;sub.textContent=p.guest?'Temporaire, rien n’est conservé':`FC max ${p.maxHr} bpm`;
+  button.append(title,sub);
+  if(profileStore.defaultId===p.id){const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='Au démarrage';button.append(badge)}
+  button.onclick=()=>selectProfile(p.id);$('profileList').append(button)
+ })
+}
+function renderProfileEditor(){
+ const d=profileDraft;
+ $('guestNote').hidden=!d.guest;$('profileName').value=d.name;$('profileName').disabled=d.guest;$('profileMax').value=d.maxHr;
+ $('profileDefault').checked=d.isDefault;$('profileDelete').hidden=d.guest;
+ $('zoneRows').innerHTML='';
+ ZONE_NAMES.forEach((name,i)=>{
+  const row=document.createElement('div'),dot=document.createElement('span'),code=document.createElement('strong'),label=document.createElement('span'),from=document.createElement('span'),sep=document.createElement('span'),input=document.createElement('input');
+  row.className='zone-row';dot.className='zone-dot';dot.style.background=ZONE_COLORS[i];
+  code.textContent=`Zone ${i+1}`;code.className='zone-name';label.textContent=name;label.className='zone-name';from.id=`zoneFrom${i}`;sep.textContent='à';sep.className='zone-sep';
+  input.type='number';input.inputMode='numeric';input.id=`zoneEnd${i}`;input.setAttribute('aria-label',`Fin de la zone ${i+1}, en bpm`);
+  input.oninput=()=>{
+   const v=parseInt(input.value,10);if(!Number.isFinite(v))return;
+   if(i===4){d.maxHr=v;$('profileMax').value=v}else d.ends[i]=v;
+   updateZoneLabels()
+  };
+  row.append(dot,code,label,from,sep,input);$('zoneRows').append(row)
+ });
+ updateZoneLabels()
+}
+function updateZoneLabels(){
+ const d=profileDraft,ends=[...d.ends,d.maxHr],starts=[Math.round(d.maxHr*.5),...d.ends.map(v=>v+1)];
+ $('zoneBar').innerHTML='';
+ ends.forEach((end,i)=>{
+  $(`zoneFrom${i}`).textContent=`de ${starts[i]} bpm`;
+  const input=$(`zoneEnd${i}`);if(document.activeElement!==input)input.value=end;
+  const part=document.createElement('span');part.style.cssText=`flex:${Math.max(1,end-starts[i])};background:${ZONE_COLORS[i]}`;$('zoneBar').append(part)
+ })
+}
+$('profileName').oninput=()=>{if(profileDraft)profileDraft.name=$('profileName').value};
+$('profileMax').oninput=()=>{const v=parseInt($('profileMax').value,10);if(profileDraft&&Number.isFinite(v)){profileDraft.maxHr=v;updateZoneLabels();$('zoneEnd4').value=v}};
+$('profileDefault').onchange=()=>{if(profileDraft)profileDraft.isDefault=$('profileDefault').checked};
+function profileError(d){
+ if(!d.guest&&!d.name.trim())return 'Donnez un nom au profil.';
+ const all=[...d.ends,d.maxHr];
+ if(!all.every(v=>Number.isInteger(v)&&v>=30&&v<=250))return 'Les fréquences doivent être comprises entre 30 et 250 bpm.';
+ if(!all.every((v,i)=>i===0||v>all[i-1]))return 'Chaque zone doit se terminer plus haut que la précédente.';
+ return ''
+}
+$('profileSave').onclick=()=>{
+ const d=profileDraft,error=profileError(d);
+ if(error){$('profileStatus').textContent=error;return}
+ const saved={id:d.id,name:d.guest?d.name:d.name.trim(),maxHr:d.maxHr,ends:[...d.ends],...(d.guest?{guest:true}:{})};
+ if(d.guest)guestProfile=saved;else profileStore.profiles=profileStore.profiles.map(p=>p.id===d.id?saved:p);
+ if(d.isDefault)profileStore.defaultId=d.id;
+ else if(profileStore.defaultId===d.id)profileStore.defaultId=profileStore.profiles.find(p=>p.id!==d.id)?.id||'guest';
+ const ok=saveProfileStore();
+ renderProfileButton();renderProfileList();
+ $('profileStatus').textContent=ok?(d.guest?'Zones appliquées pour cette utilisation.':'Profil enregistré.'):'Impossible d’enregistrer : stockage de l’appareil indisponible.'
+};
+$('profileNew').onclick=()=>{
+ const number=profileStore.profiles.length+1,p=standardProfile('p'+Date.now(),`Profil ${number}`);
+ profileStore.profiles.push(p);saveProfileStore();selectProfile(p.id)
+};
+$('profileDelete').onclick=()=>{
+ const d=profileDraft;
+ if(d.guest)return;
+ if(profileStore.profiles.length<2){$('profileStatus').textContent='Gardez au moins un profil enregistré.';return}
+ if(!confirm(`Supprimer le profil « ${d.name} » ?`))return;
+ profileStore.profiles=profileStore.profiles.filter(p=>p.id!==d.id);
+ if(profileStore.defaultId===d.id)profileStore.defaultId=profileStore.profiles[0].id;
+ saveProfileStore();selectProfile(profileStore.defaultId)
+};
+$('profileButton').onclick=showProfiles;
+$('profilesBack').onclick=()=>{view('edit')};
+renderProfileButton();
+// fin des écrans de profils
 function freshHeartRate(){return hrBpm&&Date.now()-hrAt<5000?hrBpm:null}
 $('hrConnect').onclick=async()=>{
  if(hrDevice?.gatt.connected){hrDevice.gatt.disconnect();return}
@@ -1191,7 +1370,7 @@ let plotResize=null;
 window.addEventListener('resize',()=>{clearTimeout(plotResize);plotResize=setTimeout(()=>{if(S&&!S.free&&!$('run').hidden)buildRunPlot();else if(S?.free)S.plotPoints=null},200)});
 const powerScale=values=>Math.max(100,Math.ceil(Math.max(0,...values)/50)*50);
 const cadenceScale=values=>Math.max(120,Math.ceil(Math.max(0,...values)/20)*20);
-const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
+const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','profiles','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
 function buildRunPlot(){
  // Hauteur du dessin adaptée au cadre (téléphone ou tablette en portrait) pour ne pas étirer les textes.
  const box=$('runPlot').getBoundingClientRect?.(),viewHeight=box?.width>0&&box.height>0?Math.min(1400,Math.max(390,Math.round(1000*box.height/box.width))):390;
@@ -1222,26 +1401,20 @@ function buildRunPlot(){
   ${bars}<path d="${path}" fill="none" stroke="var(--speed)" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
   <text x="${left+width/2}" y="22" text-anchor="middle" fill="var(--hr)" font-weight="700">FC (bpm)</text>
   <g id="runHrScale" fill="var(--hr)"></g>
-  <path id="runHr" d="" fill="none" stroke="var(--hr)" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+  <g id="runHr"></g>
   <line id="runCursor" x1="${left}" y1="${top}" x2="${left}" y2="${base}" stroke="var(--play)" stroke-width="3" vector-effect="non-scaling-stroke"/>
  </svg>`;
  updateRunCursor(total);
 }
 function updateRunHeartRate(total,left=75,width=850,top=40,base=325){
- const pts=S.pts.filter(p=>!p.paused&&Number.isFinite(p.hr)&&p.hr>0);
- if(!pts.length){$('runHr').setAttribute('d','');$('runHrScale').innerHTML='';return}
- let minHr=Infinity,maxHr=-Infinity;
- pts.forEach(p=>{minHr=Math.min(minHr,p.hr);maxHr=Math.max(maxHr,p.hr)});
+ const smooth=smoothedHeartRates(S.pts),valid=smooth.filter(v=>v!==null);
+ if(!valid.length){$('runHr').innerHTML='';$('runHrScale').innerHTML='';return}
+ let minHr=Math.min(...valid),maxHr=Math.max(...valid);
  const span=Math.max(20,maxHr-minHr),mid=(minHr+maxHr)/2,pad=span*.1,height=base-top;
  minHr=mid-span/2-pad;maxHr=mid+span/2+pad;
  const y=hr=>base-(hr-minHr)/(maxHr-minHr)*height;
- let path='',previous=null;
- S.pts.forEach(p=>{
-  if(p.paused||!Number.isFinite(p.hr)||p.hr<=0){previous=null;return}
-  const x=left+Math.min(p.elapsed,total)/total*width;
-  path+=`${previous===null?'M':'L'}${x.toFixed(1)} ${y(p.hr).toFixed(1)} `;previous=p
- });
- $('runHr').setAttribute('d',path.trim());
+ const items=S.pts.map((p,i)=>smooth[i]===null?null:{x:left+Math.min(p.elapsed,total)/total*width,y:y(smooth[i]),bpm:smooth[i]});
+ $('runHr').innerHTML=heartPaths(items,activeProfile(),'stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"');
  $('runHrScale').innerHTML=[0,1,2].map(i=>{const hr=minHr+(maxHr-minHr)*i/2;return `<text x="${left+8}" y="${y(hr)-5}" font-size="13">${Math.round(hr)}</text>`}).join('')
 }
 function updateRunCursor(total){
@@ -1502,7 +1675,7 @@ function draw(){
   $('spd').textContent=m.power===null?'—':Math.round(m.power);
   $('pace').textContent=`${S.freePower}`;$('inc').textContent=m.cadence===null?'—':Math.round(m.cadence);
   $('elapsed').textContent=formatElapsed(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=kilojoules(S.U);
-  $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
+  renderHeartNumber();
   $('meas').textContent=m.power===null?'Puissance du home trainer indisponible : le travail ne peut pas être enregistré.':m.speed===null&&!S.simulated?'Vitesse non transmise : distance incomplète.':'';
   $('elapsedLabel').textContent=S.waiting?'Temps · pédalez pour démarrer':S.idle&&!S.paused?'Pause auto · pédalez pour reprendre':'Temps';
   $('runControlStatus').textContent=S.simulated?'Simulation : home trainer non connecté au démarrage, aucun pilotage ni enregistrement.':S.missingPower?'Connexion ou puissance interrompue : travail et puissance moyenne seront incomplets.':S.missingSpeed?'Vitesse non transmise : distance incomplète.':$('meas').textContent;
@@ -1522,7 +1695,7 @@ function draw(){
  $('liveCadence').textContent=Number.isFinite(m?.c)?Math.round(m.c):'—';
  $('liveSpeed').textContent=Number.isFinite(m?.v)?m.v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
  $('elapsed').textContent=formatElapsed(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=kilojoules(S.U);
- $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
+ renderHeartNumber();
  $('meas').textContent=S.simulated?'':m?'':'Aucune mesure reçue du home trainer.';
  updateRunCursor(S.q.reduce((t,step)=>t+step.t,0));
  $('pause').textContent=S.paused?'Reprendre':'Pause'}
@@ -1554,7 +1727,7 @@ function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in w
  $('stop').textContent='Terminer la séance';
  if(!S.simulated)stopTreadmill();
  if(S.free&&S.waiting){S=null;view('edit');$('startStatus').textContent='Séance libre annulée : aucun pédalage détecté.';return}
- result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})};S=null;
+ result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...activeProfile().ends]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})};S=null;
  resultFromHistory=false;pendingHistoryResult=result.simulated?null:result;showEnd();if(pendingHistoryResult)savePendingHistory()}
 function openHistoryDb(){
  return new Promise((resolve,reject)=>{
@@ -1670,6 +1843,8 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const secondaryKey=preview?'work':'cadence';
  const pts=resultPoints(r).filter(p=>!p.paused),total=Math.max(1,+r.T||0);
  const heartPoints=pts.filter(p=>p.heartRate!==null),hasHeartRate=heartPoints.length>0;
+ let heartEma=null;const smoothHeart=heartPoints.map(p=>{heartEma=heartEma===null?p.heartRate:heartEma+HR_SMOOTHING*(p.heartRate-heartEma);return {...p,heartRate:heartEma}});
+ const zoneProfile=r.profile||activeProfile();
  const freePlot=target==='runPlot'&&r.free;
  const left=78,right=showHeartRate?148:showElevation&&showGrade?210:78,viewWidth=1000+right-78;
  const bounds=freePlot&&window.matchMedia('(min-width:700px) and (min-height:500px) and (orientation:landscape), (orientation:portrait)').matches?$(target).getBoundingClientRect():null;
@@ -1680,7 +1855,7 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const maxElevation=preview?Math.max(50,Math.ceil(Math.max(0,...secondaryValues)/50)*50):cadenceScale(secondaryValues);
  const maxGrade=cadenceScale(gradeSegments.map(p=>p.grade));
  const minHeartRate=80;
- const maxHeartRate=Math.max(minHeartRate+20,Math.max(0,...heartPoints.map(p=>p.heartRate))+20);
+ const maxHeartRate=Math.max(minHeartRate+20,Math.max(0,...smoothHeart.map(p=>p.heartRate))+20);
  const x=t=>left+Math.min(total,Math.max(0,t))/total*w;
  const ySpeed=v=>top+h-(v/maxSpeed)*h,yElevation=v=>top+h-(v/maxElevation)*h;
  const yGrade=v=>top+h-(v/maxGrade)*h;
@@ -1692,7 +1867,7 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
   const x1=x(p.start),x2=x(p.end),y=yGrade(p.grade);
   return `<rect x="${x1.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,x2-x1-2).toFixed(1)}" height="${(top+h-y).toFixed(1)}" fill="var(--plot-grade)" opacity=".5"/>`
  }).join(''):'';
- const heartRatePath=heartPoints.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${yHeartRate(p.heartRate).toFixed(1)}`).join(' ');
+ const heartRatePath=heartPaths(smoothHeart.map(p=>({x:x(p.t),y:yHeartRate(p.heartRate),bpm:p.heartRate})),zoneProfile,'stroke-width="4" stroke-linejoin="round" stroke-linecap="round"');
  const ticks=4;
  const grid=Array.from({length:ticks+1},(_,i)=>{
   const yy=top+h-i/ticks*h,sv=maxSpeed*i/ticks,ev=maxElevation*i/ticks,tt=total*i/ticks,xx=x(tt);
@@ -1723,7 +1898,7 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
   ${gradeBars}
   ${speedPath?`<path d="${speedPath}" fill="none" stroke="var(--plot-speed)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
   ${elevationPath?`<path d="${elevationPath}" fill="none" stroke="var(--plot-elevation)" stroke-width="${preview?4:2.5}" stroke-linejoin="round" stroke-linecap="round"/>`:''}
-  ${showHeartRate&&heartRatePath?`<path d="${heartRatePath}" fill="none" stroke="var(--plot-heart)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+  ${showHeartRate&&heartRatePath?heartRatePath:''}
   <text x="${left+w/2}" y="${viewHeight-8}" text-anchor="middle" fill="var(--plot-text)">Temps écoulé</text>
  </svg>`
 }

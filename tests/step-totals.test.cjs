@@ -22,3 +22,27 @@ test('effortStats totals every step as well as the efforts', () => {
  assert.equal(result.all.work, 11000);
  assert.equal(result.all.powers.length, 9);
 });
+
+const profilesLogic = html.slice(html.indexOf('// profils : logique'), html.indexOf('// fin de la logique des profils'));
+
+test('heart-rate zones use the profile limits and colors', () => {
+ const context = vm.createContext({});
+ vm.runInContext(profilesLogic, context);
+ const zone = vm.runInContext('(bpm) => zoneIndex(bpm, standardProfile("x", "Test"))', context);
+ assert.deepEqual([100, 118, 119, 137, 138, 155, 156, 173, 174, 200].map(zone), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+});
+
+test('smoothing damps heart-rate spikes and the curve is split by zone color', () => {
+ const context = vm.createContext({});
+ vm.runInContext(profilesLogic, context);
+ context.pts = [{hr: 120}, {hr: 120}, {hr: 180}, {paused: true}, {hr: 120}];
+ const smooth = vm.runInContext('smoothedHeartRates(pts)', context);
+ assert.equal(smooth[0], 120);
+ assert.ok(smooth[2] > 120 && smooth[2] < 135);
+ assert.equal(smooth[3], null);
+ context.items = [{x: 0, y: 0, bpm: 100}, {x: 1, y: 1, bpm: 100}, {x: 2, y: 2, bpm: 140}, null, {x: 4, y: 4, bpm: 180}, {x: 5, y: 5, bpm: 180}];
+ const svg = vm.runInContext('heartPaths(items, standardProfile("x", "Test"), "")', context);
+ assert.equal((svg.match(/<path /g) || []).length, 3);
+ assert.match(svg, /stroke="#3dd16b"/);
+ assert.match(svg, /stroke="#ff4d4d"/);
+});

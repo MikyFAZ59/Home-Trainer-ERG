@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.28. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.29. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -103,4 +103,8 @@ Chaque séance a un type, choisi dans l'éditeur : Récupération, Endurance, Te
 
 ## Sauvegarde, récupération et copie
 
-Sur l'accueil, **Sauvegarde** crée un fichier JSON avec les séances, l'historique et les profils (photos comprises), à conserver hors de la tablette. **Restaurer une sauvegarde** ajoute ce qui manque sans rien remplacer. Pendant une séance réelle, une copie de secours est enregistrée toutes les 10 secondes ; si l'application s'arrête, elle propose au redémarrage d'enregistrer la séance interrompue dans l'historique (elle ne relance pas l'appareil). **Dupliquer** copie la séance sélectionnée et ouvre la copie dans l'éditeur.
+La roue dentée, en haut à droite de l'accueil, ouvre les réglages avec le numéro de version. **Sauvegarder mes données** crée un fichier JSON avec les séances, l'historique et les profils (photos comprises), à conserver hors de la tablette. **Restaurer une sauvegarde** ajoute ce qui manque sans rien remplacer. Pendant une séance réelle, une copie de secours est enregistrée toutes les 10 secondes ; si l'application s'arrête, elle propose au redémarrage d'enregistrer la séance interrompue dans l'historique (elle ne relance pas l'appareil). **Dupliquer** ouvre une copie de la séance sélectionnée dans l'éditeur ; elle n'est ajoutée qu'après **Enregistrer la séance**.
+
+## Séance similaire
+
+Depuis une séance sélectionnée ou le détail d'une séance de l'historique, **Séance similaire** propose une variante : difficulté de −10 à +10 %, durée ou puissance, et forme du fractionné (identique, plus court, plus long, pyramide). Échauffement et retour au calme sont conservés. Le pourcentage s'applique tel quel au temps d'effort ; les autres réglages varient moins, car ils pèsent davantage. C'est une estimation.

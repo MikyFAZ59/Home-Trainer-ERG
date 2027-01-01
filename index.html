@@ -294,10 +294,13 @@ body:not(.running):not(.ending) main{max-width:1240px}
 .profile-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
 .profile-guest{padding:10px 14px;border-left:4px solid #ff9f1a;background:var(--bg);border-radius:8px;font-size:15px}
 .zone-bar{display:flex;height:18px;border-radius:9px;overflow:hidden}
-.zone-row{display:grid;grid-template-columns:14px 62px minmax(0,1fr) auto auto 14px 76px 38px;gap:8px;align-items:center;padding:4px 12px;background:var(--bg);border-radius:10px;margin-bottom:6px;min-height:46px}
+.zone-row{display:grid;grid-template-columns:14px 62px minmax(96px,1fr) auto auto 76px auto;gap:8px;align-items:center;padding:4px 12px;background:var(--bg);border-radius:10px;margin-bottom:6px;min-height:46px}
 .zone-row input{min-height:40px}
 .zone-row .zone-name{white-space:nowrap}
 .zone-row>span{white-space:nowrap}
+.zone-row .history-status:empty{display:none}
+.zone-row .zone-from{font-weight:600}
+.zone-row .zone-sep{color:var(--mut);font-size:14px}
 .zone-row>span.zone-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .zone-dot{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 .profile-default{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
@@ -566,7 +569,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">ClickRide · version 1.4</p>
+  <p class="version">ClickRide · version 1.5</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -1329,7 +1332,7 @@ function renderProfileEditor(){
   const row=document.createElement('div'),dot=document.createElement('span'),code=document.createElement('strong'),label=document.createElement('span'),detail=document.createElement('span'),from=document.createElement('span'),sep=document.createElement('span'),input=document.createElement('input'),unit=document.createElement('span');
   row.className='zone-row';dot.className='zone-dot';dot.style.background=ZONE_COLORS[i];
   code.textContent=`Zone ${i+1}`;code.className='zone-name';label.textContent=name;label.className='zone-name';
-  detail.id=`zoneDetail${i}`;detail.className='history-status';from.id=`zoneFrom${i}`;from.className='zone-from';sep.textContent='à';sep.className='zone-sep';unit.id=`zoneUnit${i}`;
+  detail.id=`zoneDetail${i}`;detail.className='history-status';from.id=`zoneFrom${i}`;from.className='zone-from';sep.id=`zoneSep${i}`;sep.className='zone-sep';unit.id=`zoneUnit${i}`;
   input.type='number';input.inputMode='numeric';input.id=`zoneEnd${i}`;input.setAttribute('aria-label',`Fin de la zone ${i+1}`);
   input.oninput=()=>{
    const v=parseInt(input.value,10);if(!Number.isFinite(v))return;
@@ -1368,10 +1371,12 @@ function updateZoneLabels(){
  const d=profileDraft,ends=[...zoneEnds(d),d.maxHr],starts=[Math.round(d.maxHr*.5),...ends.slice(0,4).map(v=>v+1)],percent=d.method!=='bpm';
  $('zoneBar').innerHTML='';
  ends.forEach((end,i)=>{
-  const showPercent=percent&&i<4;
-  $(`zoneFrom${i}`).textContent=`de ${starts[i]}`;
-  $(`zoneDetail${i}`).textContent=showPercent?`${end} bpm`:'';
-  $(`zoneUnit${i}`).textContent=showPercent?'%':'bpm';
+  const showPercent=percent&&i<4,base={fcmax:'FC max',rfc:'RFC',lthr:'seuil'}[d.method];
+  // Plage en bpm d'abord ; le pourcentage (ou la valeur manuelle) se lit ensuite avec sa base.
+  $(`zoneFrom${i}`).textContent=percent?`${starts[i]} – ${end} bpm`:`de ${starts[i]}`;
+  $(`zoneDetail${i}`).textContent='';
+  $(`zoneSep${i}`).textContent=percent?'jusqu’à':'à';
+  $(`zoneUnit${i}`).textContent=showPercent?`% ${base}`:'bpm';
   const input=$(`zoneEnd${i}`);input.disabled=percent&&i===4;
   if(document.activeElement!==input)input.value=showPercent?d.pct[d.method][i]:end;
   const part=document.createElement('span');part.style.cssText=`flex:${Math.max(1,end-starts[i])};background:${ZONE_COLORS[i]}`;$('zoneBar').append(part)

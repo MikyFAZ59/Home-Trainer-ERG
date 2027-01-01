@@ -601,28 +601,36 @@ body.history-detail #history{color:var(--ink)}
 }
 [hidden]{display:none!important}
 html,body,button,input,select,label{touch-action:manipulation}
-/* Segments pilotés : segment en cours en grand, suivant en petit ; à 10 s de la fin, ils s'inversent */
-body.running:not(.free-running){--seg-big:clamp(38px,8.5vh,84px);--seg-small:clamp(18px,4.4vh,32px)}
-body.running:not(.free-running) #run .run-timer .big,body.running:not(.free-running) #run .current-values .run-value strong{font-size:var(--seg-big);line-height:1;transition:font-size .4s ease,color .4s ease}
-body.running:not(.free-running) #run .next-step{flex-direction:column;align-items:center;justify-content:center;border:3px solid transparent;transition:border-color .3s ease}
-body.running:not(.free-running) #run .next-step .run-value strong{font-size:var(--seg-small);line-height:1.05;transition:font-size .4s ease}
-#nextBadge,#nextTimer{display:none}
-body.running #run.phase-soon .run-timer h2{font-size:clamp(13px,2.2vh,18px);margin:0}
-body.running #run.phase-soon .run-timer .big{font-size:var(--seg-small);color:#ff9f1a}
-body.running #run.phase-soon .current-values .run-value strong{font-size:var(--seg-small)}
-body.running #run.phase-soon .current-values #pace{display:none}
-body.running #run.phase-soon .next-step .run-value strong{font-size:var(--seg-big)}
-body.running #run.phase-soon .next-step-name{font-size:clamp(18px,3.2vh,28px);font-weight:700}
-body.running #run.phase-soon #nextTimer{display:block;font-size:var(--seg-big);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--session-timer);opacity:.6}
-body.running #run.phase-soon #nextBadge{display:inline-block;padding:3px 14px;border-radius:999px;background:#ff9f1a;color:#1b1203;font-weight:800;font-size:clamp(13px,2.2vh,17px)}
-body.running #run.phase-soon .next-step{border-color:#ff9f1a;animation:segBlink .9s steps(1) infinite}
-@keyframes segBlink{0%,49%{box-shadow:0 0 22px rgba(255,159,26,.55),inset 0 0 22px rgba(255,159,26,.35)}50%,100%{box-shadow:none;border-color:rgba(255,159,26,.2)}}
-@keyframes segIn{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
-body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-values,body.running #run.seg-shift .next-step{animation:segIn .6s ease both}
-@media(prefers-reduced-motion:reduce){body.running #run.phase-soon .next-step,body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-values,body.running #run.seg-shift .next-step{animation:none}body.running:not(.free-running) #run{transition:none!important}}
+/* Séance pilotée : une carte par étape, qui glisse et change de taille */
+:root{--seg-warm:#b45f00}:root[data-theme=dark]{--seg-warm:#ff9f1a}
+@media(prefers-color-scheme:dark){:root[data-theme=auto]{--seg-warm:#ff9f1a}}
+.seg-track{display:none;position:relative;overflow:hidden;border-radius:16px;height:360px}
+body.running:not(.free-running) #run .seg-track{display:block;grid-area:track}
+body.running:not(.free-running) #run .run-timer,body.running:not(.free-running) #run .current-values,body.running:not(.free-running) #run .next-step{display:none}
+.seg-card{--seg-time:.9s;--seg-ease:cubic-bezier(.65,0,.35,1);position:absolute;left:0;top:0;width:100%;box-sizing:border-box;overflow:hidden;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);will-change:transform;transition:transform var(--seg-time) var(--seg-ease),height var(--seg-time) var(--seg-ease),opacity var(--seg-time) var(--seg-ease)}
+.seg-card>*{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.1;transform-origin:0 0;transition:transform var(--seg-time) var(--seg-ease),opacity .3s ease,color .6s ease}
+.seg-name{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.seg-num,.seg-time{font-weight:800;font-variant-numeric:tabular-nums}
+.seg-card.big .seg-time{color:var(--session-timer)}.seg-card.soon .seg-time{opacity:.65}.seg-card.ending .seg-time{color:var(--seg-warm)}
+.seg-label,.seg-unit,.seg-tag,.seg-pace{color:var(--mut)}.seg-label,.seg-pace{font-size:clamp(12px,2vh,16px)}.seg-unit,.seg-tag{font-size:clamp(12px,1.9vh,15px)}
+.seg-badge{padding:3px 14px;border-radius:999px;background:#c5e84a;color:#10210a;font-weight:800;font-size:clamp(13px,2vh,16px)}
+.seg-card.soon .seg-badge{background:#ff9f1a}
+.seg-card.small .only-big,.seg-card.big .only-small{opacity:0}
+.seg-card.big .only-big,.seg-card.small .only-small{transition-delay:0s,.62s,0s}
+.seg-card>.seg-badge{transition:opacity .3s ease}.seg-card.big>.seg-badge{transition-delay:.62s}
+.seg-card .seg-glow{inset:0;border-radius:14px;opacity:0;transition:opacity .5s ease}
+.seg-card.soon .seg-glow{opacity:1}
+.seg-glow::after{content:"";position:absolute;inset:0;border-radius:14px;border:3px solid #ff9f1a;box-shadow:inset 0 0 26px rgba(255,159,26,.5);animation:segPulse 1s ease-in-out infinite}
+.seg-track.still .seg-card,.seg-track.still .seg-card>*{transition:none!important}
+@keyframes segPulse{0%,100%{opacity:1}50%{opacity:.12}}
+@media(prefers-reduced-motion:reduce){.seg-card,.seg-card>*{transition:none!important}.seg-glow::after{animation:none}}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
- body.running:not(.free-running) #run{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr) auto auto;transition:grid-template-rows .5s ease}
- body.running:not(.free-running) #run.phase-soon{grid-template-rows:minmax(0,.4fr) minmax(0,.4fr) minmax(0,.7fr) minmax(0,1.6fr) auto auto}
+ body.running:not(.free-running) #run{grid-template-rows:minmax(0,1fr) minmax(98px,.27fr) auto auto;grid-template-areas:"track plot" "live plot" "metrics metrics" "actions actions"}
+ body.running:not(.free-running) #run .seg-track{height:auto}
+}
+@media(orientation:portrait){
+ body.running:not(.free-running) #run{grid-template-rows:38vh auto minmax(0,1fr) auto auto;grid-template-areas:"track track" "live live" "plot plot" "metrics metrics" "actions actions"}
+ body.running:not(.free-running) #run .seg-track{height:auto}
 }
 #dashboard .training-grid .training-card[aria-pressed=true] .training-card-meta,:root #dashboard .training-grid .training-card[aria-pressed=true] .training-card-meta>span strong{color:#fff!important}
 </style>
@@ -637,7 +645,7 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.21</span>
+   <span class="version" id="appVersion">ClickRide · version 1.22</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -747,6 +755,7 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
  </section>
 </div>
 <div id="run" hidden>
+ <div class="seg-track" id="segTrack" role="group" aria-label="Étapes de la séance"></div>
  <section class="run-timer"><h2 id="step" style="text-align:center"></h2><div class="big" id="left"></div></section>
  <section class="run-plot-card preview-card"><h2 id="runPlotTitle">Profil de la séance</h2><div id="runPlot" class="run-plot"></div>
   <div class="legend" id="runLegend"><span><i></i>Puissance cible (W)</span><span><i class="grade-key"></i>Cadence cible (tr/min)</span><span><i class="hr-key"></i>FC (bpm)</span><span><i class="play-key"></i>Vous êtes ici</span></div>
@@ -784,7 +793,6 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
  </section>
  <section class="run-values next-step" id="nextStep" aria-label="Étape suivante">
   <div class="next-step-name" id="next"></div>
-  <span id="nextBadge"></span><div id="nextTimer"></div>
   <div class="run-value-grid" id="nextValues">
    <div class="run-value"><span>Puissance (W)</span><strong id="nextSpeed"></strong></div>
    <div class="run-value"><span>Cadence (tr/min)</span><strong id="nextIncline"></strong></div>
@@ -1893,10 +1901,72 @@ function advance(){
  if(upcoming&&!S.announcedNext)speakSegment(upcoming);
  S.k++;S.el=0;S.announcedNext=false;if(S.k>=S.q.length)return finish();lap()
 }
+// Séance pilotée : cartes des étapes (en cours, suivante), déplacées par transitions CSS
+let segView=null;
+const segLabels=['Puissance (W)','Cadence (tr/min)'],segUnits=['W','tr/min'];
+const segValues=st=>[st.w>0?String(st.w):'Libre',st.c>0?String(st.c):'—'];
+function segmentCard(k){
+ const card=document.createElement('div'),st=S.q[k],part={};card.className='seg-card small';
+ const add=(key,className,text)=>{const el=document.createElement('div');el.className=className;el.textContent=text;card.append(el);part[key]=el};
+ if(!st){add('name','seg-name','Dernière étape')}
+ else{
+  const values=segValues(st),unit=i=>/\d/.test(values[i])?segUnits[i]:'';
+  add('tag','seg-tag only-small','Ensuite');add('name','seg-name',`${st.name} (${k+1}/${S.q.length})`);add('badge','seg-badge only-big','En cours');
+  add('time','seg-time',formatElapsed(st.t).padStart(5,'0'));
+  add('labelA','seg-label only-big',segLabels[0]);add('labelB','seg-label only-big',segLabels[1]);
+  add('a','seg-num',values[0]);add('b','seg-num',values[1]);
+  add('unitA','seg-unit only-small',unit(0));add('unitB','seg-unit only-small',unit(1));add('pace','seg-pace only-big','')
+ }
+ add('glow','seg-glow','');$('segTrack').append(card);
+ return {el:card,part,k}
+}
+function placeSegment(card,role){
+ const track=$('segTrack'),W=track.clientWidth,H=track.clientHeight;if(!W||!H)return;
+ const gap=10,small=Math.round((H-gap)*.33),large=H-gap-small,el=card.el,part=card.part;
+ if(role==='leave'){el.style.transform=`translateY(${-(el.offsetHeight+gap)}px)`;el.style.opacity='0';return}
+ card.role=role;
+ const big=role==='now'||role==='soon',h=big?large:small,y=role==='now'||role==='ending'?0:role==='soon'?small+gap:role==='next'?large+gap:H+gap;
+ el.classList.toggle('big',big);el.classList.toggle('small',!big);el.classList.toggle('soon',role==='soon');el.classList.toggle('ending',role==='ending');
+ el.style.height=h+'px';el.style.transform=`translateY(${y}px)`;el.style.opacity=role==='enter'?'0':'1';
+ const w=W-4,inner=h-4,F=Math.min(large*.225,w*.18),f=Math.min(small*.23,w*.085),nameSize=Math.min(26,large*.08,w*.065),pad=Math.round(w*.045);
+ const width=(target,size)=>{if(size)target.style.fontSize=size.toFixed(1)+'px';return target.offsetWidth};
+ const put=(target,x,cy,scale=1)=>{target.style.transform=`translate(${x.toFixed(1)}px,${(cy*inner-target.offsetHeight*scale/2).toFixed(1)}px) scale(${scale.toFixed(4)})`};
+ part.name.style.maxWidth=(w-2*pad)+'px';const nameW=width(part.name,nameSize);
+ if(!S.q[card.k]){put(part.name,(w-nameW)/2,.5);return}
+ const center=(target,cx,cy,size)=>put(target,cx-width(target,size)/2,cy);
+ if(big){
+  put(part.name,(w-nameW)/2,.1);center(part.badge,w/2,.215);center(part.time,w/2,.41,F);
+  center(part.labelA,w*.27,.595);center(part.labelB,w*.75,.595);center(part.a,w*.27,.755,F);center(part.b,w*.75,.755,F);center(part.pace,w*.27,.915);
+  put(part.tag,pad,.1);put(part.unitA,pad,.7);put(part.unitB,w/2,.7)
+ }else{
+  const r=f/F,a=width(part.a,F)*r,b=width(part.b,F)*r,t=width(part.time,F)*r,ua=part.unitA.offsetWidth,bx=pad+a+(ua?ua+5:0)+w*.05;
+  put(part.tag,pad,.17);put(part.name,pad,.38,.86);put(part.a,pad,.71,r);put(part.unitA,pad+a+5,.75);put(part.b,bx,.71,r);put(part.unitB,bx+b+5,.75);put(part.time,w-pad-t,.71,r);
+  center(part.badge,w/2,.3);center(part.labelA,w*.27,.6);center(part.labelB,w*.75,.6);center(part.pace,w*.27,.8)
+ }
+}
+function segmentsStill(action){const track=$('segTrack');track.classList.add('still');action();void track.offsetWidth;track.classList.remove('still')}
+function drawSegments(remain,soon){
+ const k=S.k,p=S.q[k];
+ if(!segView||segView.session!==S||(k!==segView.k&&k!==segView.k+1)){
+  $('segTrack').textContent='';segView={session:S,k,now:segmentCard(k),next:segmentCard(k+1)};
+  segmentsStill(()=>{placeSegment(segView.now,soon?'ending':'now');placeSegment(segView.next,soon?'soon':'next')})
+ }else if(k!==segView.k){
+  const old=segView.now;
+  segView.k=k;segView.now=segView.next;segView.next=segmentCard(k+1);
+  segmentsStill(()=>{placeSegment(segView.next,'enter')});
+  placeSegment(old,'leave');setTimeout(()=>old.el.remove(),1000)
+ }
+ const {now,next}=segView;
+ now.part.time.textContent=formatElapsed(remain).padStart(5,'0');now.part.tag.textContent=soon?'Se termine':'En cours';
+ const nowText=S.paused?'En pause':S.idle?'Pause auto':'En cours',nextText=`Commence dans ${Math.max(remain,0)} s`,changed=now.part.badge.textContent!==nowText||(next.part.badge&&next.part.badge.textContent!==nextText);
+ now.part.badge.textContent=nowText;if(next.part.badge)next.part.badge.textContent=nextText;
+ const roles=[soon?'ending':'now',soon?'soon':'next'];
+ if(changed||now.role!==roles[0]||next.role!==roles[1]){placeSegment(now,roles[0]);placeSegment(next,roles[1])}
+}
+if('ResizeObserver'in window)new ResizeObserver(()=>{if(segView&&segView.session===S)segmentsStill(()=>{placeSegment(segView.now,segView.now.role||'now');placeSegment(segView.next,segView.next.role||'next')})}).observe($('segTrack'));
 function draw(){
  if(S.free){
   const m=freeSample(Date.now());
-  $('run').classList.remove('phase-soon','seg-shift');
   $('step').textContent='Séance libre';$('left').textContent=formatElapsed(S.T).padStart(5,'0');
   $('spd').textContent=m.power===null?'—':Math.round(m.power);
   $('pace').textContent=`${S.freePower}`;$('inc').textContent=m.cadence===null?'—':Math.round(m.cadence);
@@ -1912,9 +1982,7 @@ function draw(){
  $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · pause auto':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Pause auto · pédalez pour reprendre':'Temps total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
  const remain=Math.ceil(p.t-S.el),soon=!!n&&p.t>12&&remain<=10;
- $('run').classList.toggle('phase-soon',soon);
- if(S.seg!==S.k){if(S.seg!==undefined){const r=$('run');r.classList.remove('seg-shift');void r.offsetWidth;r.classList.add('seg-shift');clearTimeout(S.shiftTimer);S.shiftTimer=setTimeout(()=>r.classList.remove('seg-shift'),700)}S.seg=S.k}
- if(soon){$('nextTimer').textContent=formatElapsed(n.t).padStart(5,'0');$('nextBadge').textContent=`Commence dans ${Math.max(remain,0)} s`}
+ drawSegments(remain,soon);
  $('nextStep').classList.toggle('is-last',!n);
  $('nextValues').hidden=!n;
  if(n){$('nextSpeed').textContent=n.w>0?n.w:'Libre';$('nextIncline').textContent=n.c>0?n.c:'—'}

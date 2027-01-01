@@ -10,7 +10,7 @@ const tick = html.slice(html.indexOf('function tick(){'), html.indexOf('function
 const tcx = html.slice(html.indexOf('function tcx('), html.indexOf("$('dl').onclick="));
 const startFree = html.slice(html.indexOf('function freeControlCommand('), html.indexOf('function lap(){'));
 const startProgram = html.slice(html.indexOf('function startSession('), html.indexOf("$('start').onclick="));
-const finishSession = html.slice(html.indexOf('function finish(){'), html.indexOf('function openHistoryDb(){'));
+const finishSession = html.slice(html.indexOf('const sessionResult=()=>('), html.indexOf('function openHistoryDb(){'));
 const plotResult = html.slice(html.indexOf('function resultPoints('), html.indexOf('function drawPreviewPlot(){'));
 const profilesLogic = html.slice(html.indexOf('// profils : logique'), html.indexOf('// fin de la logique des profils'));
 const timeFormatting = html.slice(html.indexOf('const mmss='), html.indexOf('const MAX_POWER='));

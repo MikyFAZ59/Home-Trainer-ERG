@@ -244,7 +244,7 @@ svg{width:100%;height:110px;display:block}
 .dashboard-grid .picker-heading{margin-bottom:10px}
 .dashboard-grid .picker-search{flex-basis:100%}
 .dashboard-grid .picker-footer{display:block}
-.dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
 .dashboard-grid #importStatus{display:block}
 .dashboard-grid #newTraining{background:var(--ink);border-color:var(--ink);color:var(--card)}
@@ -642,6 +642,11 @@ body.running:not(.free-running) #run .run-metrics .metric strong{font-size:clamp
 body.running .run-metrics .metric strong .metric-unit{font-size:.38em;font-weight:600;color:var(--mut)}
 body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
 @media(max-width:900px){body.running:not(.free-running) #run .run-metrics .metric{padding:0 8px}body.running:not(.free-running) #run .run-metrics .metric>span{white-space:normal}}
+.app-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.app-dialog::backdrop{background:rgba(3,10,24,.72)}.app-dialog h2{margin:0 0 10px}.app-dialog p{margin:0 0 12px;line-height:1.45}
+.app-dialog-actions{display:flex;flex-direction:column;gap:10px;margin:16px 0}.app-dialog-actions button,.app-dialog-actions .picker-import{box-sizing:border-box;width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+.app-dialog-note{color:var(--mut);font-size:14px}.app-dialog #backupStatus:empty{display:none}.app-dialog #backupStatus{font-weight:600;margin:0}
+.history-actions{display:flex;gap:10px;flex:none}
 </style>
 </head>
 <body>
@@ -654,7 +659,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">v1.27</span>
+   <span class="version" id="appVersion">v1.28</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -668,6 +673,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
     <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><div class="picker-actions">
      <button id="editProgram" disabled>Modifier</button>
      <button id="renameTraining" disabled>Renommer</button>
+     <button id="duplicateTraining" disabled>Dupliquer</button>
      <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
      <button class="picker-export" id="exportXml" aria-label="Exporter la séance XML">Exporter</button>
      <button id="deleteTraining" disabled>Supprimer</button>
@@ -706,7 +712,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
     </details>
    </section>
   </div>
-  <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
+  <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><div class="history-actions"><button id="openBackup">Sauvegarde</button><button id="openHistory">Voir l’historique</button></div></section>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -858,6 +864,20 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
   <p id="shareLinks" class="share-links" hidden><a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a> <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
 </div>
+ <dialog id="backupDialog" class="app-dialog" aria-labelledby="backupTitle">
+  <h2 id="backupTitle">Sauvegarde</h2>
+  <p>La sauvegarde contient vos séances, votre historique et vos profils (avec les photos). Copiez ensuite le fichier ailleurs, par exemple sur Google Drive.</p>
+  <p id="backupLast"></p>
+  <div class="app-dialog-actions"><button id="saveBackup" class="go">Sauvegarder mes données</button><label class="picker-import">Restaurer une sauvegarde<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Restaurer une sauvegarde"></label><button id="closeBackup">Fermer</button></div>
+  <p class="app-dialog-note">Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.</p>
+  <p id="backupStatus" role="status" aria-live="polite"></p>
+ </dialog>
+ <dialog id="recoveryDialog" class="app-dialog" aria-labelledby="recoveryTitle">
+  <h2 id="recoveryTitle">Séance interrompue</h2>
+  <p>La dernière séance ne s’est pas terminée normalement.</p>
+  <p id="recoveryText"></p>
+  <div class="app-dialog-actions"><button id="recoverySave" class="go">Enregistrer dans l’historique</button><button id="recoveryDelete">Supprimer</button></div>
+ </dialog>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -996,7 +1016,7 @@ function saved(){
   const o=document.createElement('option');o.value=n;o.textContent=n;$('trainingSelect').append(o);
  });
  $('trainingSelect').value=selectedName||'';
- $('deleteTraining').disabled=!selectedName;$('renameTraining').disabled=!selectedName;
+ $('deleteTraining').disabled=!selectedName;$('renameTraining').disabled=!selectedName;$('duplicateTraining').disabled=!selectedName;
  renderTrainingList()
 }
 function trainingSummary(steps){
@@ -2042,11 +2062,12 @@ document.addEventListener('fullscreenchange',()=>{
 });
 $('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
+const sessionResult=()=>({id:S.id||crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...zoneEnds(activeProfile())]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})});
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
  $('stop').textContent='Terminer la séance';
  if(!S.simulated)stopTreadmill();
  if(S.free&&S.waiting){S=null;view('edit');$('startStatus').textContent='Séance libre annulée : aucun pédalage détecté.';return}
- result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...zoneEnds(activeProfile())]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})};S=null;
+ result=sessionResult();S=null;
  resultFromHistory=false;pendingHistoryResult=result.simulated?null:result;showEnd();if(pendingHistoryResult)savePendingHistory()}
 function openHistoryDb(){
  return new Promise((resolve,reject)=>{
@@ -2079,6 +2100,7 @@ async function savePendingHistory(){
  try{
   await historyOperation('readwrite',store=>store.put(session));
   if(pendingHistoryResult===session)pendingHistoryResult=null;
+  clearRecovery(session.id);
   $('historySaveStatus').textContent='Séance enregistrée dans l’historique de cet appareil.'
  }catch(error){
   $('historySaveStatus').textContent=`Impossible d’enregistrer la séance dans l’historique : ${error.message}. Réessayez avant de démarrer une autre séance et téléchargez le TCX avant de quitter.`;
@@ -2422,6 +2444,135 @@ function updateSettingsSummary(){
 }
 ['voiceEnabled','voiceLead'].forEach(id=>$(id).addEventListener('change',updateSettingsSummary));
 updateSettingsSummary();
+
+// Dupliquer une séance
+function copyName(name){let copy=`${name} (copie)`,n=2;while(Object.hasOwn(lib,copy))copy=`${name} (copie ${n++})`;return copy}
+$('duplicateTraining').onclick=()=>{
+ const source=selectedName;if(!source||!Object.hasOwn(lib,source))return;
+ const name=copyName(source),next=Object.assign(Object.create(null),lib);next[name]=structuredClone(lib[source]);
+ if(!persistLibrary(next))return;
+ saveKind(name,kindOf(source));$('trainingSearch').value='';beginEditor(lib[name],name,name);setEditor(true);
+ $('editorStatus').textContent='Copie enregistrée. Modifiez-la, puis enregistrez la séance.'
+};
+
+// Récupération : la séance en cours est copiée toutes les 10 s, puis effacée une fois rangée dans l'historique
+let recoveryQueue=Promise.resolve();
+function recoveryOperation(mode,operation){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('hometrainer-recovery',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('live',{keyPath:'id'});
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('live',mode),request=operation(tx.objectStore('live'));
+   tx.oncomplete=()=>{db.close();resolve(request.result)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+const queueRecovery=task=>recoveryQueue=recoveryQueue.then(task).catch(error=>console.warn('Copie de secours de la séance impossible :',error));
+function saveRecovery(){
+ if(!S||S.simulated||S.waiting||!S.pts.length)return;
+ S.id??=crypto.randomUUID();const copy=structuredClone(sessionResult());
+ return queueRecovery(()=>recoveryOperation('readwrite',store=>store.put(copy)))
+}
+function clearRecovery(id){return queueRecovery(()=>recoveryOperation('readwrite',store=>store.delete(id)))}
+setInterval(saveRecovery,10000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRecovery()});
+window.addEventListener('pagehide',saveRecovery);
+async function offerRecovery(){
+ try{
+  const saved=await recoveryOperation('readonly',store=>store.getAll());if(!saved.length)return;
+  const known=new Set(await historyOperation('readonly',store=>store.getAllKeys()));
+  for(const session of saved.filter(session=>known.has(session.id)||!(session.T>=10)))await clearRecovery(session.id);
+  const session=saved.filter(session=>!known.has(session.id)&&session.T>=10).sort((a,b)=>b.t0-a.t0)[0];
+  if(!session||S||pendingHistoryResult||$('edit').hidden)return;
+  $('recoveryText').textContent=`« ${session.name} », ${new Date(session.t0).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})} : ${formatElapsed(session.T)} et ${formatDistance(session.D)} déjà réalisés.`;
+  $('recoverySave').onclick=()=>{
+   $('recoveryDialog').close();if(S||pendingHistoryResult)return;
+   result=session;resultFromHistory=false;pendingHistoryResult=session;showEnd();
+   $('endControlStatus').textContent='Séance interrompue, récupérée jusqu’aux dernières secondes enregistrées.';savePendingHistory()
+  };
+  $('recoveryDelete').onclick=async()=>{
+   if(!confirm('Supprimer définitivement cette séance interrompue ?'))return;
+   $('recoveryDialog').close();await clearRecovery(session.id);offerRecovery()
+  };
+  $('recoveryDialog').showModal()
+ }catch(error){console.warn('Lecture de la copie de secours impossible :',error)}
+}
+offerRecovery();
+
+// Sauvegarde et restauration de toutes les données
+const BACKUP_LIMITS={w:[0,2500],c:[0,250]};
+function backupSteps(value){
+ if(!Array.isArray(value)||!value.length)return null;
+ const steps=value.map(step=>{
+  if(!step||typeof step!=='object'||!(sec(String(step.d))>0))return null;
+  const clean={name:String(step.name??''),d:String(step.d)};if(typeof step.type==='string')clean.type=step.type;
+  for(const [field,[min,max]] of Object.entries(BACKUP_LIMITS)){if(!Number.isFinite(step[field])||step[field]<min||step[field]>max)return null;clean[field]=step[field]}
+  return clean
+ });
+ return steps.every(Boolean)?steps:null
+}
+const validHistory=session=>!!session&&typeof session.id==='string'&&typeof session.name==='string'&&[session.t0,session.T,session.D].every(Number.isFinite)&&Array.isArray(session.pts)&&Array.isArray(session.laps);
+function showLastBackup(){
+ const date=Number(load('lastBackup',0));
+ $('backupLast').textContent=date?`Dernière sauvegarde : ${new Date(date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}.`:'Aucune sauvegarde pour le moment.'
+}
+$('openBackup').onclick=()=>{$('backupStatus').textContent='';showLastBackup();$('backupDialog').showModal()};
+$('closeBackup').onclick=()=>$('backupDialog').close();
+$('saveBackup').onclick=async()=>{
+ $('backupStatus').textContent='Préparation de la sauvegarde…';
+ try{
+  const history=await historyOperation('readonly',store=>store.getAll()),now=new Date();
+  const data={app:'ClickRide',format:1,date:now.toISOString(),lib:{...lib},kinds:{...kinds},profiles:profileStore,history};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),link=document.createElement('a');
+  const stamp=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  link.href=url;link.download=`ClickRide-sauvegarde-${stamp}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  try{localStorage.setItem('ht.lastBackup',String(now.getTime()))}catch{}
+  showLastBackup();$('backupStatus').textContent=`Fichier créé : ${Object.keys(lib).length} séance(s), ${history.length} séance(s) réalisée(s), ${profileStore.profiles.length} profil(s). Il est dans les téléchargements de la tablette.`
+ }catch(error){$('backupStatus').textContent=`Sauvegarde impossible : ${error.message}.`}
+};
+$('restoreFile').onchange=async()=>{
+ const file=$('restoreFile').files[0];$('restoreFile').value='';if(!file)return;
+ $('backupStatus').textContent='Lecture du fichier…';
+ try{
+  let data;try{data=JSON.parse(await file.text())}catch{throw new Error('ce fichier n’est pas une sauvegarde')}
+  if(data?.app!=='ClickRide'||data.format!==1)throw new Error(typeof data?.app==='string'&&data.app!=='ClickRide'?`ce fichier vient de ${data.app}, pas de ClickRide`:'ce fichier n’est pas une sauvegarde de ClickRide');
+  // rien n'est écrasé : on ajoute ce qui manque
+  const next=Object.assign(Object.create(null),lib),addedKinds=[];let trainings=0,skipped=0;
+  for(const [name,value] of Object.entries(data.lib||{})){
+   const steps=backupSteps(value);if(!steps||!name.trim()){skipped++;continue}
+   const same=target=>JSON.stringify(normalizeSteps(next[target]))===JSON.stringify(normalizeSteps(steps))||JSON.stringify(backupSteps(next[target]))===JSON.stringify(steps);
+   let target=name,n=2;while(Object.hasOwn(next,target)&&!same(target))target=n===2?`${name} (sauvegarde)`:`${name} (sauvegarde ${n-1})`,n++;
+   if(Object.hasOwn(next,target))continue;
+   next[target]=steps;addedKinds.push([target,validKind(data.kinds?.[name])]);trainings++
+  }
+  if(trainings&&!persistLibrary(next))throw new Error('espace de stockage insuffisant');
+  addedKinds.forEach(([name,value])=>saveKind(name,value));
+  const blank=JSON.stringify(normalizeProfile(standardProfile('p1','Profil 1')));let profiles=0;
+  const incoming=(Array.isArray(data.profiles?.profiles)?data.profiles.profiles:[]).filter(validProfile).map(normalizeProfile);
+  if(incoming.length&&!(incoming.length===1&&JSON.stringify(incoming[0])===blank)){
+   const fresh=profileStore.profiles.length===1&&JSON.stringify(normalizeProfile(profileStore.profiles[0]))===blank;
+   const before=structuredClone(profileStore),list=fresh?[]:[...profileStore.profiles];
+   for(const profile of incoming){
+    if(list.some(other=>other.name===profile.name))continue;
+    if(list.some(other=>other.id===profile.id)||profile.id==='guest')profile.id=crypto.randomUUID();
+    list.push(profile);profiles++
+   }
+   profileStore.profiles=list;
+   if(fresh){profileStore.defaultId=list.some(p=>p.id===data.profiles.defaultId)||data.profiles.defaultId==='guest'?data.profiles.defaultId:list[0].id;activeProfileId=profileStore.defaultId}
+   if(!saveProfileStore()){Object.assign(profileStore,before);activeProfileId=profileStore.defaultId;throw new Error('espace insuffisant pour les profils')}
+   renderProfileButton()
+  }
+  const known=new Set(await historyOperation('readonly',store=>store.getAllKeys()));let sessions=0;
+  for(const session of Array.isArray(data.history)?data.history:[]){
+   if(!validHistory(session)){skipped++;continue}
+   if(known.has(session.id))continue;
+   await historyOperation('readwrite',store=>store.put(session));known.add(session.id);sessions++
+  }
+  saved();
+  $('backupStatus').textContent=(trainings+profiles+sessions?`Restauré : ${trainings} séance(s), ${sessions} séance(s) réalisée(s), ${profiles} profil(s).`:'Tout était déjà sur la tablette, rien à ajouter.')+(skipped?` ${skipped} élément(s) illisible(s) ignoré(s).`:'')
+ }catch(error){$('backupStatus').textContent=`Restauration impossible : ${error.message}.`}
+};
 
 let installPrompt;
 window.addEventListener('beforeinstallprompt',event=>{

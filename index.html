@@ -49,9 +49,11 @@ body:not(.running):not(.ending){background:var(--hb) fixed;min-height:100vh}
 #dashboard .picker-section,#dashboard .dashboard-preview{background:var(--hpanel)}
 #dashboard .history-entry{background:var(--hhist)}
 #dashboard .connection-device button:not(.connection-dot){border:0;background:transparent}
-#dashboard .connection-device:nth-of-type(1){background:rgba(29,184,232,.18);border-color:rgba(29,184,232,.6)}
-#dashboard .connection-device:nth-of-type(2){background:rgba(255,77,94,.15);border-color:rgba(255,77,94,.55)}
-#dashboard .connection-device:nth-of-type(3){background:rgba(124,92,255,.2);border-color:rgba(150,120,255,.6)}
+#dashboard .connection-device{background:rgba(29,184,232,.18);border-color:rgba(29,184,232,.6)}
+#dashboard .connection-device:nth-of-type(3){margin-left:auto}
+#dashboard .home-fullscreen{margin-left:0}
+@media(display-mode:standalone),(display-mode:fullscreen){.home-fullscreen{display:none!important}}
+html:fullscreen .home-fullscreen{display:none!important}
 #dashboard .training-card{background:var(--hcard);border-left:5px solid var(--tc,#1db8e8)}
 #dashboard .training-grid .training-card:nth-child(3n+2){--tc:#ff9f1a}
 #dashboard .training-grid .training-card:nth-child(3n){--tc:#3dd16b}
@@ -242,7 +244,7 @@ body:not(.running):not(.ending) main{max-width:1240px}
  #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{font-size:11px}
 }
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
- #dashboard .dashboard-grid{height:calc(100dvh - 245px);min-height:350px}
+ #dashboard .dashboard-grid{height:calc(100dvh - 268px);min-height:350px}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
  #dashboard .picker-section{display:flex;flex-direction:column}
  #dashboard .training-grid{overflow:auto;align-content:start;min-height:0;flex:1 1 0}
@@ -257,7 +259,7 @@ body:not(.running):not(.ending) main{max-width:1240px}
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
  #dashboard .connection-bar{padding:8px}
  #dashboard .connection-device{padding:4px}
- #dashboard .dashboard-grid{height:calc(100dvh - 210px)}
+ #dashboard .dashboard-grid{height:calc(100dvh - 232px)}
  #dashboard .dashboard-grid>section{padding:10px}
  #dashboard #previewPlot{min-height:clamp(100px,calc(100dvh - 525px),400px)}
  #dashboard .program-summary .metric{padding:4px}
@@ -268,7 +270,7 @@ body:not(.running):not(.ending) main{max-width:1240px}
  #dashboard .history-entry{padding:8px;margin-bottom:4px}
 }
 @media(min-width:600px) and (max-width:850px) and (min-height:900px) and (orientation:portrait){
- #dashboard .dashboard-grid{height:calc(100dvh - 245px);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
+ #dashboard .dashboard-grid{height:calc(100dvh - 268px);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
  #dashboard .picker-section{display:flex;flex-direction:column}
  #dashboard .training-grid{overflow:auto;align-content:start;min-height:0;flex:1 1 0}
@@ -602,7 +604,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">ClickRide · version 1.8</p>
+  <p class="version">ClickRide · version 1.9</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -1842,8 +1844,7 @@ $('skip').onclick=()=>{tick();if(S){advance();if(S)draw()}};
 const nativeFullscreen=matchMedia('(display-mode: fullscreen)').matches;
 if(nativeFullscreen){
  $('fullscreen').hidden=true;
- $('homeFullscreen').textContent='Plein écran actif';
- $('homeFullscreen').disabled=true;
+ $('homeFullscreen').hidden=true;
  document.body.classList.add('app-fullscreen');
 }
 async function toggleFullscreen(){

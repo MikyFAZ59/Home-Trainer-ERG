@@ -66,6 +66,7 @@ test('a second click asks before abandoning unsaved changes and deselects the ca
   $:id=>elements[id], document:{createElement:element},
   lib:{Test:[{s:10}]}, editing:false, selectedName:null, prog:[], freeStarting:false,
   baseline:'saved', snapshot:()=> 'changed', mayLeaveEditor:()=>true,
+  kind:'other', kindOf:()=>'other', kindTag:()=>element(), setKind(){},
   trainingSummary:()=>['1','1:00','0,17 km'],
   confirm:()=>{confirms++;return true},
   setEditor(){}, rows(){}

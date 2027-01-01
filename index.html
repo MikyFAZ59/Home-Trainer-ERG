@@ -76,10 +76,24 @@ body:not(.running):not(.ending){background:var(--hb) fixed;min-height:var(--page
 #dashboard .home-fullscreen{margin-left:0}
 @media(display-mode:standalone),(display-mode:fullscreen){.home-fullscreen{display:none!important}}
 html:fullscreen .home-fullscreen{display:none!important}
-#dashboard .training-card{background:var(--hcard);border-left:5px solid var(--tc,#1db8e8)}
-#dashboard .training-grid .training-card:nth-child(3n+2){--tc:#ff9f1a}
-#dashboard .training-grid .training-card:nth-child(3n){--tc:#3dd16b}
-#dashboard .training-card[aria-pressed=true]{border-left-width:5px;background:color-mix(in srgb,var(--tc,#1db8e8) 16%,var(--hcard))}
+/* Séances : couleur du type à gauche, sélection unique en bleu vif avec coche */
+[data-kind=endurance]{--tc:#4db2ff}[data-kind=interval]{--tc:#ff9f1a}[data-kind=hill]{--tc:#c58bff}[data-kind=threshold]{--tc:#ff6b6b}[data-kind=recovery]{--tc:#4fdc7c}[data-kind=other]{--tc:#a9b8cc}
+#dashboard .training-grid .training-card{position:relative;background:var(--hcard);padding:9px 12px 9px 28px}
+#dashboard .training-grid .training-card::before{content:"";position:absolute;left:10px;top:9px;bottom:9px;width:8px;border-radius:4px;background:var(--tc,#a9b8cc)}
+#dashboard .training-grid .training-card[aria-pressed=true]{background:#0a5ff0;color:#fff;border:3px solid #0a1730;padding:7px 54px 7px 26px}
+#dashboard .training-grid .training-card[aria-pressed=true]::before{left:8px;top:7px;bottom:7px}
+#dashboard .training-grid .training-card[aria-pressed=true]::after{content:"";position:absolute;right:12px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%230a5ff0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+:root[data-theme=dark] #dashboard .training-grid .training-card[aria-pressed=true]{border-color:#fff}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] #dashboard .training-grid .training-card[aria-pressed=true]{border-color:#fff}}
+.kind-tag{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:2px 9px;border-radius:999px;background:#0a1730;color:#f2f6fb;font-size:12px;font-weight:600;vertical-align:middle}
+.kind-tag::before,#kindPicker button::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--tc,#a9b8cc)}
+.kind-field{border:0;margin:14px 0 18px;padding:0;min-width:0}.kind-field legend{padding:0;margin-bottom:6px;font-size:14px}
+#kindPicker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#kindPicker button{display:flex;align-items:center;gap:9px;min-height:50px;padding:0 12px;border:1px solid var(--hdiv);background:var(--hcard);color:var(--ink);font-weight:600;text-align:left}
+#kindPicker button::before{width:14px;height:14px}
+#kindPicker button[aria-pressed=true]{background:#0a5ff0;color:#fff;box-shadow:inset 0 0 0 3px #fff;border-color:#0a5ff0}
+@media(max-width:1000px){#kindPicker{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#kindPicker{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #dashboard .training-card-meta>span:nth-child(2) strong{color:#2fae6a}
 #dashboard .training-card-meta>span:nth-child(3) strong{color:#e08a00}
 @media(prefers-color-scheme:dark){:root[data-theme=auto] #dashboard .training-card-meta>span:nth-child(2) strong{color:#7be0a0}:root[data-theme=auto] #dashboard .training-card-meta>span:nth-child(3) strong{color:#ffb454}}
@@ -610,6 +624,7 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
  body.running:not(.free-running) #run{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr) auto auto;transition:grid-template-rows .5s ease}
  body.running:not(.free-running) #run.phase-soon{grid-template-rows:minmax(0,.4fr) minmax(0,.4fr) minmax(0,.7fr) minmax(0,1.6fr) auto auto}
 }
+#dashboard .training-grid .training-card[aria-pressed=true] .training-card-meta,:root #dashboard .training-grid .training-card[aria-pressed=true] .training-card-meta>span strong{color:#fff!important}
 </style>
 </head>
 <body>
@@ -622,7 +637,7 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.19</span>
+   <span class="version" id="appVersion">ClickRide · version 1.20</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -680,6 +695,7 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
   <section>
    <div class="editor-header"><h2 id="editorTitle">Modifier la séance</h2><button id="editorBack">Retour à l’accueil</button></div>
    <label class="editor-name">Nom de la séance<input id="name" placeholder="Donnez un nom à votre séance"></label>
+   <fieldset class="kind-field"><legend>Type de séance</legend><div id="kindPicker"></div></fieldset>
    <details class="program-editor" open><summary>Programme</summary><p class="classification-status">Choisissez le type de chaque étape. Enregistrez la séance pour conserver vos modifications.</p><div class="row head"><span>Étape</span><span>Durée (min:s)</span><span>Watts</span><span>Cadence tr/min</span><span></span></div><div id="rows"></div>
     <button id="add">Ajouter une étape</button> <button id="clear">Tout effacer</button>
     <h3>Ajouter des intervalles</h3><div class="flex">
@@ -866,7 +882,29 @@ try{
  }
 }catch{}
 try{localStorage.removeItem('ht.trainingDraft');localStorage.removeItem('ht.prog')}catch{}
-const snapshot=()=>JSON.stringify([$('name').value,prog]);
+// type de séance : rangé à part (nom -> type), le format des séances ne change pas
+const sessionKinds={endurance:'Endurance',interval:'Fractionné',hill:'Côte',threshold:'Seuil',recovery:'Récupération',other:'Autre'};
+const validKind=value=>typeof value==='string'&&Object.hasOwn(sessionKinds,value)?value:'other';
+let kinds=Object.assign(Object.create(null),load('kinds',{})),kind='other';
+const kindOf=name=>validKind(kinds[name]);
+function saveKind(name,value,oldName){
+ const next=Object.assign(Object.create(null),kinds);
+ if(oldName&&oldName!==name)delete next[oldName];
+ if(value===null||value==='other')delete next[name];else next[name]=validKind(value);
+ try{localStorage.setItem('ht.kinds',JSON.stringify(next));kinds=next;return true}catch{return false}
+}
+function setKind(value){
+ kind=validKind(value);
+ for(const button of $('kindPicker').children)button.setAttribute('aria-pressed',String(button.dataset.kind===kind))
+}
+function kindTag(value){
+ const tag=document.createElement('span');tag.className='kind-tag';tag.textContent=sessionKinds[value];return tag
+}
+Object.entries(sessionKinds).forEach(([value,label])=>{
+ const button=document.createElement('button');button.type='button';button.dataset.kind=value;button.textContent=label;
+ button.onclick=()=>{setKind(value);$('editorStatus').textContent='';updateSelected()};$('kindPicker').append(button)
+});
+const snapshot=()=>JSON.stringify([$('name').value,prog,kind]);
 function persistLibrary(next){
  try{localStorage.setItem('ht.lib',JSON.stringify(next));lib=next;return true}
  catch{$('importStatus').textContent='Impossible d’enregistrer les séances sur cet appareil.';return false}
@@ -892,7 +930,7 @@ function setEditor(open){
  }
 }
 function beginEditor(steps,name,source){
- editing=true;selectedName=source;prog=normalizeSteps(steps);$('name').value=name;
+ editing=true;selectedName=source;prog=normalizeSteps(steps);$('name').value=name;setKind(source?kindOf(source):'other');
  $('editorStatus').textContent='';$('importStatus').textContent='';
  baseline=snapshot();rows(false);saved()
 }
@@ -955,7 +993,7 @@ function renderTrainingList(){
  if(editing&&!selectedName){
   const button=document.createElement('button');button.type='button';button.className='training-card';
   button.setAttribute('aria-pressed','true');
-  const title=document.createElement('span');title.className='training-card-title';title.textContent=$('name').value.trim()||'Nouvelle séance';
+  const title=document.createElement('span');title.className='training-card-title';title.textContent=$('name').value.trim()||'Nouvelle séance';title.append(kindTag(kind));button.setAttribute('data-kind',kind);
   const meta=document.createElement('span');meta.className='training-card-meta';meta.textContent='Non enregistrée · appuyer pour abandonner';
   button.append(title,meta);button.onclick=deselectTraining;list.append(button)
  }
@@ -967,7 +1005,7 @@ function renderTrainingList(){
  names.forEach(n=>{
   const button=document.createElement('button');button.type='button';button.className='training-card';
   button.setAttribute('aria-pressed',String($('trainingSelect').value===n));
-  const title=document.createElement('span');title.className='training-card-title';title.textContent=n;
+  const title=document.createElement('span');title.className='training-card-title';title.textContent=n;title.append(kindTag(kindOf(n)));button.setAttribute('data-kind',kindOf(n));
   const meta=document.createElement('span');meta.className='training-card-meta';
   trainingSummary(lib[n]).forEach((value,i)=>{
    const item=document.createElement('span'),label=document.createElement('span'),number=document.createElement('strong');
@@ -1003,7 +1041,7 @@ $('editorBack').onclick=()=>{
  setEditor(false);renderTrainingList()
 };
 function abandonEditing(){
- editing=false;selectedName=null;prog=[];$('name').value='';
+ editing=false;selectedName=null;prog=[];$('name').value='';setKind('other');
  setEditor(false);rows(false);saved();$('importStatus').textContent=''
 }
 function deselectTraining(){
@@ -1024,6 +1062,7 @@ $('deleteTraining').onclick=()=>{
  if(!confirm(`Supprimer définitivement la séance « ${n} » ?${warning}`))return;
  const next=Object.assign(Object.create(null),lib);delete next[n];
  if(!persistLibrary(next))return;
+ saveKind(n,null);setKind('other');
  editing=false;selectedName=null;prog=[];$('name').value='';setEditor(false);rows(false);saved();
  $('importStatus').textContent=`Séance « ${n} » supprimée.`
 };
@@ -1035,8 +1074,9 @@ $('save').onclick=()=>{
  if(selectedName&&selectedName!==n)delete next[selectedName];
  next[n]=structuredClone(prog);
  if(!persistLibrary(next)){$('editorStatus').textContent=$('importStatus').textContent;return}
+ const kindSaved=saveKind(n,kind,selectedName);
  selectedName=n;$('name').value=n;$('trainingSearch').value='';baseline=snapshot();saved();
- setEditor(false);$('importStatus').textContent=`Séance « ${n} » enregistrée.`
+ setEditor(false);$('importStatus').textContent=`Séance « ${n} » enregistrée${kindSaved?'':', mais pas son type'}.`
 };
 $('name').oninput=()=>{$('exportStatus').textContent='';$('editorStatus').textContent='';updateSelected()};
 $('exportXml').onclick=()=>{
@@ -1046,7 +1086,7 @@ $('exportXml').onclick=()=>{
  if(invalidXml.test(title)){ $('exportStatus').textContent='Le nom de la séance contient un caractère interdit en XML.';return }
  if(!prog.length){$('exportStatus').textContent='Ajoutez au moins une étape avant l’export.';return}
  const doc=document.implementation.createDocument('','hometrainer-workout');
- doc.documentElement.setAttribute('name',title);
+ doc.documentElement.setAttribute('name',title);if(kind!=='other')doc.documentElement.setAttribute('kind',kind);
  for(const [index,step] of prog.entries()){
   const duration=sec(step.d),name=String(step.name);
   if(!Number.isSafeInteger(duration)||duration<=0){$('exportStatus').textContent=`Durée invalide à l’étape ${index+1} : indiquez une durée supérieure à zéro.`;return}
@@ -1091,6 +1131,7 @@ $('xmlFile').onchange=async e=>{
   if(Object.hasOwn(lib,name)&&!confirm(`Une séance « ${name} » existe déjà. La remplacer par le fichier importé ?`))return;
   const next=Object.assign(Object.create(null),lib);next[name]=imported;
   if(!persistLibrary(next))return;
+  if(doc.documentElement.hasAttribute('kind'))saveKind(name,validKind(doc.documentElement.getAttribute('kind')));
   $('trainingSearch').value='';
   selectTraining(name,false);
   $('importStatus').textContent=`« ${name} » importée (${imported.length} étapes) et enregistrée.`;

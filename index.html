@@ -645,8 +645,33 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
 .app-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
 .app-dialog::backdrop{background:rgba(3,10,24,.72)}.app-dialog h2{margin:0 0 10px}.app-dialog p{margin:0 0 12px;line-height:1.45}
 .app-dialog-actions{display:flex;flex-direction:column;gap:10px;margin:16px 0}.app-dialog-actions button,.app-dialog-actions .picker-import{box-sizing:border-box;width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
-.app-dialog-note{color:var(--mut);font-size:14px}.app-dialog #backupStatus:empty{display:none}.app-dialog #backupStatus{font-weight:600;margin:0}
-.history-actions{display:flex;gap:10px;flex:none}
+.app-dialog-note{color:var(--mut);font-size:14px}.app-dialog #backupStatus:empty{display:none}.app-dialog #backupStatus{font-weight:600}
+.app-dialog .settings-section{padding:14px 16px 6px;margin:0 0 12px}.settings-section h3{margin:0 0 8px}.app-dialog .settings-version{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#openSettings{display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;min-height:46px;padding:0}#openSettings svg{display:block;flex:none;width:24px;height:24px;min-width:0;min-height:0;margin:0}
+/* Séance similaire */
+.similar-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.similar-head h2,.similar-head p,.similar-panel h3,.similar-panel p{margin:0}.similar-head p{color:var(--mut)}
+.similar-layout{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:14px}
+.similar-panel{box-sizing:border-box;margin:0;padding:14px 18px;border:1px solid var(--hdiv);border-radius:16px;background:var(--hpanel)}
+.similar-options{display:flex;flex-direction:column;gap:10px}.similar-options h3:not(:first-child){margin-top:10px}.similar-options p{font-size:14px;color:var(--mut)}
+.similar-choice{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+#similar .similar-choice button{min-width:0;min-height:50px;padding:0 4px;font-size:15px;font-weight:600;background:var(--hcard);color:var(--ink);border:1px solid var(--hdiv)}
+#similar .similar-choice button[aria-pressed=true]{background:#0a5ff0;color:#fff;border-color:#0a5ff0;box-shadow:inset 0 0 0 3px #fff}
+#similar #similarAgain{margin-top:auto;min-height:52px;background:#0a5ff0;color:#fff;font-weight:700}
+.similar-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+#similar .similar-new{border:2px solid #a9cf3b;display:flex;flex-direction:column;gap:6px}
+.similar-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.similar-line span{text-align:right}
+#similarText{font-size:clamp(18px,2.1vw,25px);font-weight:800}
+.similar-plot{display:block;width:100%;height:120px;min-height:0}.similar-plot .area{fill:#8fb64a;fill-opacity:.5}.similar-plot .line{fill:none;stroke:var(--speed);stroke-width:3;vector-effect:non-scaling-stroke}
+#similarNote{font-size:14px;color:var(--mut)}#similarNote:empty,#similarStatus:empty{display:none}#similarStatus{margin:0;font-weight:600}
+#similarStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#similarStats div{padding:7px 10px;border-radius:10px;background:var(--hcard)}#similarStats span{display:block;font-size:13px;color:var(--mut)}#similarStats strong{display:block;font-size:clamp(17px,1.8vw,23px);white-space:nowrap}
+.similar-save{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,.45fr);gap:12px;align-items:stretch}.similar-save label{display:flex;align-items:center;gap:10px;margin:0}.similar-save input{flex:1;min-width:0;min-height:52px;font-size:16px}
+#selectedActions{display:flex;align-items:center;gap:8px;flex:none}#dashboard #openSimilar{min-height:36px;padding:4px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+@media(min-width:851px) and (min-height:500px) and (orientation:landscape){
+ main:has(#similar:not([hidden])){height:var(--page-h);display:flex;flex-direction:column;padding-bottom:10px}
+ #similar:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}.similar-layout{flex:1;min-height:0}.similar-options{min-height:0;overflow:auto}
+ .similar-side{min-height:0}.similar-new{flex:1;min-height:0}.similar-plot{height:clamp(50px,13vh,130px)}.similar-new .similar-plot{flex:1 1 0;height:auto;max-height:190px}
+}
+@media(max-width:850px){.similar-layout{grid-template-columns:minmax(0,1fr)}#similarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.similar-save{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -659,7 +684,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">v1.28</span>
+   <button id="openSettings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0 1.2 2.88H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -681,7 +706,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
     <p id="exportStatus" role="status" aria-live="polite"></p>
    </section>
    <section class="dashboard-preview">
-    <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><span class="preview-badge" id="selectedStatus" hidden></span></div>
+    <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><div id="selectedActions"><button id="openSimilar" hidden>Séance similaire</button><span class="preview-badge" id="selectedStatus" hidden></span></div></div>
     <div class="preview-card">
      <p class="preview-empty" id="previewEmpty">Sélectionnez une séance ou créez-en une pour afficher son profil.</p>
      <div id="previewContent" hidden>
@@ -712,7 +737,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
     </details>
    </section>
   </div>
-  <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><div class="history-actions"><button id="openBackup">Sauvegarde</button><button id="openHistory">Voir l’historique</button></div></section>
+  <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -760,6 +785,23 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
    </div>
   </div>
  </section>
+</div>
+<div id="similar" hidden>
+ <div class="similar-head"><div><h2>Créer une séance similaire</h2><p id="similarSource"></p></div><button id="similarBack">Retour</button></div>
+ <div class="similar-layout">
+  <section class="similar-panel similar-options">
+   <h3 id="similarLevelTitle">Difficulté</h3><div class="similar-choice" id="similarLevels" role="group" aria-labelledby="similarLevelTitle" style="--n:5"></div><p id="similarLevelText"></p>
+   <h3 id="similarLeverTitle">Jouer sur</h3><div class="similar-choice" id="similarLevers" role="group" aria-labelledby="similarLeverTitle" style="--n:2"></div>
+   <h3 id="similarFormTitle">Forme du fractionné</h3><div class="similar-choice" id="similarForms" role="group" aria-labelledby="similarFormTitle" style="--n:2"></div>
+   <button id="similarAgain">Autre proposition</button>
+  </section>
+  <div class="similar-side">
+   <section class="similar-panel"><div class="similar-line"><strong>Séance d’origine</strong><span id="similarBaseText"></span></div><svg id="similarBasePlot" class="similar-plot" viewBox="0 0 700 150" preserveAspectRatio="none" role="img" aria-label="Profil de la séance d’origine"></svg></section>
+   <section class="similar-panel similar-new"><div class="similar-line"><strong>Proposition</strong><span id="similarRest"></span></div><div id="similarText"></div><svg id="similarPlot" class="similar-plot" viewBox="0 0 700 150" preserveAspectRatio="none" role="img" aria-label="Profil de la séance proposée"></svg><p id="similarNote"></p><div id="similarStats"></div></section>
+   <div class="similar-save"><label>Nom<input id="similarName" maxlength="120"></label><button class="go" id="similarSave">Enregistrer la séance</button></div>
+   <p id="similarStatus" role="status" aria-live="polite"></p>
+  </div>
+ </div>
 </div>
 <div id="history" hidden>
  <section class="picker-section">
@@ -859,18 +901,22 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
   </div>
  </section>
  <section class="end-actions"><div class="flex">
-  <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="shareFit">Partager en FIT</button> <button id="share">Partager en TCX</button> <button id="deleteHistory" hidden>Supprimer de l’historique</button>
+  <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="shareFit">Partager en FIT</button> <button id="share">Partager en TCX</button> <button id="historySimilar" hidden>Séance similaire</button> <button id="deleteHistory" hidden>Supprimer de l’historique</button>
  </div><p id="msg" role="status"></p>
   <p id="shareLinks" class="share-links" hidden><a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a> <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
 </div>
- <dialog id="backupDialog" class="app-dialog" aria-labelledby="backupTitle">
-  <h2 id="backupTitle">Sauvegarde</h2>
-  <p>La sauvegarde contient vos séances, votre historique et vos profils (avec les photos). Copiez ensuite le fichier ailleurs, par exemple sur Google Drive.</p>
-  <p id="backupLast"></p>
-  <div class="app-dialog-actions"><button id="saveBackup" class="go">Sauvegarder mes données</button><label class="picker-import">Restaurer une sauvegarde<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Restaurer une sauvegarde"></label><button id="closeBackup">Fermer</button></div>
-  <p class="app-dialog-note">Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.</p>
-  <p id="backupStatus" role="status" aria-live="polite"></p>
+ <dialog id="settingsDialog" class="app-dialog" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Réglages</h2>
+  <section class="settings-section"><h3>Sauvegarde</h3>
+   <p>La sauvegarde contient vos séances, votre historique et vos profils (avec les photos). Copiez ensuite le fichier ailleurs, par exemple sur Google Drive.</p>
+   <p id="backupLast"></p>
+   <div class="app-dialog-actions"><button id="saveBackup" class="go">Sauvegarder mes données</button><label class="picker-import">Restaurer une sauvegarde<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Restaurer une sauvegarde"></label></div>
+   <p id="backupStatus" role="status" aria-live="polite"></p>
+   <p class="app-dialog-note">Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.</p>
+  </section>
+  <section class="settings-section settings-version"><h3>Version</h3><span>ClickRide <strong id="appVersion">v1.29</strong></span></section>
+  <div class="app-dialog-actions"><button id="closeSettings">Fermer</button></div>
  </dialog>
  <dialog id="recoveryDialog" class="app-dialog" aria-labelledby="recoveryTitle">
   <h2 id="recoveryTitle">Séance interrompue</h2>
@@ -1016,7 +1062,7 @@ function saved(){
   const o=document.createElement('option');o.value=n;o.textContent=n;$('trainingSelect').append(o);
  });
  $('trainingSelect').value=selectedName||'';
- $('deleteTraining').disabled=!selectedName;$('renameTraining').disabled=!selectedName;$('duplicateTraining').disabled=!selectedName;
+ $('deleteTraining').disabled=!selectedName;$('renameTraining').disabled=!selectedName;$('duplicateTraining').disabled=!selectedName;$('openSimilar').hidden=!selectedName;
  renderTrainingList()
 }
 function trainingSummary(steps){
@@ -1645,7 +1691,7 @@ let plotResize=null;
 window.addEventListener('resize',()=>{clearTimeout(plotResize);plotResize=setTimeout(()=>{if(S&&!S.free&&!$('run').hidden)buildRunPlot();else if(S?.free)S.plotPoints=null},200)});
 const powerScale=values=>Math.max(100,Math.ceil(Math.max(0,...values)/50)*50);
 const cadenceScale=values=>Math.max(120,Math.ceil(Math.max(0,...values)/20)*20);
-const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','profiles','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
+const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','profiles','similar','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
 function buildRunPlot(){
  // Hauteur du dessin adaptée au cadre (téléphone ou tablette en portrait) pour ne pas étirer les textes.
  const box=$('runPlot').getBoundingClientRect?.(),viewHeight=box?.width>0&&box.height>0?Math.min(1400,Math.max(390,Math.round(1000*box.height/box.width))):390;
@@ -2062,7 +2108,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 $('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
-const sessionResult=()=>({id:S.id||crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...zoneEnds(activeProfile())]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})});
+const sessionResult=()=>({id:S.id||crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,...(S.free?{}:{plan:S.q}),profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...zoneEnds(activeProfile())]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})});
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
  $('stop').textContent='Terminer la séance';
  if(!S.simulated)stopTreadmill();
@@ -2312,7 +2358,7 @@ function showEnd(){
  });
  if(rowsToShow.length>1)addRow($('effortFoot'),['Total',formatElapsed(shown.duration),averagePower(shown),averageCadence(shown.cadences),kilojoules(shown.work),averageRate(shown.rates),maximumRate(shown.rates)]);
  $('back').textContent=resultFromHistory?'Retour à l’historique':'Retour à l’accueil';
- $('deleteHistory').hidden=!resultFromHistory;
+ $('deleteHistory').hidden=!resultFromHistory;$('historySimilar').hidden=!resultFromHistory||!similarHistoryBase(result);
  $('retryHistory').hidden=!pendingHistoryResult;
  $('historySaveStatus').textContent=pendingHistoryResult?'Séance en attente d’enregistrement dans l’historique.':'';
  drawResultPlot(result)
@@ -2449,10 +2495,9 @@ updateSettingsSummary();
 function copyName(name){let copy=`${name} (copie)`,n=2;while(Object.hasOwn(lib,copy))copy=`${name} (copie ${n++})`;return copy}
 $('duplicateTraining').onclick=()=>{
  const source=selectedName;if(!source||!Object.hasOwn(lib,source))return;
- const name=copyName(source),next=Object.assign(Object.create(null),lib);next[name]=structuredClone(lib[source]);
- if(!persistLibrary(next))return;
- saveKind(name,kindOf(source));$('trainingSearch').value='';beginEditor(lib[name],name,name);setEditor(true);
- $('editorStatus').textContent='Copie enregistrée. Modifiez-la, puis enregistrez la séance.'
+ // la copie n'existe que dans l'éditeur tant qu'elle n'est pas enregistrée ; baseline vide = « Retour » demande confirmation
+ const sourceKind=kindOf(source);beginEditor(lib[source],copyName(source),null);setKind(sourceKind);baseline='';saved();setEditor(true);
+ $('editorStatus').textContent='Copie non enregistrée : modifiez-la si besoin, puis appuyez sur « Enregistrer la séance ».'
 };
 
 // Récupération : la séance en cours est copiée toutes les 10 s, puis effacée une fois rangée dans l'historique
@@ -2500,6 +2545,153 @@ async function offerRecovery(){
 }
 offerRecovery();
 
+// séance similaire : calcul
+const SIMILAR={fade:-.07,share:200,vStep:1,vMax:1800,gStep:1,digits:0,areaMain:true,capText:'Puissance limitée à 1800 W.',
+ levers:[['Durée','time'],['Puissance','v']],leverText:{time:'le temps d’effort change.',v:'la puissance change légèrement.'},
+ restV:blocks=>blocks.v*.5,restG:()=>85,describe:(v,g)=>`${v} W${g==='0'?'':`, ${g} tr/min`}`,
+ stats:steps=>[['Travail',kilojoules(steps.reduce((sum,step)=>sum+step.t*step.v,0))],['Puiss. moyenne',watts(steps.reduce((sum,step)=>sum+step.t*step.v,0)/Math.max(1,steps.reduce((sum,step)=>sum+step.t,0)))]]};
+const similarRound=(value,step)=>Math.round(value/step)*step;
+function similarBlocks(steps){
+ const list=steps.filter(step=>step.t>0),first=list.findIndex(step=>step.type==='effort');if(first<0)return null;
+ const last=list.findLastIndex(step=>step.type==='effort');let end=last+1;while(list[end]?.type==='recovery')end++;
+ const core=list.slice(first,end),efforts=core.filter(step=>step.type==='effort'),rests=core.filter(step=>step.type!=='effort');
+ const time=items=>items.reduce((sum,step)=>sum+step.t,0),mean=(items,key)=>items.reduce((sum,step)=>sum+step.t*step[key],0)/time(items);
+ const gaps=core.filter((step,k)=>step.type==='effort'&&core[k+1]&&core[k+1].type!=='effort').length;
+ return {before:list.slice(0,first),core,after:list.slice(end),efforts,volume:time(efforts),v:mean(efforts,'v'),g:mean(efforts,'g'),
+  rest:rests.length?{t:time(rests)/gaps,v:mean(rests,'v'),g:mean(rests,'g')}:null,trailing:end>last+1}
+}
+function similarSteps(steps,{p,lever,form,seed}){
+ const blocks=similarBlocks(steps);if(!blocks)return null;
+ if(form==='long'&&blocks.efforts.length===1)form='same';
+ const {efforts,volume}=blocks,count=efforts.length,average=volume/count,C=SIMILAR,notes=new Set();
+ const scale=lever==='time'?1+p/100:1,target=volume*scale,boost=lever==='v'?1+p/C.share:1;
+ const five=(t,min=15)=>Math.max(min,similarRound(t,5));
+ const main=(v,ratio=1)=>{
+  if(!(v>0))return 0;
+  const wanted=similarRound(v*Math.min(4,Math.max(.25,ratio))**C.fade*boost,C.vStep),value=Math.min(C.vMax,wanted);
+  if(wanted>C.vMax)notes.add(C.capText);return Number(value.toFixed(1))
+ };
+ const second=g=>{
+  if(lever!=='g'||!p)return Number(similarRound(g,C.gStep).toFixed(1));
+  let delta=similarRound(p*.25*(.2222+g/100),.5);if(!delta)delta=Math.sign(p)*.5;
+  const wanted=similarRound(g,.5)+delta;if(wanted<0||wanted>10)notes.add(wanted<0?'La pente ne peut pas descendre sous 0 %.':'La pente ne peut pas dépasser 10 %.');
+  return Math.min(10,Math.max(0,wanted))
+ };
+ const effort=(k,t,v,g)=>({name:`Effort ${k}`,type:'effort',t,v,g}),fixed=list=>list.map(step=>({...step}));
+ let core=[];
+ if(form==='same'){
+  let k=0;core=blocks.core.map(step=>step.type==='effort'?{...step,t:five(step.t*scale,5),v:main(step.v),g:second(step.g)}:{...step,t:five(step.t*scale**.8,5)})
+ }else{
+  let sizes;
+  if(form==='pyramid'){
+   const shape=[[2,3,4,3,2],[1,2,3,3,2,1],[4,3,2,1,2,3]][seed%3],sum=shape.reduce((a,b)=>a+b,0);sizes=shape.map(x=>five(x/sum*target))
+  }else{
+   const size=Math.max(20,average*(form==='short'?[2/3,1/2,1/3][seed%3]:[4/3,5/3][seed%2]));let n=Math.round(target/size);
+   n=form==='short'?Math.min(60,Math.max(count+1,n)):Math.max(1,Math.min(count-1,n));sizes=Array(n).fill(five(target/n))
+  }
+  const rest=blocks.rest||{t:Math.min(180,Math.max(60,average*.25)),v:C.restV(blocks),g:C.restG(blocks)},floor=blocks.rest?Math.min(30,rest.t):60;
+  sizes.forEach((t,k)=>{
+   core.push(effort(k+1,t,main(blocks.v,t/average),second(blocks.g)));
+   if(k<sizes.length-1||blocks.trailing)core.push({name:`Récup ${k+1}`,type:'recovery',t:five(Math.max(floor,rest.t*(t/average)**.8),5),v:Number(similarRound(rest.v,C.vStep).toFixed(1)),g:Number(similarRound(rest.g,C.gStep).toFixed(1))})
+  })
+ }
+ return {steps:[...fixed(blocks.before),...core,...fixed(blocks.after)],notes:[...notes]}
+}
+const similarClock=t=>`${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,'0')}`;
+const similarRange=(values,format)=>{const low=Math.min(...values),high=Math.max(...values);return low===high?format(low):`${format(low)} à ${format(high)}`};
+function similarShort(steps){
+ const times=steps.filter(step=>step.type==='effort').map(step=>step.t);
+ if(times.every(t=>t===times[0]))return times.length===1?similarClock(times[0]):`${times.length} × ${similarClock(times[0])}`;
+ return times.length<=7?times.map(similarClock).join(' · '):`${times.length} efforts de ${similarRange(times,similarClock)}`
+}
+function similarDescription(steps){
+ const efforts=steps.filter(step=>step.type==='effort');
+ return `${similarShort(steps)}, ${SIMILAR.describe(similarRange(efforts.map(step=>step.v),x=>x.toLocaleString('fr-FR',{minimumFractionDigits:SIMILAR.digits})),similarRange(efforts.map(step=>step.g),x=>x.toLocaleString('fr-FR')))}`
+}
+// fin du calcul de la séance similaire
+let similarState=null;
+const similarFrom=steps=>steps.map(step=>({name:step.name,type:stepType(step),t:Number.isFinite(step.t)?step.t:sec(step.d),v:step.w,g:step.c}));
+const similarPicks={
+ similarLevels:['p',[['−10 %',-10],['−5 %',-5],['Égale',0],['+5 %',5],['+10 %',10]]],
+ similarLevers:['lever',SIMILAR.levers],
+ similarForms:['form',[['Identique','same'],['Plus court','short'],['Plus long','long'],['Pyramide','pyramid']]]
+};
+for(const [id,[key,choices]] of Object.entries(similarPicks))for(const [label,value] of choices){
+ const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.value=value;
+ button.onclick=()=>{similarState[key]=value;similarState.seed=0;renderSimilar()};$(id).append(button)
+}
+function similarPlot(id,steps,total,top,topG){
+ let t=0,line='',area='';
+ for(const step of steps){
+  const x=(t/total*700).toFixed(1),x2=((t+=step.t)/total*700).toFixed(1),y=(148-step.v/top*140).toFixed(1);line+=`${line?'L':'M'}${x} ${y}L${x2} ${y}`;
+  const h=SIMILAR.areaMain?step.v/top*140:step.g/topG*75;if(h>0)area+=`M${x} 149V${(149-h).toFixed(1)}H${x2}V149Z`
+ }
+ $(id).innerHTML=`<path class="area" d="${area}"/><path class="line" d="${line}"/>`
+}
+function renderSimilar(){
+ const state=similarState,built=similarSteps(state.base,state),{steps}=built;state.steps=steps;
+ for(const [id,[key]] of Object.entries(similarPicks))for(const button of $(id).children)button.setAttribute('aria-pressed',String(button.dataset.value===String(state[key])));
+ const time=list=>list.reduce((sum,step)=>sum+step.t,0),all=[...state.base,...steps],total=Math.max(time(state.base),time(steps)),top=Math.max(1,...all.map(step=>step.v))*1.05,topG=Math.max(2,...all.map(step=>step.g));
+ similarPlot('similarBasePlot',state.base,total,top,topG);similarPlot('similarPlot',steps,total,top,topG);
+ $('similarBaseText').textContent=similarDescription(state.base);$('similarText').textContent=similarDescription(steps);
+ const rests=steps.slice(steps.findIndex(step=>step.type==='effort')).filter(step=>step.type==='recovery').map(step=>step.t);$('similarRest').textContent=rests.length?`Récupération : ${similarRange(rests,similarClock)}`:'';
+ $('similarLevelText').textContent=!state.p?'Même difficulté, autre fractionné.':`${state.p>0?'Un peu plus dure':'Un peu plus facile'} : ${SIMILAR.leverText[state.lever]}`;
+ const notes=[...built.notes];if(state.form==='long'&&similarBlocks(state.base).efforts.length===1)notes.push('Il n’y a qu’un seul effort : il ne peut pas être regroupé davantage.');$('similarNote').textContent=notes.join(' ');
+ const before=SIMILAR.stats(state.base),effortTime=list=>formatElapsed(time(list.filter(step=>step.type==='effort')));$('similarStats').textContent='';
+ [['Durée totale',formatElapsed(time(steps)),formatElapsed(time(state.base))],['Temps d’effort',effortTime(steps),effortTime(state.base)],...SIMILAR.stats(steps).map(([label,value],k)=>[label,value,before[k][1]])].forEach(([label,value,old])=>{
+  const box=document.createElement('div'),name=document.createElement('span'),number=document.createElement('strong'),previous=document.createElement('span');
+  name.textContent=label;number.textContent=value;previous.textContent=`avant : ${old}`;box.append(name,number,previous);$('similarStats').append(box)
+ });
+ if(!state.renamed){
+  const head=state.form==='pyramid'?'Pyramide':state.form==='same'&&similarShort(steps).length>24?'Variante':similarShort(steps),name=`${head} d’après ${state.source.replace(/^.+ d’après /,'')}`.slice(0,100);let free=name,n=2;
+  while(Object.hasOwn(lib,free))free=`${name} (${n++})`;$('similarName').value=free
+ }
+ $('similarStatus').textContent=''
+}
+function openSimilar(source,base,sourceKind,back){
+ if(!similarBlocks(base)){return false}
+ similarState={source,base,kind:sourceKind,back,p:5,lever:'time',form:'short',seed:0,renamed:false};
+ $('similarSource').textContent=`À partir de « ${source} »`;view('similar');renderSimilar();scrollTo(0,0);return true
+}
+$('openSimilar').onclick=()=>{
+ if(!selectedName)return;
+ const base=similarFrom(lib[selectedName]);
+ if(!openSimilar(selectedName,base,kindOf(selectedName),()=>view('edit')))$('importStatus').textContent=base.some(step=>!step.type)?'Classez d’abord les étapes de cette séance (Modifier).':'Cette séance n’a aucune étape « Effort » à faire varier.'
+};
+// séance de l'historique : programme enregistré, sinon séance du même nom, sinon reconstitué d'après les tours
+function similarLapPower(session,k){
+ const points=session.pts.slice(session.laps[k].from,session.laps[k+1]?.from??session.pts.length).filter(point=>!point.paused),mean=key=>{const values=points.map(point=>point[key]).filter(Number.isFinite);return values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length):null};
+ return {v:mean('wt')??mean('w'),g:mean('c')??0}
+}
+function similarHistoryBase(session){
+ if(session.free)return null;
+ const steps=Array.isArray(session.plan)&&session.plan.length?similarFrom(session.plan):Object.hasOwn(lib,session.name)?similarFrom(lib[session.name]):Array.isArray(session.laps)?session.laps.map((lap,k)=>({name:stepTypes[lap.type]||`Étape ${k+1}`,type:lap.type,t:similarRound(lap.T,5),...similarLapPower(session,k)})):[];
+ return steps.length&&steps.every(step=>step.type&&Number.isFinite(step.v)&&Number.isFinite(step.g))&&similarBlocks(steps)?steps:null
+}
+$('historySimilar').onclick=()=>{
+ const session=result,base=session&&similarHistoryBase(session);if(!base)return;
+ openSimilar(session.name,base,kindOf(session.name),()=>showHistory())
+};
+$('similarBack').onclick=()=>similarState.back();
+$('similarAgain').onclick=()=>{
+ const combos=[['short',0],['short',1],['short',2],['long',0],['long',1],['pyramid',0],['pyramid',1],['pyramid',2]],state=similarState,current=similarDescription(state.steps);
+ const start=combos.findIndex(([form,seed])=>form===state.form&&seed===state.seed);
+ for(let k=1;k<=combos.length;k++){
+  const [form,seed]=combos[(start+k)%combos.length];if(similarDescription(similarSteps(state.base,{...state,form,seed}).steps)===current)continue;
+  state.form=form;state.seed=seed;break
+ }
+ renderSimilar()
+};
+$('similarName').oninput=()=>{similarState.renamed=true;$('similarStatus').textContent=''};
+$('similarSave').onclick=()=>{
+ const state=similarState,name=$('similarName').value.trim();
+ if(!name){$('similarStatus').textContent='Donnez un nom à la séance.';$('similarName').focus();return}
+ if(Object.hasOwn(lib,name)){$('similarStatus').textContent='Une séance porte déjà ce nom. Choisissez un autre nom.';$('similarName').focus();return}
+ const next=Object.assign(Object.create(null),lib);next[name]=state.steps.map(step=>({...mk(step.name,similarClock(step.t),step.v,step.g),type:step.type}));
+ if(!persistLibrary(next)){$('similarStatus').textContent=$('importStatus').textContent||'Enregistrement impossible.';return}
+ saveKind(name,state.kind);$('trainingSearch').value='';setEditor(false);beginEditor(lib[name],name,name);view('edit');$('importStatus').textContent=`Séance « ${name} » enregistrée.`
+};
+
 // Sauvegarde et restauration de toutes les données
 const BACKUP_LIMITS={w:[0,2500],c:[0,250]};
 function backupSteps(value){
@@ -2517,8 +2709,8 @@ function showLastBackup(){
  const date=Number(load('lastBackup',0));
  $('backupLast').textContent=date?`Dernière sauvegarde : ${new Date(date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}.`:'Aucune sauvegarde pour le moment.'
 }
-$('openBackup').onclick=()=>{$('backupStatus').textContent='';showLastBackup();$('backupDialog').showModal()};
-$('closeBackup').onclick=()=>$('backupDialog').close();
+$('openSettings').onclick=()=>{$('backupStatus').textContent='';showLastBackup();$('settingsDialog').showModal()};
+$('closeSettings').onclick=()=>$('settingsDialog').close();
 $('saveBackup').onclick=async()=>{
  $('backupStatus').textContent='Préparation de la sauvegarde…';
  try{

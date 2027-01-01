@@ -43,7 +43,7 @@ section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12p
 :root{--hb:linear-gradient(160deg,#e2f0f6,#e9eef8 55%,#e3f3ec);--hbar:linear-gradient(90deg,#cfe6f2,#dbe3f7);--hpanel:linear-gradient(180deg,rgba(29,184,232,.16),rgba(255,255,255,.75));--hdiv:rgba(20,80,110,.25);--hcta:linear-gradient(90deg,#d6f23c,#8fe04a);--hman:linear-gradient(90deg,#1e6fd9,#1db8e8);--hhist:linear-gradient(90deg,rgba(124,92,255,.2),rgba(29,184,232,.15));--hcard:rgba(255,255,255,.8)}
 @media(prefers-color-scheme:dark){:root[data-theme=auto]{--hb:linear-gradient(160deg,#0a1a33,#0f2f44 55%,#10343a);--hbar:linear-gradient(90deg,#17335a,#15465a);--hpanel:linear-gradient(180deg,rgba(29,184,232,.14),rgba(255,255,255,.04));--hdiv:rgba(140,200,230,.28);--hhist:linear-gradient(90deg,rgba(124,92,255,.28),rgba(29,184,232,.18));--hcard:rgba(8,20,36,.72)}}
 :root[data-theme=dark]{--hb:linear-gradient(160deg,#0a1a33,#0f2f44 55%,#10343a);--hbar:linear-gradient(90deg,#17335a,#15465a);--hpanel:linear-gradient(180deg,rgba(29,184,232,.14),rgba(255,255,255,.04));--hdiv:rgba(140,200,230,.28);--hhist:linear-gradient(90deg,rgba(124,92,255,.28),rgba(29,184,232,.18));--hcard:rgba(8,20,36,.72)}
-body:not(.running):not(.ending){background:var(--hb) fixed;min-height:100vh}
+body:not(.running):not(.ending){background:var(--hb) fixed;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #dashboard section{border:1px solid var(--hdiv)}
 #dashboard .connection-bar{background:var(--hbar)}
 #dashboard .picker-section,#dashboard .dashboard-preview{background:var(--hpanel)}
@@ -73,7 +73,7 @@ html:fullscreen .home-fullscreen{display:none!important}
 #dashboard .picker-actions #exportXml{background:transparent;color:var(--speed)}
 /* Accueil : la page occupe exactement la hauteur de l'écran (sans défilement), quelle que soit la hauteur réelle */
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
- body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])){height:100dvh;display:flex;flex-direction:column;padding-bottom:10px}
+ body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])){height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-bottom:10px}
  body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])) #edit{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard .dashboard-grid{flex:1 1 0;min-height:0;height:auto}
@@ -90,7 +90,7 @@ body:not(.running):not(.ending) input,body:not(.running):not(.ending) select{bor
 body:not(.running):not(.ending) .picker-import{background:rgba(29,184,232,.14);border-color:rgba(29,184,232,.45)}
 .photo-pick #photoButton{background:transparent!important;border:0!important}
 body:not(.running):not(.ending) button[aria-pressed=true] span:not(.profile-badge):not(.avatar){color:#e3f3fb!important}
-body.running,body.ending{--hdiv:rgba(140,200,230,.28);background:linear-gradient(160deg,#060f20,#0b2238 55%,#0a2a30) fixed;min-height:100vh}
+body.running,body.ending{--hdiv:rgba(140,200,230,.28);background:linear-gradient(160deg,#060f20,#0b2238 55%,#0a2a30) fixed;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 body.running section,body.ending section{border:1px solid var(--hdiv)}
 button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:46px}
 button{cursor:pointer;font-weight:600}.go{background:var(--acc);color:#14262e;border-color:var(--acc)}
@@ -576,7 +576,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.14</span>
+   <span class="version" id="appVersion">ClickRide · version 1.15</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">

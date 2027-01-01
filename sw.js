@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hometrainer-pwa-v40';
+const CACHE_NAME = 'hometrainer-pwa-v41';
 const APP_SHELL = [
   './',
   './index.html',

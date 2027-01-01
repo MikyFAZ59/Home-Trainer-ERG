@@ -77,7 +77,6 @@ html:fullscreen .home-fullscreen{display:none!important}
  body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])) #edit{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard .dashboard-grid{flex:1 1 0;min-height:200px!important;height:auto!important}
- #dashboard #restoreDraft,#dashboard #discardDraft{padding:6px 12px;font-size:14px}
  #dashboard .dashboard-grid .dashboard-preview .preview-card{flex:1 1 0;min-height:0;overflow:auto}
  #dashboard .connection-bar,#dashboard .history-entry{flex:none;margin-bottom:0}
  #dashboard .connection-bar{margin-bottom:12px}
@@ -566,6 +565,29 @@ body.history-detail #history{color:var(--ink)}
 }
 [hidden]{display:none!important}
 html,body,button,input,select,label{touch-action:manipulation}
+/* Segments pilotés : segment en cours en grand, suivant en petit ; à 10 s de la fin, ils s'inversent */
+body.running:not(.free-running){--seg-big:clamp(38px,8.5vh,84px);--seg-small:clamp(18px,4.4vh,32px)}
+body.running:not(.free-running) #run .run-timer .big,body.running:not(.free-running) #run .current-values .run-value strong{font-size:var(--seg-big);line-height:1;transition:font-size .4s ease,color .4s ease}
+body.running:not(.free-running) #run .next-step{flex-direction:column;align-items:center;justify-content:center;border:3px solid transparent;transition:border-color .3s ease}
+body.running:not(.free-running) #run .next-step .run-value strong{font-size:var(--seg-small);line-height:1.05;transition:font-size .4s ease}
+#nextBadge,#nextTimer{display:none}
+body.running #run.phase-soon .run-timer h2{font-size:clamp(13px,2.2vh,18px);margin:0}
+body.running #run.phase-soon .run-timer .big{font-size:var(--seg-small);color:#ff9f1a}
+body.running #run.phase-soon .current-values .run-value strong{font-size:var(--seg-small)}
+body.running #run.phase-soon .current-values #pace{display:none}
+body.running #run.phase-soon .next-step .run-value strong{font-size:var(--seg-big)}
+body.running #run.phase-soon .next-step-name{font-size:clamp(18px,3.2vh,28px);font-weight:700}
+body.running #run.phase-soon #nextTimer{display:block;font-size:var(--seg-big);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--session-timer);opacity:.6}
+body.running #run.phase-soon #nextBadge{display:inline-block;padding:3px 14px;border-radius:999px;background:#ff9f1a;color:#1b1203;font-weight:800;font-size:clamp(13px,2.2vh,17px)}
+body.running #run.phase-soon .next-step{border-color:#ff9f1a;animation:segBlink .9s steps(1) infinite}
+@keyframes segBlink{0%,49%{box-shadow:0 0 22px rgba(255,159,26,.55),inset 0 0 22px rgba(255,159,26,.35)}50%,100%{box-shadow:none;border-color:rgba(255,159,26,.2)}}
+@keyframes segIn{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-values,body.running #run.seg-shift .next-step{animation:segIn .6s ease both}
+@media(prefers-reduced-motion:reduce){body.running #run.phase-soon .next-step,body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-values,body.running #run.seg-shift .next-step{animation:none}body.running:not(.free-running) #run{transition:none!important}}
+@media(min-width:700px) and (min-height:500px) and (orientation:landscape){
+ body.running:not(.free-running) #run{grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr) auto auto;transition:grid-template-rows .5s ease}
+ body.running:not(.free-running) #run.phase-soon{grid-template-rows:minmax(0,.4fr) minmax(0,.4fr) minmax(0,.7fr) minmax(0,1.6fr) auto auto}
+}
 </style>
 </head>
 <body>
@@ -578,7 +600,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.16</span>
+   <span class="version" id="appVersion">ClickRide · version 1.17</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -589,7 +611,7 @@ html,body,button,input,select,label{touch-action:manipulation}
     </div>
     <select id="trainingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Séance en cours</option></select>
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
-    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><button id="restoreDraft" hidden>Reprendre le brouillon</button><button id="discardDraft" hidden>Annuler le brouillon</button><div class="picker-actions">
+    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><div class="picker-actions">
      <button id="editProgram" disabled>Modifier</button>
      <button id="renameTraining" disabled>Renommer</button>
      <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
@@ -645,7 +667,7 @@ html,body,button,input,select,label{touch-action:manipulation}
      <button id="rep">Ajouter</button>
     </div>
    </details>
-   <div class="editor-actions"><button class="go" id="save">Enregistrer la séance</button><button id="discardEdit">Annuler le brouillon</button></div>
+   <div class="editor-actions"><button class="go" id="save">Enregistrer la séance</button></div>
    <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
   </section>
  </div>
@@ -724,6 +746,7 @@ html,body,button,input,select,label{touch-action:manipulation}
  </section>
  <section class="run-values next-step" id="nextStep" aria-label="Étape suivante">
   <div class="next-step-name" id="next"></div>
+  <span id="nextBadge"></span><div id="nextTimer"></div>
   <div class="run-value-grid" id="nextValues">
    <div class="run-value"><span>Puissance (W)</span><strong id="nextSpeed"></strong></div>
    <div class="run-value"><span>Cadence (tr/min)</span><strong id="nextIncline"></strong></div>
@@ -806,7 +829,7 @@ function inferStepType(name){
 const stepType=step=>Object.hasOwn(stepTypes,step.type)?step.type:step.type==null?inferStepType(step.name):null;
 const normalizeSteps=steps=>structuredClone(steps).map(step=>({...step,type:stepType(step)}));
 const mk=(name,d,w,c)=>({name,d,w:clampPower(w),c:clampCadence(c),type:inferStepType(name)});
-let prog=[],editing=false,selectedName=null,baseline='',draftStorageError=false;
+let prog=[],editing=false,selectedName=null,baseline='';
 let lib=Object.assign(Object.create(null),load('lib',{}));
 // Reprise unique des séances de la première version de Home-Trainer-ERG.
 try{
@@ -820,27 +843,8 @@ try{
   if(Object.keys(lib).length)localStorage.setItem('ht.lib',JSON.stringify(lib))
  }
 }catch{}
-let pendingDraft=load('trainingDraft',null);
-if(!pendingDraft||!Array.isArray(pendingDraft.steps))pendingDraft=null;
+try{localStorage.removeItem('ht.trainingDraft');localStorage.removeItem('ht.prog')}catch{}
 const snapshot=()=>JSON.stringify([$('name').value,prog]);
-function draftNeedsRestore(){
- if(!pendingDraft)return false;
- const source=pendingDraft.selectedName&&Object.hasOwn(lib,pendingDraft.selectedName)?pendingDraft.selectedName:null;
- const savedSnapshot=source?JSON.stringify([source,normalizeSteps(lib[source])]):JSON.stringify(['',[]]);
- return JSON.stringify([pendingDraft.name||'',normalizeSteps(pendingDraft.steps)])!==savedSnapshot
-}
-function updateDraftControl(){$('restoreDraft').hidden=$('discardDraft').hidden=editing||!draftNeedsRestore()}
-function persistDraft(){
- const draft={steps:structuredClone(prog),name:$('name').value,selectedName};
- try{localStorage.setItem('ht.trainingDraft',JSON.stringify(draft));pendingDraft=draft;draftStorageError=false;return true}
- catch{
-  draftStorageError=true;
-  const message='Impossible de sauvegarder le brouillon sur cet appareil.';
-  $('editorStatus').textContent=message;
-  if($('programEditor').hidden)$('importStatus').textContent=message;
-  return false
- }
-}
 function persistLibrary(next){
  try{localStorage.setItem('ht.lib',JSON.stringify(next));lib=next;return true}
  catch{$('importStatus').textContent='Impossible d’enregistrer les séances sur cet appareil.';return false}
@@ -848,7 +852,6 @@ function persistLibrary(next){
 function mayLeaveEditor(){
  if(freeStarting)return false;
  if(editing&&snapshot()!==baseline)return confirm('Le programme contient des modifications non enregistrées. Les abandonner ?');
- if(!editing&&draftNeedsRestore())return confirm('Un brouillon non enregistré est disponible. Le remplacer par cette séance ?');
  return true
 }
 function updateSelected(){
@@ -864,13 +867,12 @@ function setEditor(open){
   document.querySelector('.program-editor').open=true
  }else{
   updateSelected();
-  if(draftStorageError)$('importStatus').textContent='Impossible de sauvegarder le brouillon sur cet appareil.'
  }
 }
 function beginEditor(steps,name,source){
  editing=true;selectedName=source;prog=normalizeSteps(steps);$('name').value=name;
  $('editorStatus').textContent='';$('importStatus').textContent='';
- baseline=snapshot();rows(false);saved();persistDraft();updateDraftControl()
+ baseline=snapshot();rows(false);saved()
 }
 function rows(saveDraft=true){
  $('rows').innerHTML='';
@@ -897,7 +899,6 @@ function sum(saveDraft=true){
  $('exportStatus').textContent='';
  prog.forEach(p=>{p.w=clampPower(p.w);p.c=clampCadence(p.c)});
  const {T,W,avg}=programTotals(prog);
- if(editing&&saveDraft)persistDraft();
  $('programTime').textContent=formatElapsed(T);
  $('programDistance').textContent=watts(avg);
  $('programElevation').textContent=kilojoules(W);
@@ -933,7 +934,7 @@ function renderTrainingList(){
   const button=document.createElement('button');button.type='button';button.className='training-card';
   button.setAttribute('aria-pressed','true');
   const title=document.createElement('span');title.className='training-card-title';title.textContent=$('name').value.trim()||'Nouvelle séance';
-  const meta=document.createElement('span');meta.className='training-card-meta';meta.textContent='Brouillon · cliquer pour désélectionner';
+  const meta=document.createElement('span');meta.className='training-card-meta';meta.textContent='Non enregistrée · appuyer pour abandonner';
   button.append(title,meta);button.onclick=deselectTraining;list.append(button)
  }
  if(!names.length&&!(editing&&!selectedName)){
@@ -971,34 +972,24 @@ $('newTraining').onclick=()=>{
  baseline=JSON.stringify(['',[]]);
  setEditor(true);$('name').focus()
 };
-// Annuler un brouillon : efface la copie non enregistrée, sans toucher aux séances enregistrées.
-function discardDraft(){
- if(freeStarting)return;
- if(!confirm('Annuler le brouillon ? Les modifications non enregistrées seront perdues.'))return;
- try{localStorage.removeItem('ht.trainingDraft');localStorage.removeItem('ht.prog')}catch{$('importStatus').textContent='Impossible d’effacer le brouillon sur cet appareil.';return}
- pendingDraft=null;draftStorageError=false;
- if(editing){editing=false;selectedName=null;prog=[];$('name').value='';setEditor(false);rows(false);saved()}
- updateDraftControl();$('importStatus').textContent='Brouillon annulé.'
-}
-$('discardDraft').onclick=$('discardEdit').onclick=discardDraft;
 $('editProgram').onclick=()=>{if(editing)setEditor(true)};
-$('editorBack').onclick=()=>{setEditor(false);renderTrainingList()};
+$('editorBack').onclick=()=>{
+ if(freeStarting)return;
+ if(editing&&snapshot()!==baseline){
+  if(!confirm('Quitter sans enregistrer ? Les modifications de cette séance seront perdues.'))return;
+  abandonEditing();return
+ }
+ setEditor(false);renderTrainingList()
+};
+function abandonEditing(){
+ editing=false;selectedName=null;prog=[];$('name').value='';
+ setEditor(false);rows(false);saved();$('importStatus').textContent=''
+}
 function deselectTraining(){
  if(freeStarting)return;
- if(editing&&snapshot()!==baseline&&!persistDraft())return;
- editing=false;selectedName=null;prog=[];$('name').value='';
- setEditor(false);rows(false);saved();updateDraftControl();
- $('importStatus').textContent=draftNeedsRestore()?'Brouillon conservé sur cet appareil.':''
+ if(editing&&snapshot()!==baseline&&!confirm('Abandonner les modifications non enregistrées de cette séance ?'))return;
+ abandonEditing()
 }
-$('restoreDraft').onclick=()=>{
- if(!pendingDraft||editing||freeStarting)return;
- const draft=structuredClone(pendingDraft);
- const source=draft.selectedName&&Object.hasOwn(lib,draft.selectedName)?draft.selectedName:null;
- const savedSnapshot=source?JSON.stringify([source,normalizeSteps(lib[source])]):JSON.stringify(['',[]]);
- beginEditor(draft.steps,draft.name||'',source);
- baseline=savedSnapshot;updateSelected();updateDraftControl();
- if(!draftStorageError)$('importStatus').textContent='Brouillon non enregistré restauré.'
-};
 $('renameTraining').onclick=()=>{
  if(!selectedName)return;
  setEditor(true);
@@ -1013,9 +1004,7 @@ $('deleteTraining').onclick=()=>{
  const next=Object.assign(Object.create(null),lib);delete next[n];
  if(!persistLibrary(next))return;
  editing=false;selectedName=null;prog=[];$('name').value='';setEditor(false);rows(false);saved();
- try{localStorage.removeItem('ht.trainingDraft');pendingDraft=null;
-  $('importStatus').textContent=`Séance « ${n} » supprimée.`
- }catch{$('importStatus').textContent=`Séance « ${n} » supprimée, mais impossible d’effacer son brouillon sur cet appareil.`}
+ $('importStatus').textContent=`Séance « ${n} » supprimée.`
 };
 $('save').onclick=()=>{
  const n=$('name').value.trim();if(!n){$('editorStatus').textContent='Donnez un nom à la séance avant de l’enregistrer.';$('name').focus();return}
@@ -1026,9 +1015,9 @@ $('save').onclick=()=>{
  next[n]=structuredClone(prog);
  if(!persistLibrary(next)){$('editorStatus').textContent=$('importStatus').textContent;return}
  selectedName=n;$('name').value=n;$('trainingSearch').value='';baseline=snapshot();saved();
- if(persistDraft()){setEditor(false);$('importStatus').textContent=`Séance « ${n} » enregistrée.`}
+ setEditor(false);$('importStatus').textContent=`Séance « ${n} » enregistrée.`
 };
-$('name').oninput=()=>{$('exportStatus').textContent='';$('editorStatus').textContent='';if(editing)persistDraft();updateSelected()};
+$('name').oninput=()=>{$('exportStatus').textContent='';$('editorStatus').textContent='';updateSelected()};
 $('exportXml').onclick=()=>{
  $('importStatus').textContent='';
  if(!editing){$('exportStatus').textContent='Sélectionnez ou créez une séance avant l’export.';return}
@@ -1083,7 +1072,7 @@ $('xmlFile').onchange=async e=>{
   if(!persistLibrary(next))return;
   $('trainingSearch').value='';
   selectTraining(name,false);
-  if(!draftStorageError)$('importStatus').textContent=`« ${name} » importée (${imported.length} étapes) et enregistrée.`;
+  $('importStatus').textContent=`« ${name} » importée (${imported.length} étapes) et enregistrée.`;
  }catch(err){$('importStatus').textContent=err.message||'Impossible de lire ce fichier XML.'}
  finally{e.target.value=''}
 };
@@ -1845,6 +1834,7 @@ function advance(){
 function draw(){
  if(S.free){
   const m=freeSample(Date.now());
+  $('run').classList.remove('phase-soon','seg-shift');
   $('step').textContent='Séance libre';$('left').textContent=formatElapsed(S.T).padStart(5,'0');
   $('spd').textContent=m.power===null?'—':Math.round(m.power);
   $('pace').textContent=`${S.freePower}`;$('inc').textContent=m.cadence===null?'—':Math.round(m.cadence);
@@ -1859,6 +1849,10 @@ function draw(){
  const p=S.q[S.k],n=S.q[S.k+1];
  $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · pause auto':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Pause auto · pédalez pour reprendre':'Temps total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
+ const remain=Math.ceil(p.t-S.el),soon=!!n&&p.t>12&&remain<=10;
+ $('run').classList.toggle('phase-soon',soon);
+ if(S.seg!==S.k){if(S.seg!==undefined){const r=$('run');r.classList.remove('seg-shift');void r.offsetWidth;r.classList.add('seg-shift')}S.seg=S.k}
+ if(soon){$('nextTimer').textContent=formatElapsed(n.t).padStart(5,'0');$('nextBadge').textContent=`Commence dans ${Math.max(remain,0)} s`}
  $('nextStep').classList.toggle('is-last',!n);
  $('nextValues').hidden=!n;
  if(n){$('nextSpeed').textContent=n.w>0?n.w:'Libre';$('nextIncline').textContent=n.c>0?n.c:'—'}
@@ -2261,7 +2255,6 @@ async function shareAs(format){
 $('shareFit').onclick=()=>shareAs('fit');
 $('share').onclick=()=>shareAs('tcx');
 rows();saved();
-updateDraftControl();
 startAutomaticTreadmill();
 $('theme').value=document.documentElement.dataset.theme;
 if(document.documentElement.dataset.themeStorageError)$('themeStatus').textContent='Impossible de lire le thème enregistré sur cet appareil.';

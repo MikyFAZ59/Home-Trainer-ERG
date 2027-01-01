@@ -11,7 +11,7 @@ Sur la tablette Honor Pad 10, ouvrez cette adresse dans Chrome, puis choisissez 
 
 Le shell de l’application est mis en cache pour permettre son ouverture hors ligne. Les fonctions Bluetooth nécessitent toutefois une connexion avec les appareils et un navigateur qui les prend en charge.
 
-Les séances, brouillons, thème, home trainer mémorisé et historique sont stockés séparément de ceux de l’application tapis, même si les deux sont installées sur la même tablette. Les séances créées avec les versions précédentes de Home-Trainer-ERG sont reprises automatiquement.
+Les séances, thème, home trainer mémorisé et historique sont stockés séparément de ceux de l’application tapis, même si les deux sont installées sur la même tablette. Les séances créées avec les versions précédentes de Home-Trainer-ERG sont reprises automatiquement.
 
 ## Connexion au home trainer
 
@@ -53,7 +53,7 @@ Pendant une séance programmée (auto ou manuelle), le chrono et l’étape en c
 
 Dans l'éditeur, le panneau **Programme** regroupe les étapes et l'ajout d'intervalles. Le bouton de démarrage se trouve sous la visualisation de la séance. Les annonces vocales se règlent dans **Paramètres de séance** ; elles indiquent la puissance et la cadence du prochain segment, 10 secondes avant par défaut.
 
-Au démarrage, aucune séance n'est sélectionnée. Un brouillon non enregistré reste disponible via **Reprendre le brouillon** ; il peut aussi être conservé en désélectionnant une séance modifiée. Les modifications du programme doivent être enregistrées pour mettre à jour la séance dans la bibliothèque.
+Au démarrage, aucune séance n'est sélectionnée. Il n'y a plus de brouillon : si vous quittez l'éditeur (**Retour à l'accueil**) ou désélectionnez une séance alors que des modifications ne sont pas enregistrées, l'application demande confirmation avant de les abandonner. Les modifications du programme doivent être enregistrées pour mettre à jour la séance dans la bibliothèque.
 
 ## Historique et bilan des efforts
 
@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.16. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.17. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -91,3 +91,8 @@ Le bouton « Profil » de l’accueil ouvre l’écran des profils : nom, FC max
 
 
 Chaque profil enregistré peut avoir une **photo** : on la choisit dans la galerie ou on la prend avec l’appareil photo de la tablette (bouton « Selfie » pour la caméra frontale). Elle est recadrée en carré, réduite à 256 px et conservée uniquement sur l’appareil, avec le profil. Sans photo, l’initiale du nom s’affiche sur une pastille colorée. La photo apparaît dans la liste des profils, dans l’éditeur et sur le bouton « Profil » de l’accueil ; le profil « Invité » n’en a pas.
+
+
+## Séance pilotée : segments
+
+Le segment en cours s'affiche en grand (chrono, valeurs cibles), le segment suivant en petit. À 10 secondes de la fin, le segment en cours devient petit avec son temps restant, et le suivant passe en grand en clignotant avec « Commence dans N s ». Au changement de segment, tout remonte et le nouveau segment suivant apparaît en bas. Les segments de 12 secondes ou moins gardent l'affichage normal.

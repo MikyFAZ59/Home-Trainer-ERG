@@ -26,7 +26,29 @@ try{
  if(['light','dark','auto'].includes(theme))document.documentElement.dataset.theme=theme
 }catch{document.documentElement.dataset.themeStorageError='true'}
 </script>
+<script>
+// Hauteur réellement visible : sur tablette, 100dvh peut être trop grand après un rechargement.
+(()=>{
+ const root=document.documentElement;let width=0,height=0;
+ const measure=()=>{
+  const visual=window.visualViewport,sizes=[innerHeight,root.clientHeight,visual?visual.height*visual.scale:0].filter(v=>v>0);
+  const next=Math.floor(Math.min(...sizes)),typing=document.activeElement?.matches?.('input,select,textarea');
+  if(!Number.isFinite(next)||(typing&&innerWidth===width&&next<height))return;
+  width=innerWidth;
+  if(next!==height){height=next;root.style.setProperty('--app-h',next+'px')}
+ };
+ measure();
+ for(const name of ['resize','load','pageshow','orientationchange','fullscreenchange'])addEventListener(name,()=>{measure();setTimeout(measure,300)});
+ window.visualViewport?.addEventListener('resize',measure);
+ document.addEventListener('visibilitychange',()=>setTimeout(measure,300));
+ document.addEventListener('focusout',()=>setTimeout(measure,300));
+ for(const delay of [300,1000,3000])setTimeout(measure,delay)
+})();
+</script>
 <style>
+:root{--app-h:100vh;--page-h:calc(var(--app-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@supports(height:100dvh){:root{--app-h:100dvh}}
+html,body{overscroll-behavior-y:none}
 :root{color-scheme:light;--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a73;--acc:#d6f23c;--line:#c5d1d6;--session-bg:#e9eef0;--session-card:#fff;--session-ink:#14262e;--session-mut:#566a73;--session-line:#c5d1d6;--session-speed:#00698e;--session-grade:#36742e;--session-play:#b32240;--session-hr:#bd2543;--session-timer:#536e00;--session-panel:#e2edf0;--session-chart:#f1f6f7;--session-button:#e2edf0;--session-dialog-button:#c5e1ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root[data-theme=auto]{color-scheme:dark;--z1:#f2f4f7;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}}
 :root[data-theme=dark]{color-scheme:dark;--z1:#f2f4f7;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}
@@ -43,7 +65,7 @@ section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12p
 :root{--hb:linear-gradient(160deg,#e2f0f6,#e9eef8 55%,#e3f3ec);--hbar:linear-gradient(90deg,#cfe6f2,#dbe3f7);--hpanel:linear-gradient(180deg,rgba(29,184,232,.16),rgba(255,255,255,.75));--hdiv:rgba(20,80,110,.25);--hcta:linear-gradient(90deg,#d6f23c,#8fe04a);--hman:linear-gradient(90deg,#1e6fd9,#1db8e8);--hhist:linear-gradient(90deg,rgba(124,92,255,.2),rgba(29,184,232,.15));--hcard:rgba(255,255,255,.8)}
 @media(prefers-color-scheme:dark){:root[data-theme=auto]{--hb:linear-gradient(160deg,#0a1a33,#0f2f44 55%,#10343a);--hbar:linear-gradient(90deg,#17335a,#15465a);--hpanel:linear-gradient(180deg,rgba(29,184,232,.14),rgba(255,255,255,.04));--hdiv:rgba(140,200,230,.28);--hhist:linear-gradient(90deg,rgba(124,92,255,.28),rgba(29,184,232,.18));--hcard:rgba(8,20,36,.72)}}
 :root[data-theme=dark]{--hb:linear-gradient(160deg,#0a1a33,#0f2f44 55%,#10343a);--hbar:linear-gradient(90deg,#17335a,#15465a);--hpanel:linear-gradient(180deg,rgba(29,184,232,.14),rgba(255,255,255,.04));--hdiv:rgba(140,200,230,.28);--hhist:linear-gradient(90deg,rgba(124,92,255,.28),rgba(29,184,232,.18));--hcard:rgba(8,20,36,.72)}
-body:not(.running):not(.ending){background:var(--hb) fixed;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body:not(.running):not(.ending){background:var(--hb) fixed;min-height:var(--page-h)}
 #dashboard section{border:1px solid var(--hdiv)}
 #dashboard .connection-bar{background:var(--hbar)}
 #dashboard .picker-section,#dashboard .dashboard-preview{background:var(--hpanel)}
@@ -72,8 +94,8 @@ html:fullscreen .home-fullscreen{display:none!important}
 #dashboard #openHistory{background:var(--hman);color:#fff;border:0}
 #dashboard .picker-actions #exportXml{background:transparent;color:var(--speed)}
 /* Accueil : la page occupe exactement la hauteur de l'écran (sans défilement), quelle que soit la hauteur réelle */
-@media(min-width:851px) and (min-height:500px) and (orientation:landscape){
- body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])){height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-bottom:10px}
+@media(min-width:851px) and (min-height:500px) and (orientation:landscape),(min-width:600px) and (max-width:850px) and (min-height:900px) and (orientation:portrait){
+ body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])){height:var(--page-h);display:flex;flex-direction:column;padding-bottom:10px}
  body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])) #edit{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard .dashboard-grid{flex:1 1 0;min-height:200px!important;height:auto!important}
@@ -91,7 +113,7 @@ body:not(.running):not(.ending) input,body:not(.running):not(.ending) select{bor
 body:not(.running):not(.ending) .picker-import{background:rgba(29,184,232,.14);border-color:rgba(29,184,232,.45)}
 .photo-pick #photoButton{background:transparent!important;border:0!important}
 body:not(.running):not(.ending) button[aria-pressed=true] span:not(.profile-badge):not(.avatar){color:#e3f3fb!important}
-body.running,body.ending{--hdiv:rgba(140,200,230,.28);background:linear-gradient(160deg,#060f20,#0b2238 55%,#0a2a30) fixed;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body.running,body.ending{--hdiv:rgba(140,200,230,.28);background:linear-gradient(160deg,#060f20,#0b2238 55%,#0a2a30) fixed;min-height:var(--page-h)}
 body.running section,body.ending section{border:1px solid var(--hdiv)}
 button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:46px}
 button{cursor:pointer;font-weight:600}.go{background:var(--acc);color:#14262e;border-color:var(--acc)}
@@ -267,14 +289,14 @@ body:not(.running):not(.ending) main{max-width:1240px}
  #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{font-size:11px}
 }
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
- #dashboard .dashboard-grid{height:calc(100dvh - 250px);min-height:350px}
+ #dashboard .dashboard-grid{height:calc(var(--app-h) - 250px);min-height:350px}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
  #dashboard .picker-section{display:flex;flex-direction:column}
  #dashboard .training-grid{overflow:auto;align-content:start;min-height:0;flex:1 1 0}
  #dashboard .dashboard-preview{display:flex;flex-direction:column}
  #dashboard .dashboard-preview .preview-card{display:flex;flex-direction:column;flex:1 0 auto}
  #dashboard #previewContent:not([hidden]){display:flex;flex:1;flex-direction:column}
- #dashboard #previewPlot{position:relative;flex:1;min-height:clamp(100px,calc(100dvh - 580px),400px)}
+ #dashboard #previewPlot{position:relative;flex:1;min-height:clamp(100px,calc(var(--app-h) - 580px),400px)}
  #dashboard .dashboard-preview .preview-card svg{position:absolute;inset:0;height:100%;max-height:none;aspect-ratio:auto}
  #dashboard .program-summary{margin-bottom:10px}
  #dashboard .history-entry{margin-top:12px}
@@ -282,9 +304,9 @@ body:not(.running):not(.ending) main{max-width:1240px}
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
  #dashboard .connection-bar{padding:8px}
  #dashboard .connection-device{padding:4px}
- #dashboard .dashboard-grid{height:calc(100dvh - 214px)}
+ #dashboard .dashboard-grid{height:calc(var(--app-h) - 214px)}
  #dashboard .dashboard-grid>section{padding:10px}
- #dashboard #previewPlot{min-height:clamp(100px,calc(100dvh - 525px),400px)}
+ #dashboard #previewPlot{min-height:clamp(100px,calc(var(--app-h) - 525px),400px)}
  #dashboard .program-summary .metric{padding:4px}
  #dashboard .program-summary .metric strong{font-size:24px}
  #dashboard .preview-options{margin-top:4px}
@@ -293,14 +315,14 @@ body:not(.running):not(.ending) main{max-width:1240px}
  #dashboard .history-entry{padding:8px;margin-bottom:4px}
 }
 @media(min-width:600px) and (max-width:850px) and (min-height:900px) and (orientation:portrait){
- #dashboard .dashboard-grid{height:calc(100dvh - 250px);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
+ #dashboard .dashboard-grid{height:calc(var(--app-h) - 250px);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
  #dashboard .picker-section{display:flex;flex-direction:column}
  #dashboard .training-grid{overflow:auto;align-content:start;min-height:0;flex:1 1 0}
  #dashboard .dashboard-preview{display:flex;flex-direction:column}
  #dashboard .dashboard-preview .preview-card{display:flex;flex-direction:column;flex:1 0 auto}
  #dashboard #previewContent:not([hidden]){display:flex;flex:1;flex-direction:column}
- #dashboard #previewPlot{position:relative;flex:1;min-height:clamp(180px,calc(60dvh - 480px),400px)}
+ #dashboard #previewPlot{position:relative;flex:1;min-height:clamp(180px,calc(var(--app-h) * .6 - 480px),400px)}
  #dashboard .dashboard-preview .preview-card svg{position:absolute;inset:0;height:100%;max-height:none;aspect-ratio:auto}
  #dashboard .program-summary{margin-bottom:10px}
  #dashboard .history-entry{margin-top:12px}
@@ -471,7 +493,7 @@ body.running.free-running .free-speed-open::after{content:"✎";position:absolut
 body.running.free-running .free-speed-open:focus-visible{outline:3px solid #b9edff;outline-offset:-3px}
 body.running.free-running .run-plot-card{grid-area:plot;display:flex;flex-direction:column}
 body.running.free-running .run-plot-card svg{max-height:none;aspect-ratio:auto}
-.free-speed-controls{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(12px,2vw,24px);border:0;background:var(--bg);color:var(--ink)}
+.free-speed-controls{width:100%;height:var(--app-h);max-width:none;max-height:none;margin:0;padding:clamp(12px,2vw,24px);border:0;background:var(--bg);color:var(--ink)}
 .free-speed-controls[open]{display:flex;flex-direction:column;gap:12px}
 .free-speed-controls h2{margin:0;text-align:center;font-size:clamp(22px,3vw,36px)}
 .free-speed-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-height:0}
@@ -501,7 +523,7 @@ body.history-detail #history{color:var(--ink)}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
  body.running.free-running{--free-value-size:clamp(26px,min(7.5vh,calc((17vw - 27px) / 3.5)),64px)}
  body.running{overflow:hidden}
- body.running main{width:100%;max-width:none;height:100dvh;padding:12px;display:flex;flex-direction:column}
+ body.running main{width:100%;max-width:none;height:var(--page-h);padding:12px;display:flex;flex-direction:column}
  body.running h1{display:none}
  body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);grid-template-rows:repeat(4,minmax(0,1fr)) auto auto;grid-template-areas:"timer plot" "current plot" "live plot" "next plot" "metrics metrics" "actions actions";gap:10px}
  body.running.free-running #run{grid-template-columns:minmax(0,.34fr) minmax(0,.34fr) minmax(0,1.32fr);grid-template-rows:repeat(5,minmax(0,1fr)) auto;grid-template-areas:"elapsed elapsed plot" "distance distance plot" "heart heart plot" "pace pace plot" "incline elevation plot" "actions actions actions"}
@@ -535,7 +557,7 @@ body.history-detail #history{color:var(--ink)}
  body.running.free-running{--free-value-size:clamp(24px,min(5.2vh,calc((100vw - 60px) / 8)),52px)}
  body.running #runControlStatus:not(:empty),body.running #fullStatus:not(:empty){font-size:13px;padding:4px 6px}
  body.running #installApp,body.running #meas,body.running #runLegend{display:none!important}
- body.running main{width:100%;max-width:none;height:100dvh;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ body.running main{width:100%;max-width:none;height:var(--page-h);padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
  body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;grid-template-areas:"timer timer" "current current" "live live" "next next" "plot plot" "metrics metrics" "actions actions";gap:6px}
  body.running #run>section{margin:0;min-height:0;padding:6px 8px;border-radius:12px}
  body.running #run .run-timer{grid-area:timer}
@@ -600,7 +622,7 @@ body.running #run.seg-shift .run-timer,body.running #run.seg-shift .current-valu
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.17</span>
+   <span class="version" id="appVersion">ClickRide · version 1.18</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">

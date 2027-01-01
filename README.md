@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.24. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.25. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -99,4 +99,4 @@ Le segment en cours s'affiche en grand (chrono, valeurs cibles), le segment suiv
 
 ## Type de séance
 
-Chaque séance a un type, choisi dans l'éditeur : Endurance, Fractionné, Côte, Seuil, Récupération ou Autre (par défaut). Sa couleur et son nom s'affichent sur la carte de la séance. Il est conservé dans l'export et l'import XML.
+Chaque séance a un type, choisi dans l'éditeur : Récupération, Endurance, Tempo, Seuil, PMA, Sprint, Force ou Autre (par défaut). Sa couleur et son nom s'affichent sur la carte de la séance. Il est conservé dans l'export et l'import XML.

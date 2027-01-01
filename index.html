@@ -71,6 +71,17 @@ html:fullscreen .home-fullscreen{display:none!important}
 #dashboard .preview-actions #startManual small{color:#e3f3fb}
 #dashboard #openHistory{background:var(--hman);color:#fff;border:0}
 #dashboard .picker-actions #exportXml{background:transparent;color:var(--speed)}
+/* Même thème bleu sur toutes les pages */
+body:not(.running):not(.ending) section{background:var(--hpanel);border:1px solid var(--hdiv)}
+body:not(.running):not(.ending) button:not(.connection-dot){background:rgba(29,184,232,.14);border-color:rgba(29,184,232,.45)}
+body:not(.running):not(.ending) button[aria-pressed=true]:not(.connection-dot){background:var(--hman);color:#fff;border-color:transparent}
+body:not(.running):not(.ending) .go,body:not(.running):not(.ending) button.go{background:var(--hcta);color:#10210a;border:0}
+body:not(.running):not(.ending) input,body:not(.running):not(.ending) select{border-color:rgba(29,184,232,.35)}
+body:not(.running):not(.ending) .picker-import{background:rgba(29,184,232,.14);border-color:rgba(29,184,232,.45)}
+.photo-pick #photoButton{background:transparent!important;border:0!important}
+body:not(.running):not(.ending) button[aria-pressed=true] span:not(.profile-badge):not(.avatar){color:#e3f3fb!important}
+body.running,body.ending{--hdiv:rgba(140,200,230,.28);background:linear-gradient(160deg,#060f20,#0b2238 55%,#0a2a30) fixed;min-height:100vh}
+body.running section,body.ending section{border:1px solid var(--hdiv)}
 button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:46px}
 button{cursor:pointer;font-weight:600}.go{background:var(--acc);color:#14262e;border-color:var(--acc)}
 .row{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) 176px;gap:6px;margin-bottom:6px}.row input,.row select{width:100%;min-width:0}
@@ -604,7 +615,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">ClickRide · version 1.9</p>
+  <p class="version">ClickRide · version 1.10</p>
  </div>
  <div id="programEditor" hidden>
   <section>

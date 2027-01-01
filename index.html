@@ -76,7 +76,9 @@ html:fullscreen .home-fullscreen{display:none!important}
  body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])){height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-bottom:10px}
  body:not(.running):not(.ending) main:has(#edit:not([hidden]) #dashboard:not([hidden])) #edit{flex:1;min-height:0;display:flex;flex-direction:column}
  #dashboard{flex:1;min-height:0;display:flex;flex-direction:column}
- #dashboard .dashboard-grid{flex:1 1 0;min-height:0;height:auto}
+ #dashboard .dashboard-grid{flex:1 1 0;min-height:200px!important;height:auto!important}
+ #dashboard #restoreDraft,#dashboard #discardDraft{padding:6px 12px;font-size:14px}
+ #dashboard .dashboard-grid .dashboard-preview .preview-card{flex:1 1 0;min-height:0;overflow:auto}
  #dashboard .connection-bar,#dashboard .history-entry{flex:none;margin-bottom:0}
  #dashboard .connection-bar{margin-bottom:12px}
  #dashboard .dashboard-grid{margin-bottom:12px}
@@ -576,7 +578,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.15</span>
+   <span class="version" id="appVersion">ClickRide · version 1.16</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">

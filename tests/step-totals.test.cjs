@@ -67,3 +67,16 @@ test('profiles saved before the calculation methods keep their bpm zones', () =>
  assert.equal(result.rest, 60);
  assert.equal(result.lthr, 167);
 });
+
+test('avatar de profil : initiale, couleur stable et photo valide', () => {
+  const context = vm.createContext({});
+  vm.runInContext(profilesLogic + ';this.api={profileInitial,avatarColor,validPhoto}', context);
+  const { profileInitial, avatarColor, validPhoto } = context.api;
+  assert.equal(profileInitial('  marc'), 'M');
+  assert.equal(profileInitial(''), '?');
+  assert.equal(avatarColor('Marc'), avatarColor('Marc'));
+  assert.equal(validPhoto('data:image/jpeg;base64,/9j/4AAQ'), true);
+  assert.equal(validPhoto('javascript:alert(1)'), false);
+  assert.equal(validPhoto('data:image/jpeg;base64,abc")+x'), false);
+  assert.equal(validPhoto(undefined), false);
+});

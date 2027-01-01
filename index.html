@@ -576,7 +576,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.13</span>
+   <span class="version" id="appVersion">ClickRide · version 1.14</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -587,7 +587,7 @@ html,body,button,input,select,label{touch-action:manipulation}
     </div>
     <select id="trainingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Séance en cours</option></select>
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
-    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><button id="restoreDraft" hidden>Reprendre le brouillon</button><div class="picker-actions">
+    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><button id="restoreDraft" hidden>Reprendre le brouillon</button><button id="discardDraft" hidden>Annuler le brouillon</button><div class="picker-actions">
      <button id="editProgram" disabled>Modifier</button>
      <button id="renameTraining" disabled>Renommer</button>
      <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
@@ -643,7 +643,7 @@ html,body,button,input,select,label{touch-action:manipulation}
      <button id="rep">Ajouter</button>
     </div>
    </details>
-   <div class="editor-actions"><button class="go" id="save">Enregistrer la séance</button></div>
+   <div class="editor-actions"><button class="go" id="save">Enregistrer la séance</button><button id="discardEdit">Annuler le brouillon</button></div>
    <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
   </section>
  </div>
@@ -827,7 +827,7 @@ function draftNeedsRestore(){
  const savedSnapshot=source?JSON.stringify([source,normalizeSteps(lib[source])]):JSON.stringify(['',[]]);
  return JSON.stringify([pendingDraft.name||'',normalizeSteps(pendingDraft.steps)])!==savedSnapshot
 }
-function updateDraftControl(){$('restoreDraft').hidden=editing||!draftNeedsRestore()}
+function updateDraftControl(){$('restoreDraft').hidden=$('discardDraft').hidden=editing||!draftNeedsRestore()}
 function persistDraft(){
  const draft={steps:structuredClone(prog),name:$('name').value,selectedName};
  try{localStorage.setItem('ht.trainingDraft',JSON.stringify(draft));pendingDraft=draft;draftStorageError=false;return true}
@@ -969,6 +969,16 @@ $('newTraining').onclick=()=>{
  baseline=JSON.stringify(['',[]]);
  setEditor(true);$('name').focus()
 };
+// Annuler un brouillon : efface la copie non enregistrée, sans toucher aux séances enregistrées.
+function discardDraft(){
+ if(freeStarting)return;
+ if(!confirm('Annuler le brouillon ? Les modifications non enregistrées seront perdues.'))return;
+ try{localStorage.removeItem('ht.trainingDraft');localStorage.removeItem('ht.prog')}catch{$('importStatus').textContent='Impossible d’effacer le brouillon sur cet appareil.';return}
+ pendingDraft=null;draftStorageError=false;
+ if(editing){editing=false;selectedName=null;prog=[];$('name').value='';setEditor(false);rows(false);saved()}
+ updateDraftControl();$('importStatus').textContent='Brouillon annulé.'
+}
+$('discardDraft').onclick=$('discardEdit').onclick=discardDraft;
 $('editProgram').onclick=()=>{if(editing)setEditor(true)};
 $('editorBack').onclick=()=>{setEditor(false);renderTrainingList()};
 function deselectTraining(){

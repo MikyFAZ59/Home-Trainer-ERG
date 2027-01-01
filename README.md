@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.1. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.2. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -88,3 +88,6 @@ Pour que l'application s'ouvre sans barre de navigateur, le site racine `MikyFAZ
 ## Profils et zones de fréquence cardiaque
 
 Le bouton « Profil » de l’accueil ouvre l’écran des profils : nom, FC max, FC repos, FC au seuil lactique et méthode de calcul des zones (manuel en bpm, % FC max, % réserve de FC ou % FC au seuil lactique, avec pourcentages modifiables) pour les 5 zones (échauffement, facile, tempo, seuil, max), avec les couleurs Garmin (blanc, bleu, vert, orange, rouge). Une case permet de choisir le profil appliqué à chaque démarrage ; le profil « Invité » n’est jamais conservé. La couleur de la zone est reprise sur le chiffre de FC pendant la séance, sur la courbe en direct et sur la courbe du bilan. Les courbes sont lissées (lissage exponentiel) ; les mesures brutes restent celles exportées en TCX et FIT.
+
+
+Chaque profil enregistré peut avoir une **photo** : on la choisit dans la galerie ou on la prend avec l’appareil photo de la tablette. Elle est recadrée en carré, réduite à 256 px et conservée uniquement sur l’appareil, avec le profil. Sans photo, l’initiale du nom s’affiche sur une pastille colorée. La photo apparaît dans la liste des profils, dans l’éditeur et sur le bouton « Profil » de l’accueil ; le profil « Invité » n’en a pas.

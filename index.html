@@ -273,7 +273,16 @@ body:not(.running):not(.ending) main{max-width:1240px}
 .effort-table th{color:var(--mut);font-size:13px}
 .profile-layout{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:16px;margin-top:12px}
 .profile-list{display:flex;flex-direction:column;gap:8px}
-.profile-item{width:100%;text-align:left;background:var(--bg);padding:12px}
+.profile-item{width:100%;text-align:left;background:var(--bg);padding:12px;display:flex;align-items:center;gap:12px}
+.profile-item .profile-text{min-width:0;flex:1}
+.avatar{display:inline-grid;place-items:center;flex:none;width:var(--s,40px);height:var(--s,40px);border-radius:50%;background:var(--c,#3b4a6b) center/cover no-repeat;color:#fff;font-style:normal;font-weight:700;font-size:calc(var(--s,40px)*.42);line-height:1;box-shadow:0 0 0 1px var(--line)}
+.profile-btn{display:inline-flex;align-items:center;gap:8px}
+.profile-head{display:flex;gap:16px;align-items:flex-end}
+.profile-head .profile-fields{flex:1;min-width:0}
+.photo-pick{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.photo-pick #photoButton{position:relative;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;border:0;background:transparent}
+.photo-pick #photoButton::after{content:'📷';position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--speed);display:grid;place-items:center;font-size:13px}
+.photo-pick #photoRemove{position:absolute;left:-8px;top:14px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;font-size:15px;line-height:1}
 .profile-item[aria-pressed=true]{border:2px solid var(--speed);padding:11px;background:color-mix(in srgb,var(--speed) 10%,var(--card))}
 .profile-item strong,.profile-item span{display:block}
 .profile-item span{font-size:14px;color:var(--mut);margin-top:4px}
@@ -291,7 +300,7 @@ body:not(.running):not(.ending) main{max-width:1240px}
 .profile-default input{width:24px;height:24px;min-height:0;flex:none}
 .profile-actions{display:flex;justify-content:space-between;gap:8px}
 #profileStatus{margin:0;font-size:14px;color:var(--mut);min-height:1.2em}
-@media(max-width:700px){.profile-layout{grid-template-columns:1fr}.zone-row{grid-template-columns:14px 1fr 80px 40px}.zone-row .zone-name,.zone-row .zone-sep,.zone-row .zone-from{display:none}.profile-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.profile-head{flex-direction:column;align-items:flex-start}.profile-head .profile-fields{width:100%}.profile-layout{grid-template-columns:1fr}.zone-row{grid-template-columns:14px 1fr 80px 40px}.zone-row .zone-name,.zone-row .zone-sep,.zone-row .zone-from{display:none}.profile-fields{grid-template-columns:1fr 1fr}}
 .effort-note{font-size:14px;color:var(--mut)}
 .picker-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .picker-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -551,7 +560,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">ClickRide · version 1.0</p>
+  <p class="version">ClickRide · version 1.2</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -578,11 +587,14 @@ html,body,button,input,select,label{touch-action:manipulation}
    <div class="profile-list" id="profileList"></div>
    <div class="profile-editor">
     <p id="guestNote" class="profile-guest" hidden>Compte invité : rien n’est conservé sur l’appareil. Les zones servent le temps de l’utilisation de l’appli, puis reviennent aux valeurs standard.</p>
+    <div class="profile-head">
+     <div class="photo-pick" id="photoBlock"><span>Photo</span><button id="photoButton" type="button" aria-label="Choisir ou prendre une photo de profil"></button><button id="photoRemove" type="button" aria-label="Retirer la photo" hidden>×</button><input id="photoInput" type="file" accept="image/*" hidden></div>
     <div class="profile-fields">
      <label>Nom du profil<input id="profileName" type="text" maxlength="30" autocomplete="off"></label>
      <label>FC max (bpm)<input id="profileMax" type="number" inputmode="numeric" min="100" max="250"></label>
      <label>FC repos (bpm)<input id="profileRest" type="number" inputmode="numeric" min="30" max="120"></label>
      <label>FC seuil lactique (bpm)<input id="profileLthr" type="number" inputmode="numeric" min="60" max="250"></label>
+    </div>
     </div>
     <div class="scope-row"><span class="history-status">Calcul des zones</span><div class="scope-toggle" id="zoneMethod" role="group" aria-label="Méthode de calcul des zones"></div></div>
     <p class="history-status" id="zoneMethodHelp"></p>
@@ -1212,6 +1224,11 @@ function zoneEnds(p){
  const bpm=method==='fcmax'?v=>p.maxHr*v/100:method==='rfc'?v=>p.restHr+(p.maxHr-p.restHr)*v/100:v=>p.lthr*v/100;
  return pct.map(v=>Math.round(bpm(v)))
 }
+// Avatar : initiale du nom sur une couleur stable quand il n'y a pas de photo.
+const profileInitial=name=>{const c=String(name||'').trim().charAt(0);return c?c.toUpperCase():'?'};
+const AVATAR_COLORS=['#4a5fa8','#7b4aa8','#3f8a5f','#a8664a','#4a8fa8','#a84a76'];
+const avatarColor=name=>{let h=0;for(const c of String(name||''))h=(h*31+c.charCodeAt(0))>>>0;return AVATAR_COLORS[h%AVATAR_COLORS.length]};
+const validPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)&&v.length<400000;
 const validProfile=p=>!!p&&typeof p.id==='string'&&typeof p.name==='string'&&Number.isFinite(p.maxHr)&&Array.isArray(p.ends)&&p.ends.length===4&&p.ends.every(Number.isFinite);
 function loadProfileStore(){
  try{
@@ -1251,7 +1268,23 @@ function heartPaths(points,profile,strokeAttributes){
 }
 // fin de la logique des profils
 // profils : écrans
-function renderProfileButton(){$('profileButton').textContent=`Profil : ${activeProfile().name}`}
+function avatarEl(p,size){
+ const el=document.createElement('i');el.className='avatar';el.style.setProperty('--s',size+'px');
+ if(validPhoto(p.photo))el.style.backgroundImage=`url("${p.photo}")`;
+ else{el.textContent=p.guest?'I':profileInitial(p.name);el.style.setProperty('--c',avatarColor(p.name))}
+ return el
+}
+function renderProfileButton(){
+ const b=$('profileButton'),p=activeProfile(),text=document.createElement('span');
+ text.textContent=`Profil : ${p.name}`;b.className='profile-btn';b.replaceChildren(avatarEl(p,26),text)
+}
+// Recadre la photo en carré et la réduit : elle reste petite dans le stockage de l'appareil.
+async function photoToDataUrl(file,size=256){
+ const bitmap=await createImageBitmap(file),side=Math.min(bitmap.width,bitmap.height),canvas=document.createElement('canvas');
+ canvas.width=canvas.height=size;
+ canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,size,size);
+ bitmap.close?.();return canvas.toDataURL('image/jpeg',.85)
+}
 function renderHeartNumber(){
  const bpm=freshHeartRate(),el=$('heartRate'),label=el.previousElementSibling;
  if(!bpm){el.textContent='—';el.style.color='';liveHr=null;if(label)label.textContent='Fréquence cardiaque';return}
@@ -1263,17 +1296,18 @@ function saveProfileStore(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(
 function showProfiles(){view('profiles');selectProfile(activeProfileId)}
 function selectProfile(id){
  activeProfileId=id;const p=activeProfile();
- profileDraft={id:p.id,name:p.name,maxHr:p.maxHr,restHr:p.restHr,lthr:p.lthr,method:p.method,pct:clonePct(p.pct),ends:[...p.ends],guest:!!p.guest,isDefault:profileStore.defaultId===p.id};
+ profileDraft={id:p.id,name:p.name,maxHr:p.maxHr,restHr:p.restHr,lthr:p.lthr,method:p.method,pct:clonePct(p.pct),ends:[...p.ends],guest:!!p.guest,photo:p.photo,isDefault:profileStore.defaultId===p.id};
  $('profileStatus').textContent='';renderProfileButton();renderProfileList();renderProfileEditor()
 }
 function renderProfileList(){
  $('profileList').innerHTML='';
  allProfiles().forEach(p=>{
-  const button=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('span');
+  const button=document.createElement('button'),text=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('span');
   button.className='profile-item';button.setAttribute('aria-pressed',String(p.id===activeProfileId));
   title.textContent=p.name;sub.textContent=p.guest?'Temporaire, rien n’est conservé':`FC max ${p.maxHr} · repos ${p.restHr} bpm`;
-  button.append(title,sub);
-  if(profileStore.defaultId===p.id){const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='Au démarrage';button.append(badge)}
+  text.className='profile-text';text.append(title,sub);
+  if(profileStore.defaultId===p.id){const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='Au démarrage';text.append(badge)}
+  button.append(avatarEl(p,44),text);
   button.onclick=()=>selectProfile(p.id);$('profileList').append(button)
  })
 }
@@ -1281,7 +1315,7 @@ const METHODS=[['bpm','bpm (manuel)'],['fcmax','% FC max'],['rfc','% RFC'],['lth
 const METHOD_HELP={bpm:'Saisissez directement la fin de chaque zone en battements par minute.',fcmax:'Zones calculées en pourcentage de la FC max.',rfc:'Zones calculées sur la réserve de FC (FC max moins FC repos).',lthr:'Zones calculées en pourcentage de la FC au seuil lactique ; la zone 5 va jusqu’à la FC max.'};
 function renderProfileEditor(){
  const d=profileDraft;
- $('guestNote').hidden=!d.guest;$('profileName').value=d.name;$('profileName').disabled=d.guest;
+ $('guestNote').hidden=!d.guest;renderPhoto();$('profileName').value=d.name;$('profileName').disabled=d.guest;
  $('profileMax').value=d.maxHr;$('profileRest').value=d.restHr;$('profileLthr').value=d.lthr;
  $('profileDefault').checked=d.isDefault;$('profileDelete').hidden=d.guest;
  $('zoneRows').innerHTML='';
@@ -1300,6 +1334,17 @@ function renderProfileEditor(){
  });
  renderMethodButtons();updateZoneLabels()
 }
+function renderPhoto(){
+ const d=profileDraft;$('photoBlock').hidden=d.guest;
+ $('photoButton').replaceChildren(avatarEl(d,72));$('photoRemove').hidden=!validPhoto(d.photo)
+}
+$('photoButton').onclick=()=>{$('photoInput').value='';$('photoInput').click()};
+$('photoInput').onchange=async()=>{
+ const file=$('photoInput').files[0];if(!file||!profileDraft)return;
+ try{profileDraft.photo=await photoToDataUrl(file);$('profileStatus').textContent='Photo choisie : enregistrez le profil pour la conserver.';renderPhoto()}
+ catch{$('profileStatus').textContent='Cette image n’a pas pu être lue : essayez une autre photo.'}
+};
+$('photoRemove').onclick=()=>{if(!profileDraft)return;delete profileDraft.photo;$('profileStatus').textContent='Photo retirée : enregistrez le profil pour confirmer.';renderPhoto()};
 function renderMethodButtons(){
  const d=profileDraft;$('zoneMethod').innerHTML='';
  METHODS.forEach(([key,text])=>{
@@ -1345,12 +1390,12 @@ function profileError(d){
 $('profileSave').onclick=()=>{
  const d=profileDraft,error=profileError(d);
  if(error){$('profileStatus').textContent=error;return}
- const saved={id:d.id,name:d.guest?d.name:d.name.trim(),maxHr:d.maxHr,restHr:d.restHr,lthr:d.lthr,method:d.method,pct:clonePct(d.pct),ends:[...d.ends],...(d.guest?{guest:true}:{})};
+ const saved={id:d.id,name:d.guest?d.name:d.name.trim(),maxHr:d.maxHr,restHr:d.restHr,lthr:d.lthr,method:d.method,pct:clonePct(d.pct),ends:[...d.ends],...(validPhoto(d.photo)&&!d.guest?{photo:d.photo}:{}),...(d.guest?{guest:true}:{})};
  if(d.guest)guestProfile=saved;else profileStore.profiles=profileStore.profiles.map(p=>p.id===d.id?saved:p);
  if(d.isDefault)profileStore.defaultId=d.id;
  else if(profileStore.defaultId===d.id)profileStore.defaultId=profileStore.profiles.find(p=>p.id!==d.id)?.id||'guest';
  const ok=saveProfileStore();
- renderProfileButton();renderProfileList();
+ renderProfileButton();renderProfileList();renderPhoto();
  $('profileStatus').textContent=ok?(d.guest?'Zones appliquées pour cette utilisation.':'Profil enregistré.'):'Impossible d’enregistrer : stockage de l’appareil indisponible.'
 };
 $('profileNew').onclick=()=>{

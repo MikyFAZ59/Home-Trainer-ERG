@@ -53,7 +53,7 @@ test('zone limits follow the chosen calculation method', () => {
  const ends = vm.runInContext('(method) => zoneEnds({...standardProfile("x", "Test"), method})', context);
  assert.deepEqual([...ends('bpm')], [118, 137, 155, 173]);
  assert.deepEqual([...ends('fcmax')], [114, 133, 152, 171]);
- assert.deepEqual([...ends('rfc')], [138, 151, 164, 177]);
+ assert.deepEqual([...ends('rfc')], [137, 148, 160, 173]);
  assert.deepEqual([...ends('lthr')], [143, 151, 160, 168]);
 });
 

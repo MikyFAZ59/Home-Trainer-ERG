@@ -569,7 +569,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">ClickRide · version 1.5</p>
+  <p class="version">ClickRide · version 1.6</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -1220,8 +1220,10 @@ function heartRateData(e){
 // profils : logique
 const ZONE_COLORS=['var(--z1)','#2f9bff','#3dd16b','#ff9f1a','#ff4d4d'],ZONE_NAMES=['Échauffement','Facile','Tempo','Seuil','Max'];
 const PROFILE_KEY='ht.profiles';
-const DEFAULT_PCT={fcmax:[60,70,80,90],rfc:[60,70,80,90],lthr:[84,89,94,99]};
-const clonePct=pct=>({fcmax:[...(pct?.fcmax||DEFAULT_PCT.fcmax)],rfc:[...(pct?.rfc||DEFAULT_PCT.rfc)],lthr:[...(pct?.lthr||DEFAULT_PCT.lthr)]});
+// Zones Garmin en % RFC : 49-59, 60-68, 69-77, 78-87, 88-100 (la zone 1 démarre à 49 %).
+const DEFAULT_PCT={fcmax:[60,70,80,90],rfc:[59,68,77,87],lthr:[84,89,94,99]},RFC_START=49,OLD_RFC_PCT=[60,70,80,90];
+const zoneStart=p=>p.method==='rfc'?Math.round(p.restHr+(p.maxHr-p.restHr)*RFC_START/100):Math.round(p.maxHr*.5);
+const clonePct=pct=>({fcmax:[...(pct?.fcmax||DEFAULT_PCT.fcmax)],rfc:[...(pct?.rfc&&pct.rfc.join()!==OLD_RFC_PCT.join()?pct.rfc:DEFAULT_PCT.rfc)],lthr:[...(pct?.lthr||DEFAULT_PCT.lthr)]});
 // Complète un profil enregistré avant l'ajout des méthodes de calcul : il garde ses zones en bpm.
 const normalizeProfile=p=>({...p,restHr:Number.isFinite(p.restHr)?p.restHr:60,lthr:Number.isFinite(p.lthr)?p.lthr:Math.round(p.maxHr*.9),method:['bpm','fcmax','rfc','lthr'].includes(p.method)?p.method:'bpm',pct:clonePct(p.pct)});
 const standardProfile=(id,name,guest)=>normalizeProfile({id,name,maxHr:190,restHr:60,lthr:170,method:'rfc',ends:[118,137,155,173],...(guest?{guest:true}:{})});
@@ -1368,7 +1370,7 @@ function renderMethodButtons(){
  $('zoneMethodHelp').textContent=`${METHOD_HELP[d.method]} Mêmes couleurs que Garmin.`
 }
 function updateZoneLabels(){
- const d=profileDraft,ends=[...zoneEnds(d),d.maxHr],starts=[Math.round(d.maxHr*.5),...ends.slice(0,4).map(v=>v+1)],percent=d.method!=='bpm';
+ const d=profileDraft,ends=[...zoneEnds(d),d.maxHr],starts=[zoneStart(d),...ends.slice(0,4).map(v=>v+1)],percent=d.method!=='bpm';
  $('zoneBar').innerHTML='';
  ends.forEach((end,i)=>{
   const showPercent=percent&&i<4,base={fcmax:'FC max',rfc:'RFC',lthr:'seuil'}[d.method];

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hometrainer-pwa-v43';
+const CACHE_NAME = 'hometrainer-pwa-v44';
 const APP_SHELL = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL.map(path => new Request(path, {cache: 'reload'}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -36,7 +36,9 @@ self.addEventListener('fetch', event => {
     const cacheKey = url.pathname === appPath || url.pathname === `${appPath}index.html`
       ? './index.html' : request;
     event.respondWith(
-      fetch(request)
+      // GitHub Pages autorise 10 min de cache : on revalide toujours la page auprès du serveur
+      fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'})
+        .then(response => response.redirected ? fetch(request) : response)
         .then(response => {
           if (response.ok) {
             const copy = response.clone();

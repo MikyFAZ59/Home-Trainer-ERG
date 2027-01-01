@@ -282,6 +282,8 @@ body:not(.running):not(.ending) main{max-width:1240px}
 .photo-pick{position:relative;flex:none;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
 .photo-pick #photoButton{position:relative;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;border:0;background:transparent}
 .photo-pick #photoButton::after{content:'📷';position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--speed);display:grid;place-items:center;font-size:13px}
+.photo-actions{display:flex;gap:6px}
+.photo-actions button{min-height:34px;padding:4px 10px;font-size:13px}
 .photo-pick #photoRemove{position:absolute;left:-8px;top:14px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;font-size:15px;line-height:1}
 .profile-item[aria-pressed=true]{border:2px solid var(--speed);padding:11px;background:color-mix(in srgb,var(--speed) 10%,var(--card))}
 .profile-item strong,.profile-item span{display:block}
@@ -569,7 +571,7 @@ html,body,button,input,select,label{touch-action:manipulation}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">ClickRide · version 1.6</p>
+  <p class="version">ClickRide · version 1.7</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -597,7 +599,8 @@ html,body,button,input,select,label{touch-action:manipulation}
    <div class="profile-editor">
     <p id="guestNote" class="profile-guest" hidden>Compte invité : rien n’est conservé sur l’appareil. Les zones servent le temps de l’utilisation de l’appli, puis reviennent aux valeurs standard.</p>
     <div class="profile-head">
-     <div class="photo-pick" id="photoBlock"><span>Photo</span><button id="photoButton" type="button" aria-label="Choisir ou prendre une photo de profil"></button><button id="photoRemove" type="button" aria-label="Retirer la photo" hidden>×</button><input id="photoInput" type="file" accept="image/*" hidden></div>
+     <div class="photo-pick" id="photoBlock"><span>Photo</span><button id="photoButton" type="button" aria-label="Choisir ou prendre une photo de profil"></button><button id="photoRemove" type="button" aria-label="Retirer la photo" hidden>×</button><input id="photoInput" type="file" accept="image/*" hidden><input id="photoSelfieInput" type="file" accept="image/*" capture="user" hidden>
+      <div class="photo-actions"><button id="photoGallery" type="button">Galerie</button><button id="photoSelfie" type="button">Selfie</button></div></div>
     <div class="profile-fields">
      <label>Nom du profil<input id="profileName" type="text" maxlength="30" autocomplete="off"></label>
      <label>FC max (bpm)<input id="profileMax" type="number" inputmode="numeric" min="100" max="250"></label>
@@ -1349,9 +1352,11 @@ function renderPhoto(){
  const d=profileDraft;$('photoBlock').hidden=d.guest;
  $('photoButton').replaceChildren(avatarEl(d,72));$('photoRemove').hidden=!validPhoto(d.photo)
 }
-$('photoButton').onclick=()=>{$('photoInput').value='';$('photoInput').click()};
-$('photoInput').onchange=async()=>{
- const file=$('photoInput').files[0];if(!file||!profileDraft)return;
+const pickPhoto=input=>()=>{input.value='';input.click()};
+$('photoButton').onclick=$('photoGallery').onclick=pickPhoto($('photoInput'));
+$('photoSelfie').onclick=pickPhoto($('photoSelfieInput'));
+$('photoInput').onchange=$('photoSelfieInput').onchange=async e=>{
+ const file=e.target.files[0];if(!file||!profileDraft)return;
  try{profileDraft.photo=await photoToDataUrl(file);$('profileStatus').textContent='Photo choisie : enregistrez le profil pour la conserver.';renderPhoto()}
  catch{$('profileStatus').textContent='Cette image n’a pas pu être lue : essayez une autre photo.'}
 };

@@ -625,7 +625,7 @@ body.running:not(.free-running) #run .run-timer,body.running:not(.free-running) 
 @keyframes segPulse{0%,100%{opacity:1}50%{opacity:.12}}
 @media(prefers-reduced-motion:reduce){.seg-card,.seg-card>*{transition:none!important}.seg-glow::after{animation:none}}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
- body.running:not(.free-running) #run{grid-template-rows:minmax(0,1fr) minmax(98px,.27fr) auto auto;grid-template-areas:"track plot" "live plot" "metrics metrics" "actions actions"}
+ body.running:not(.free-running) #run{grid-template-rows:minmax(0,1fr) minmax(114px,.27fr) auto auto;grid-template-areas:"track plot" "live plot" "metrics metrics" "actions actions"}
  body.running:not(.free-running) #run .seg-track{height:auto}
 }
 @media(orientation:portrait){
@@ -633,6 +633,15 @@ body.running:not(.free-running) #run .run-timer,body.running:not(.free-running) 
  body.running:not(.free-running) #run .seg-track{height:auto}
 }
 #dashboard .training-grid .training-card[aria-pressed=true] .training-card-meta,:root #dashboard .training-grid .training-card[aria-pressed=true] .training-card-meta>span strong{color:#fff!important}
+/* Bandeau de la séance pilotée : titres en haut à gauche, grands chiffres, petites unités */
+body.running:not(.free-running) #run .run-metrics{container-type:inline-size;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);padding:10px 0;gap:0}
+body.running:not(.free-running) #run .run-metrics .metric{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:0 16px;text-align:center}
+body.running:not(.free-running) #run .run-metrics .metric>span{text-align:left;font-size:clamp(11px,1.38cqw,18px);line-height:1.15;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.running:not(.free-running) #run .run-metrics .metric>span>span{font-size:inherit}
+body.running:not(.free-running) #run .run-metrics .metric strong{font-size:clamp(22px,min(5.2cqw,8.6vh),68px);line-height:1;font-weight:800}
+body.running .run-metrics .metric strong .metric-unit{font-size:.38em;font-weight:600;color:var(--mut)}
+body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
+@media(max-width:900px){body.running:not(.free-running) #run .run-metrics .metric{padding:0 8px}body.running:not(.free-running) #run .run-metrics .metric>span{white-space:normal}}
 </style>
 </head>
 <body>
@@ -645,7 +654,7 @@ body.running:not(.free-running) #run .run-timer,body.running:not(.free-running) 
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
-   <span class="version" id="appVersion">ClickRide · version 1.22</span>
+   <span class="version" id="appVersion">ClickRide · version 1.23</span>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
@@ -799,10 +808,10 @@ body.running:not(.free-running) #run .run-timer,body.running:not(.free-running) 
   </div>
  </section>
  <section id="metrics" class="metrics run-metrics">
-  <div class="metric free-elapsed"><span id="elapsedLabel">Temps total</span><strong id="elapsed"></strong></div>
+  <div class="metric free-elapsed"><span id="elapsedLabel">Temps Total</span><strong id="elapsed"></strong></div>
   <div class="metric free-distance"><span>Distance</span><strong id="distance"></strong></div>
   <div class="metric free-elevation"><span>Travail</span><strong id="elevation"></strong></div>
-  <div class="metric free-heart"><span>Fréquence cardiaque</span><strong id="heartRate">—</strong></div>
+  <div class="metric free-heart"><span>Fréquence Cardiaque</span><strong id="heartRate">—</strong></div>
   <p class="stats" id="meas"></p>
  </section>
  <div class="run-actions" id="runActions">
@@ -1425,12 +1434,24 @@ async function photoToDataUrl(file,size=256){
  canvas.getContext('2d').drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,size,size);
  bitmap.close?.();return canvas.toDataURL('image/jpeg',.85)
 }
+// chiffre en grand, unité en petit
+function setMetric(el,text){
+ const unit=/^(.*\d)[\s\u00a0]([^\d\s]+)$/.exec(text);
+ if(el.textContent===text&&(!unit||el.firstElementChild))return;
+ el.textContent=unit?unit[1]:text;
+ if(unit){const small=document.createElement('span');small.className='metric-unit';small.textContent=text.slice(unit[1].length);el.append(small)}
+}
+function setHeartLabel(label,zone,color){
+ const text=`Fréquence Cardiaque · ${zone}`;if(label.textContent===text)return;
+ label.textContent='Fréquence Cardiaque · ';
+ const name=document.createElement('span');name.textContent=zone;name.style.color=color;label.append(name)
+}
 function renderHeartNumber(){
  const bpm=freshHeartRate(),el=$('heartRate'),label=el.previousElementSibling;
- if(!bpm){el.textContent='—';el.style.color='';liveHr=null;if(label)label.textContent='Fréquence cardiaque';return}
+ if(!bpm){el.textContent='—';el.style.color='';liveHr=null;if(label)label.textContent='Fréquence Cardiaque';return}
  const zone=zoneIndex(Math.round(liveHr??bpm));
- el.textContent=`${bpm} bpm`;el.style.color=ZONE_COLORS[zone];
- if(label)label.textContent=`Fréquence cardiaque · Zone ${zone+1} ${ZONE_NAMES[zone]}`
+ setMetric(el,`${bpm} bpm`);el.style.color=ZONE_COLORS[zone];
+ if(label)setHeartLabel(label,ZONE_NAMES[zone],ZONE_COLORS[zone])
 }
 function saveProfileStore(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));return true}catch{return false}}
 function showProfiles(){view('profiles');selectProfile(activeProfileId)}
@@ -1679,7 +1700,7 @@ function startSession(autoControl){
  $('runControlStatus').textContent=simulated?'Simulation : home trainer non connecté au démarrage, aucun pilotage ni enregistrement.':'';
  $('endControlStatus').textContent='';
  $('nextStep').hidden=false;$('skip').hidden=false;$('runLegend').hidden=false;$('runSpeedStatus').textContent='';
- $('runPlotTitle').textContent='Profil de la séance';$('elapsedLabel').textContent='Temps total';$('spdLabel').textContent='Puissance cible (W)';$('incLabel').textContent='Cadence cible (tr/min)';
+ $('runPlotTitle').textContent='Profil de la séance';$('elapsedLabel').textContent='Temps Total';$('spdLabel').textContent='Puissance cible (W)';$('incLabel').textContent='Cadence cible (tr/min)';
  try{ac=new AudioContext()}catch{}
  S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,autoControl:autoControl&&!simulated,simulated,name:$('name').value.trim()||'Séance'};
  if(S.autoControl){cmd([0]);cmd([7])}
@@ -1979,7 +2000,7 @@ function draw(){
   $('pause').textContent=S.paused?'Reprendre':'Pause';return
  }
  const p=S.q[S.k],n=S.q[S.k+1];
- $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · pause auto':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Pause auto · pédalez pour reprendre':'Temps total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
+ $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})${S.idle&&!S.paused?' · pause auto':''}`;$('elapsedLabel').textContent=S.idle&&!S.paused?'Pause auto · pédalez':'Temps Total';$('left').textContent=formatElapsed(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
  const remain=Math.ceil(p.t-S.el),soon=!!n&&p.t>12&&remain<=10;
  drawSegments(remain,soon);
@@ -1992,7 +2013,7 @@ function draw(){
  $('livePower').textContent=Number.isFinite(m?.w)?Math.round(m.w):'—';
  $('liveCadence').textContent=Number.isFinite(m?.c)?Math.round(m.c):'—';
  $('liveSpeed').textContent=Number.isFinite(m?.v)?m.v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
- $('elapsed').textContent=formatElapsed(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=kilojoules(S.U);
+ $('elapsed').textContent=formatElapsed(S.T);setMetric($('distance'),formatDistance(S.D));setMetric($('elevation'),kilojoules(S.U));
  renderHeartNumber();
  $('meas').textContent=S.simulated?'':m?'':'Aucune mesure reçue du home trainer.';
  updateRunCursor(S.q.reduce((t,step)=>t+step.t,0));

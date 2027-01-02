@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.30. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.31. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -108,3 +108,7 @@ La roue dentée, en haut à droite de l'accueil, ouvre la page Réglages : profi
 ## Séance similaire
 
 Depuis une séance sélectionnée ou le détail d'une séance de l'historique, **Séance similaire** propose une variante : difficulté de −10 à +10 %, durée ou puissance, et forme du fractionné (identique, plus court, plus long, pyramide). Échauffement et retour au calme sont conservés. Le pourcentage s'applique tel quel au temps d'effort ; les autres réglages varient moins, car ils pèsent davantage. C'est une estimation.
+
+## Unités
+
+**Réglages > Affichage > Unités** choisit entre métrique et impérial. Seul l'affichage change : les séances, les fichiers XML, TCX et FIT restent en unités métriques.

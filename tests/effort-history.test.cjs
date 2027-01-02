@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const types = html.slice(html.indexOf('const stepTypes='), html.indexOf('let prog='));
 const stats = html.slice(html.indexOf('function effortStats('), html.indexOf('const formatDistance='));
-const context = vm.createContext({structuredClone});
+const context = withUnits(vm.createContext({structuredClone}));
 vm.runInContext(types + stats, context);
 
 test('classifies known legacy step names without guessing ambiguous names', () => {
@@ -47,7 +48,7 @@ test('does not fabricate effort breakdowns for old sessions without types', () =
 function deletionHarness({confirmed = true, fails = false} = {}) {
  const elements = {deleteHistory: {disabled:false}, msg: {textContent:''}};
  const calls = [];
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   result: {id:'session-1', name:'Fractionné', t0:1600000000000},
   $: id => elements[id],
   confirm(message) { calls.push(['confirm', message]); return confirmed; },
@@ -57,7 +58,7 @@ function deletionHarness({confirmed = true, fails = false} = {}) {
    return operation({delete(id) { calls.push(['delete', id]); }});
   },
   async showHistory() { calls.push(['refresh']); }
- });
+ }));
  vm.runInContext(html.slice(html.indexOf('async function deleteHistorySession()'), html.indexOf("$('deleteHistory').onclick=")), context);
  return {elements, calls, run: () => vm.runInContext('deleteHistorySession()', context)};
 }

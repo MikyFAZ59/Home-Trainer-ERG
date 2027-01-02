@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -41,7 +42,7 @@ function harness({id = null, devices = [], bluetooth = {}, storageFails = false}
  const timers = new Map();
  let nextTimer = 0;
  const storage = new Map(id ? [['ht.trainerDeviceId', id]] : []);
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   $: id => elements[id],
   navigator: {bluetooth: {async getDevices() { return devices; }, ...bluetooth}},
   localStorage: {
@@ -51,7 +52,7 @@ function harness({id = null, devices = [], bluetooth = {}, storageFails = false}
   setTimeout(fn, delay) { const id = ++nextTimer; timers.set(id, {fn, delay}); return id; },
   clearTimeout(id) { timers.delete(id); },
   Uint8Array, S: null
- });
+ }));
  vm.runInContext(source, context);
  return {
   elements, timers, storage,

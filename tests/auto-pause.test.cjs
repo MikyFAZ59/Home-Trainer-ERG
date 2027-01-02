@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,9 +18,9 @@ function harness({free = false, simulated = false} = {}) {
  let now = 100000;
  const S = {free, simulated, autoControl:!simulated, waiting:false, idle:false, paused:false, T:0, D:0, U:0, last:now, clock:now,
   t0:now, q:[{t:600, w:200, c:90}], k:0, el:0, pts:[{time:now}], laps:[{T:0, D:0, U:0}], missingSpeed:0, missingPower:0, freePower:200};
- const context = vm.createContext({Date:{now:() => now}, S, M:null, treadmillData:{}, $:() => ({checked:false, value:'10'}),
+ const context = withUnits(vm.createContext({Date:{now:() => now}, S, M:null, treadmillData:{}, $:() => ({checked:false, value:'10'}),
   draw() {}, advance() {}, speakSegment() {},
-  point() { S.pts.push({time:S.clock}); }});
+  point() { S.pts.push({time:S.clock}); }}));
  vm.runInContext(code, context);
  return {
   S, context,

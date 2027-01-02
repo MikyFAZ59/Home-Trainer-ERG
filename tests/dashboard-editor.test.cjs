@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,11 +15,11 @@ function harness({editing = false, selectedName = null, name = '', dirty = false
  );
  elements.name.value = name;
  const details = {open:false};
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   editing, selectedName, draftStorageError, baseline:'saved', snapshot:() => dirty ? 'changed' : 'saved',
   $: id => elements[id],
   document: {querySelector: () => details}
- });
+ }));
  vm.runInContext(source, context);
  return {elements, details, context};
 }
@@ -62,7 +63,7 @@ test('a second click asks before abandoning unsaved changes and deselects the ca
  });
  const elements = Object.fromEntries(['trainingList','trainingSearch','trainingSelect','trainingCount','name','importStatus'].map(id=>[id,element()]));
  let confirms = 0;
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   $:id=>elements[id], document:{createElement:element},
   lib:{Test:[{s:10}]}, editing:false, selectedName:null, prog:[], freeStarting:false,
   baseline:'saved', snapshot:()=> 'changed', mayLeaveEditor:()=>true,
@@ -70,7 +71,7 @@ test('a second click asks before abandoning unsaved changes and deselects the ca
   trainingSummary:()=>['1','1:00','0,17 km'],
   confirm:()=>{confirms++;return true},
   setEditor(){}, rows(){}
- });
+ }));
  context.beginEditor = (steps, name) => {
   context.editing=true;context.selectedName=name;context.prog=steps;elements.name.value=name;
   context.saved();

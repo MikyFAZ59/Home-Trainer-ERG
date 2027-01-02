@@ -7,6 +7,7 @@ const {tr,trUser}=load('en');
 const FRENCH=/récup|[àâçèêëîïôùûœ]|é|[«»]|(?:^|[ (’'])(?:le|la|les|un|une|des|du|de|et|ou|sur|avec|pour|dans|est|sont|pas|aucune?|cette?|votre|vos|depuis|avant|puis|sans|tapis|vitesse|pente|puissance|effort|effort[s]|heures?|secondes?|repos|FC|moy|jusqu|limite|fin|reste|erreur|code inconnu)(?=$|[ ,.:;)’?])|(?:^| )[ldnqs]’/i;
 // Morceaux de phrases assemblées (traduites une fois complètes) et textes jamais affichés
 const ALLOWED=new Set([
+ "Elle sera supprimée définitivement de la tablette. Votre historique est conservé.{}",
  "Les {} % sont répartis entre vos choix. − et + changent la part.{}",
  "FC max {} · repos {} bpm{}",
  "effort",
@@ -52,13 +53,13 @@ test('keeps French untouched, translates once and leaves user names alone',()=>{
  const french=load('fr');assert.equal(french.tr('Réglages'),'Réglages');
  for(const text of ['Réglages','Effort 3','Connecté à KICKR CORE 2','3 séances enregistrées','Échauffement · 12 séances']){const once=tr(text);assert.notEqual(once,text);assert.equal(tr(once),once)}
  assert.equal(tr('1 séance'),'1 workout');assert.equal(tr('2 minutes 30 secondes'),'2 minutes 30 seconds');assert.equal(tr('1 minute'),'1 minute');
- assert.equal(tr('Supprimer définitivement la séance « Côte de Récup » ? Les modifications non enregistrées seront également fermées.'),'Permanently delete the workout “Côte de Récup”? Unsaved changes will also be discarded.');
+ assert.equal(tr('« Côte de Récup » du 30 déc. 2026, 10:50. Le programme enregistré est conservé.'),'“Côte de Récup” of 30 déc. 2026, 10:50. The saved program is kept.');
  assert.equal(trUser('Séance dure'),'Séance dure');assert.equal(trUser('Séance libre'),'Free workout');assert.equal(trUser('Effort 1'),'Effort 1');
 });
 test('translates messages assembled from several parts',()=>{
  for(const text of [
   'FC max 190 · repos 60 bpm · profil par défaut','Connecté à DOMYOS-TC (lecture seule)','Connexion impossible : GATT Server is disconnected. Nouvelle tentative dans 10 s.',
-  'État du tapis : Tapis déconnecté','État du home trainer : Connecté à KICKR CORE 2','Supprimer définitivement la séance « Test » ? Les modifications non enregistrées seront également fermées.',
+  'État du tapis : Tapis déconnecté','État du home trainer : Connecté à KICKR CORE 2','Elle sera supprimée définitivement de la tablette. Votre historique est conservé. Les modifications non enregistrées seront aussi perdues.',
   'Séance « Test » enregistrée, mais pas son type.','Choisissez le type de 3 étapes avant de démarrer.','Recherche du tapis impossible : timeout','Sélection du home trainer impossible : timeout',
   'Commande de vitesse non confirmée : Réponse du tapis non reçue. Vérifiez la vitesse sur le tapis. Reconnectez le tapis avant de réessayer.',
   'Commande de puissance non confirmée : Commande refusée par le home trainer. Vérifiez la résistance du home trainer.','Le home trainer a refusé la commande « puissance cible » (code 4) : vérifiez sa résistance.',

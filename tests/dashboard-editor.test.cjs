@@ -52,7 +52,7 @@ test('editor and dashboard alternate without clearing the current session', () =
  assert.equal(h.elements.selectedStatus.textContent, 'Non enregistrée');
 });
 
-test('a second click asks before abandoning unsaved changes and deselects the card', () => {
+test('a second click asks before abandoning unsaved changes and deselects the card', async () => {
  const picker = html.slice(html.indexOf('function renderTrainingList(){'), html.indexOf("$('trainingSelect').onchange="));
  const deselect = html.slice(html.indexOf('function abandonEditing(){'), html.indexOf("$('deleteTraining').onclick="));
  const element = () => ({
@@ -69,7 +69,7 @@ test('a second click asks before abandoning unsaved changes and deselects the ca
   baseline:'saved', snapshot:()=> 'changed', mayLeaveEditor:()=>true,
   kind:'other', kindOf:()=>'other', kindTag:()=>element(), setKind(){},
   trainingSummary:()=>['1','1:00','0,17 km'],
-  confirm:()=>{confirms++;return true},
+  ask:async()=>{confirms++;return true},
   setEditor(){}, rows(){}
  }));
  context.beginEditor = (steps, name) => {
@@ -85,7 +85,7 @@ test('a second click asks before abandoning unsaved changes and deselects the ca
  elements.trainingList.children[0].onclick();
  assert.equal(context.selectedName, 'Test');
  assert.equal(elements.trainingList.children[0].attrs['aria-pressed'], 'true');
- elements.trainingList.children[0].onclick();
+ await elements.trainingList.children[0].onclick();
  assert.equal(context.editing, false);
  assert.equal(context.selectedName, null);
  assert.equal(confirms, 1);

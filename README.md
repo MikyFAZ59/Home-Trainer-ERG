@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.31. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.32. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -111,4 +111,8 @@ Depuis une séance sélectionnée ou le détail d'une séance de l'historique, *
 
 ## Unités
 
-**Réglages > Affichage > Unités** choisit entre métrique et impérial. Seul l'affichage change : les séances, les fichiers XML, TCX et FIT restent en unités métriques.
+**Réglages > Langue et affichage > Unités** choisit entre métrique et impérial. Seul l'affichage change : les séances, les fichiers XML, TCX et FIT restent en unités métriques.
+
+## Langue
+
+**Réglages > Langue et affichage** choisit français ou anglais, annonces vocales comprises. Le code reste écrit en français ; le dictionnaire `EN_TEXT` d'`index.html` donne l'anglais. `tests/i18n.test.cjs` échoue si un texte n'a pas de traduction. Les noms saisis par l'utilisateur ne sont pas traduits.

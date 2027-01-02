@@ -51,7 +51,7 @@ function deletionHarness({confirmed = true, fails = false} = {}) {
  const context = withUnits(vm.createContext({
   result: {id:'session-1', name:'Fractionné', t0:1600000000000},
   $: id => elements[id],
-  confirm(message) { calls.push(['confirm', message]); return confirmed; },
+  async ask(icon, title, text) { calls.push(['confirm', text]); return confirmed; },
   async historyOperation(mode, operation) {
    calls.push(['operation', mode]);
    if (fails) throw Error('stockage indisponible');
@@ -66,7 +66,7 @@ function deletionHarness({confirmed = true, fails = false} = {}) {
 test('deletes only the selected history entry after confirmation', async () => {
  const h = deletionHarness();
  await h.run();
- assert.match(h.calls[0][1], /Fractionné.*programme enregistré ne sera pas supprimé/);
+ assert.match(h.calls[0][1], /Fractionné.*programme enregistré est conservé/);
  assert.deepEqual(h.calls.slice(1), [['operation', 'readwrite'], ['delete', 'session-1'], ['refresh']]);
  assert.equal(h.elements.deleteHistory.disabled, false);
 });

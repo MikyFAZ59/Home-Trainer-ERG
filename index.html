@@ -677,6 +677,12 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
 }
 @media(max-width:850px){.similar-layout{grid-template-columns:minmax(0,1fr)}.similar-save{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#similarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.similar-tables,.duplicate-choices{grid-template-columns:minmax(0,1fr)}#duplicateDialog .duplicate-choices button{min-height:0}}
+/* Questions et confirmations */
+:root:not([data-palette])[data-theme=dark] .app-dialog{background:#0f2344}@media(prefers-color-scheme:dark){:root:not([data-palette])[data-theme=auto] .app-dialog{background:#0f2344}}
+#askDialog{--ask:#c92444;--ask-ink:#fff}#askDialog[data-icon=replace],#askDialog[data-icon=info]{--ask:#c5e84a;--ask-ink:#10210a}:root[data-palette] #askDialog[data-icon=replace],:root[data-palette] #askDialog[data-icon=info]{--ask:var(--p-ctag);--ask-ink:var(--p-ctai)}
+.ask-body{display:flex;gap:16px;align-items:flex-start}.ask-body>div{min-width:0;overflow-wrap:anywhere}#askTitle{font-size:21px;line-height:1.25;margin:0 0 6px}#askText{margin:0;font-size:16px;color:var(--mut)}
+.ask-icon{flex:none;width:48px;height:48px;border-radius:50%;background:var(--ask);color:var(--ask-ink);display:grid;place-items:center}#askIcon{width:26px;height:26px;min-height:0}
+.ask-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-top:20px}#askDialog .ask-actions button{min-height:54px;font-size:16px;font-weight:600}#askDialog #askOk#askOk{background:var(--ask);color:var(--ask-ink);border-color:transparent;font-weight:700}
 /* Réglages */
 .settings-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.settings-head h2,.settings-panel h3,.settings-panel h4,.settings-panel p,.settings-tabs p{margin:0}
 .settings-layout{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr);gap:14px}
@@ -913,7 +919,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.38</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.39</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -1101,6 +1107,10 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
 </div>
  <dialog id="profileMenu" aria-labelledby="profileMenuTitle"><p id="profileMenuTitle">Qui s’entraîne ?</p><div id="profileMenuList"></div></dialog>
+ <dialog id="askDialog" class="app-dialog" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText">
+  <div class="ask-body"><span class="ask-icon"><svg id="askIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></span><div><h2 id="askTitle"></h2><p id="askText"></p></div></div>
+  <div class="ask-actions"><button type="button" id="askCancel">Annuler</button><button type="button" id="askOk"></button></div>
+ </dialog>
  <dialog id="duplicateDialog" class="app-dialog" aria-labelledby="duplicateTitle">
   <h2 id="duplicateTitle"></h2>
   <div class="duplicate-choices">
@@ -1312,7 +1322,6 @@ Côte=Hills
 Seuil=Threshold
 Autre=Other
 Impossible d’enregistrer les séances sur cet appareil.=Unable to save workouts on this device.
-Le programme contient des modifications non enregistrées. Les abandonner ?=The program has unsaved changes. Discard them?
 Nouvelle séance=New workout
 Enregistrée=Saved
 Non enregistrée=Not saved
@@ -1328,11 +1337,6 @@ Aucune séance ne correspond à cette recherche.=No workout matches this search.
 Aucune séance enregistrée pour le moment. Importez un fichier XML ou enregistrez votre programme ci-dessous.=No saved workouts yet. Import an XML file or create a new workout.
 Étapes=Steps
 Odomètre=Distance
-Quitter sans enregistrer ? Les modifications de cette séance seront perdues.=Leave without saving? The changes to this workout will be lost.
-Quitter sans enregistrer ? Les modifications de ce profil seront perdues.=Leave without saving? The changes to this profile will be lost.
-Abandonner les modifications non enregistrées de cette séance ?=Discard the unsaved changes to this workout?
-Les modifications non enregistrées seront également fermées.=Unsaved changes will also be discarded.
-Supprimer définitivement la séance « {} » ?=Permanently delete the workout “{}”?
 Séance « {} » supprimée.=Workout “{}” deleted.
 Donnez un nom à la séance avant de l’enregistrer.=Give the workout a name before saving it.
 Ajoutez au moins une étape avant d’enregistrer.=Add at least one step before saving.
@@ -1353,7 +1357,6 @@ Durée invalide à l’étape {n}.=Invalid time at step {}.
 Vitesse, pente ou durée hors limites à l’étape {n}.=Speed, incline or time out of range at step {}.
 Étape {n}=Step {}
 Séance importée=Imported workout
-Une séance « {} » existe déjà. La remplacer par le fichier importé ?=A workout “{}” already exists. Replace it with the imported file?
 « {} » importée ({n} étapes) et enregistrée.=“{}” imported ({} steps) and saved.
 Impossible de lire ce fichier XML.=Unable to read this XML file.
 Pilotage automatique interrompu : réglez et arrêtez le tapis manuellement.=Automatic control interrupted: set and stop the treadmill manually.
@@ -1497,7 +1500,6 @@ Aucune séance terminée enregistrée sur cet appareil.=No completed workout sav
 {} (incomplète)={} (incomplete)
 {} (incomplet)={} (incomplete)
 Impossible de charger l’historique : {t}. Réessayez.=Unable to load the history: {}. Try again.
-Supprimer « {} » du {} de l’historique de cet appareil ? Le programme enregistré ne sera pas supprimé.=Delete “{}” of {} from this device’s history? The saved program will not be deleted.
 Suppression en cours…=Deleting…
 Impossible de supprimer la séance de l’historique : {t}. Réessayez.=Unable to delete the workout from history: {}. Try again.
 Aucune donnée de fréquence cardiaque enregistrée pour cette séance.=No heart rate data recorded for this workout.
@@ -1540,7 +1542,6 @@ désactivée=off
 Copie non enregistrée : modifiez-la si besoin, puis appuyez sur « Enregistrer la séance ».=Copy not saved: edit it if needed, then tap “Save workout”.
 « {} », {} : {} et {} déjà réalisés.=“{}”, {}: {} and {} already done.
 Séance interrompue, récupérée jusqu’aux dernières secondes enregistrées.=Interrupted workout, recovered up to the last seconds recorded.
-Supprimer définitivement cette séance interrompue ?=Permanently delete this interrupted workout?
 Vitesse limitée à {}, le maximum du tapis.=Speed limited to {}, the treadmill’s maximum.
 Vitesse=Speed
 Pente=Incline
@@ -1704,6 +1705,27 @@ Puissance limitée à 1800 W.=Power limited to 1800 W.
 Puissance=Power
 {t} ({n}/{n})={} ({}/{})
 {} W, {} tr/min={} W, {} rpm
+Supprimer la séance « {} » ?=Delete the workout “{}”?
+Elle sera supprimée définitivement de la tablette.=It will be permanently deleted from the tablet.
+Votre historique est conservé.=Your history is kept.
+Les modifications non enregistrées seront aussi perdues.=Unsaved changes will also be lost.
+Quitter sans enregistrer ?=Leave without saving?
+Quitter=Leave
+Les modifications de cette séance seront perdues.=The changes to this workout will be lost.
+Les modifications de ce profil seront perdues.=The changes to this profile will be lost.
+Abandonner les modifications ?=Discard the changes?
+Abandonner=Discard
+Le programme contient des modifications non enregistrées.=The program has unsaved changes.
+Remplacer « {} » ?=Replace “{}”?
+Remplacer=Replace
+Une séance porte déjà ce nom. Le fichier importé prendra sa place.=A workout already has this name. The imported file will take its place.
+Son nom, sa photo et ses zones cardiaques seront supprimés.=Its name, photo and heart rate zones will be deleted.
+Supprimer cette séance de l’historique ?=Delete this workout from history?
+« {} » du {}. Le programme enregistré est conservé.=“{}” of {}. The saved program is kept.
+Supprimer cette séance interrompue ?=Delete this interrupted workout?
+Elle ne pourra plus être récupérée.=It can no longer be recovered.
+Tapis=Treadmill
+Capteur cardio=Heart rate sensor
 `;
 const tr=(()=>{
  const exact=new Map(),multi=[],single=[],cache=new Map(),sentence=/(?<=[.!?…]) (?=[A-ZÀ-Ý«\d])/;
@@ -1755,7 +1777,6 @@ function startTranslation(){
  tree(document.body);
  new MutationObserver(list=>{for(const change of list)if(change.type==='childList')change.addedNodes.forEach(tree);else if(change.type==='characterData')textNode(change.target);else element(change.target)})
   .observe(document.body,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:attributes});
- for(const name of ['confirm','alert']){const native=window[name].bind(window);window[name]=text=>native(tr(text))}
  if('SpeechSynthesisUtterance'in window){const Native=window.SpeechSynthesisUtterance;window.SpeechSynthesisUtterance=function(text){return new Native(tr(text))}}
 }
 </script>
@@ -1839,9 +1860,20 @@ function persistLibrary(next){
  try{localStorage.setItem('ht.lib',JSON.stringify(next));lib=next;return true}
  catch{$('importStatus').textContent='Impossible d’enregistrer les séances sur cet appareil.';return false}
 }
+// Question posée dans le style de l'application ; renvoie une promesse, vraie si l'utilisateur confirme
+const ASK_ICONS={delete:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>',warning:'<path d="M12 4L2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17v.2"/>',replace:'<path d="M4 12a8 8 0 0 1 14-5l2 2"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M4 20v-5h5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8v.2"/>'};
+function ask(icon,title,text,confirmLabel){
+ const dialog=$('askDialog');if(dialog.open)return Promise.resolve(false);
+ dialog.dataset.icon=icon;$('askIcon').innerHTML=ASK_ICONS[icon];$('askTitle').textContent=title;$('askText').textContent=text;$('askText').hidden=!text;
+ $('askOk').textContent=confirmLabel;$('askCancel').hidden=icon==='info';dialog.returnValue='';
+ return new Promise(resolve=>{dialog.onclose=()=>resolve(dialog.returnValue==='ok');dialog.showModal();(icon==='info'?$('askOk'):$('askCancel')).focus()})
+}
+$('askOk').onclick=()=>$('askDialog').close('ok');
+$('askCancel').onclick=()=>$('askDialog').close('');
+// vrai ou faux tout de suite si rien n'est à perdre, sinon la promesse de la réponse
 function mayLeaveEditor(){
  if(freeStarting)return false;
- if(editing&&snapshot()!==baseline)return confirm('Le programme contient des modifications non enregistrées. Les abandonner ?');
+ if(editing&&snapshot()!==baseline)return ask('warning','Abandonner les modifications ?','Le programme contient des modifications non enregistrées.','Abandonner');
  return true
 }
 function updateSelected(){
@@ -1945,27 +1977,28 @@ function renderTrainingList(){
   list.append(button)
  })
 }
-function selectTraining(n,check=true){
- if(!Object.hasOwn(lib,n)||(check&&!mayLeaveEditor()))return;
+async function selectTraining(n,check=true){
+ if(!Object.hasOwn(lib,n))return;
+ const leave=!check||mayLeaveEditor();if(leave!==true&&!await leave)return;
  beginEditor(lib[n],n,n)
 }
-$('trainingSelect').onchange=()=>{
+$('trainingSelect').onchange=async()=>{
  const name=$('trainingSelect').value;
- if(name)selectTraining(name);
+ if(name)await selectTraining(name);
  $('trainingSelect').value=selectedName||'';renderTrainingList()
 };
 $('trainingSearch').oninput=renderTrainingList;
-$('newTraining').onclick=()=>{
- if(!mayLeaveEditor())return;
+$('newTraining').onclick=async()=>{
+ if(!await mayLeaveEditor())return;
  beginEditor([mk('Échauffement','5:00',120,85)],'',null);
  baseline=JSON.stringify(['',[]]);
  setEditor(true);$('name').focus()
 };
 $('editProgram').onclick=()=>{if(editing)setEditor(true)};
-$('editorBack').onclick=()=>{
+$('editorBack').onclick=async()=>{
  if(freeStarting)return;
  if(editing&&snapshot()!==baseline){
-  if(!confirm('Quitter sans enregistrer ? Les modifications de cette séance seront perdues.'))return;
+  if(!await ask('warning','Quitter sans enregistrer ?','Les modifications de cette séance seront perdues.','Quitter'))return;
   abandonEditing();return
  }
  setEditor(false);renderTrainingList()
@@ -1974,16 +2007,16 @@ function abandonEditing(){
  editing=false;selectedName=null;prog=[];$('name').value='';setKind('other');
  setEditor(false);rows(false);saved();$('importStatus').textContent=''
 }
-function deselectTraining(){
+async function deselectTraining(){
  if(freeStarting)return;
- if(editing&&snapshot()!==baseline&&!confirm('Abandonner les modifications non enregistrées de cette séance ?'))return;
+ if(editing&&snapshot()!==baseline&&!await ask('warning','Abandonner les modifications ?','Les modifications de cette séance seront perdues.','Abandonner'))return;
  abandonEditing()
 }
-$('deleteTraining').onclick=()=>{
+$('deleteTraining').onclick=async()=>{
  const n=selectedName;
  if(!n||!Object.hasOwn(lib,n))return;
- const warning=editing&&snapshot()!==baseline?' Les modifications non enregistrées seront également fermées.':'';
- if(!confirm(`Supprimer définitivement la séance « ${n} » ?${warning}`))return;
+ const warning=editing&&snapshot()!==baseline?' Les modifications non enregistrées seront aussi perdues.':'';
+ if(!await ask('delete',`Supprimer la séance « ${n} » ?`,`Elle sera supprimée définitivement de la tablette. Votre historique est conservé.${warning}`,'Supprimer'))return;
  const next=Object.assign(Object.create(null),lib);delete next[n];
  if(!persistLibrary(next))return;
  saveKind(n,null);setKind('other');
@@ -2052,8 +2085,8 @@ $('xmlFile').onchange=async e=>{
    return step
   });
   const name=(doc.documentElement.tagName==='hometrainer-workout'?doc.documentElement.getAttribute('name')?.trim():'')||file.name.replace(/\.xml$/i,'').trim()||'Séance importée';
-  if(!mayLeaveEditor())return;
-  if(Object.hasOwn(lib,name)&&!confirm(`Une séance « ${name} » existe déjà. La remplacer par le fichier importé ?`))return;
+  if(!await mayLeaveEditor())return;
+  if(Object.hasOwn(lib,name)&&!await ask('replace',`Remplacer « ${name} » ?`,'Une séance porte déjà ce nom. Le fichier importé prendra sa place.','Remplacer'))return;
   const next=Object.assign(Object.create(null),lib);next[name]=imported;
   if(!persistLibrary(next)){$('exportStatus').textContent=$('importStatus').textContent;return}
   if(doc.documentElement.hasAttribute('kind'))saveKind(name,validKind(doc.documentElement.getAttribute('kind')));
@@ -2077,8 +2110,8 @@ function connectionStatus(statusId,indicatorId,label,text,connected){
 }
 const status=t=>connectionStatus('bts','btIndicator','État du home trainer',t,treadmillData&&treadmillDevice?.gatt.connected);
 const heartStatus=t=>connectionStatus('hrStatus','hrIndicator','État du capteur cardio',t,hrDevice?.gatt.connected);
-$('btIndicator').onclick=()=>alert($('bts').textContent);
-$('hrIndicator').onclick=()=>alert($('hrStatus').textContent);
+$('btIndicator').onclick=()=>ask('info','Home trainer',$('bts').textContent,'OK');
+$('hrIndicator').onclick=()=>ask('info','Capteur cardio',$('hrStatus').textContent,'OK');
 function controlWarning(){const message='Pilotage automatique interrompu : vérifiez et réglez la résistance du home trainer vous-même.';$('runControlStatus').textContent=message;$('endControlStatus').textContent=message}
 const cmd=bytes=>{const target=cp,autoControl=S?.autoControl;if(!target)return;Q=Q.then(()=>{if(cp!==target)throw Error('Home trainer déconnecté');return target.writeValueWithResponse(new Uint8Array(bytes))}).catch(()=>{status('Commande au home trainer impossible : vérifiez sa résistance.');if(autoControl)controlWarning()})};
 const ftmsNames={0:'prise de contrôle',4:'résistance',5:'puissance cible',7:'démarrage',8:'arrêt ou pause'};
@@ -2384,9 +2417,9 @@ function renderProfileList(){
   $('profileList').append(row)
  })
 }
-function deleteProfile(p){
+async function deleteProfile(p){
  if(profileStore.profiles.length<2){$('profileListStatus').textContent='Gardez au moins un profil enregistré.';return}
- if(!confirm(`Supprimer le profil « ${p.name} » ?`))return;
+ if(!await ask('delete',`Supprimer le profil « ${p.name} » ?`,'Son nom, sa photo et ses zones cardiaques seront supprimés.','Supprimer'))return;
  profileStore.profiles=profileStore.profiles.filter(other=>other.id!==p.id);
  if(profileStore.defaultId===p.id)profileStore.defaultId=profileStore.profiles[0].id;
  if(activeProfileId===p.id)activeProfileId=profileStore.defaultId;
@@ -2503,8 +2536,8 @@ $('profileNew').onclick=()=>{
 };
 $('profileButton').onclick=openProfileMenu;
 $('profileMenu').onclick=event=>{if(event.target===$('profileMenu'))$('profileMenu').close()};
-$('profilesBack').onclick=()=>{
- if(JSON.stringify(profileDraft)!==profileBaseline&&!confirm('Quitter sans enregistrer ? Les modifications de ce profil seront perdues.'))return;
+$('profilesBack').onclick=async()=>{
+ if(JSON.stringify(profileDraft)!==profileBaseline&&!await ask('warning','Quitter sans enregistrer ?','Les modifications de ce profil seront perdues.','Quitter'))return;
  openSettings('profiles')
 };
 renderProfileButton();
@@ -3066,7 +3099,7 @@ $('historyBack').onclick=()=>view('edit');
 async function deleteHistorySession(){
  const session=result;
  const date=new Date(session.t0).toLocaleString(LOCALE,{dateStyle:'medium',timeStyle:'short'});
- if(!confirm(`Supprimer « ${session.name||'Séance'} » du ${date} de l’historique de cet appareil ? Le programme enregistré ne sera pas supprimé.`))return;
+ if(!await ask('delete','Supprimer cette séance de l’historique ?',`« ${session.name||'Séance'} » du ${date}. Le programme enregistré est conservé.`,'Supprimer'))return;
  $('deleteHistory').disabled=true;$('msg').textContent='Suppression en cours…';
  try{
   await historyOperation('readwrite',store=>store.delete(session.id));
@@ -3414,7 +3447,7 @@ async function offerRecovery(){
    $('endControlStatus').textContent='Séance interrompue, récupérée jusqu’aux dernières secondes enregistrées.';savePendingHistory()
   };
   $('recoveryDelete').onclick=async()=>{
-   if(!confirm('Supprimer définitivement cette séance interrompue ?'))return;
+   if(!await ask('delete','Supprimer cette séance interrompue ?','Elle ne pourra plus être récupérée.','Supprimer'))return;
    $('recoveryDialog').close();await clearRecovery(session.id);offerRecovery()
   };
   $('recoveryDialog').showModal()

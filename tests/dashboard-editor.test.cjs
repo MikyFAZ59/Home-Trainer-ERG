@@ -53,7 +53,7 @@ test('editor and dashboard alternate without clearing the current session', () =
 
 test('a second click asks before abandoning unsaved changes and deselects the card', () => {
  const picker = html.slice(html.indexOf('function renderTrainingList(){'), html.indexOf("$('trainingSelect').onchange="));
- const deselect = html.slice(html.indexOf('function abandonEditing(){'), html.indexOf("$('renameTraining').onclick="));
+ const deselect = html.slice(html.indexOf('function abandonEditing(){'), html.indexOf("$('deleteTraining').onclick="));
  const element = () => ({
   children:[], attrs:{}, value:'', textContent:'',
   set innerHTML(value) { this.children=[]; },

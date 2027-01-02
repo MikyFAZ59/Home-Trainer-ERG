@@ -683,6 +683,15 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){main:has(#settings:not([hidden])){height:var(--page-h);display:flex;flex-direction:column;padding-bottom:10px}#settings:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}.settings-layout{flex:1;min-height:0}.settings-panel{min-height:0;overflow:auto}}
 @media(max-width:700px){.settings-layout{grid-template-columns:minmax(0,1fr)}#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-row{flex-wrap:wrap}}
 #settings .settings-choice button small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.9}
+/* Export et partage : barre toujours visible en bas de l'écran, sans défiler */
+.end-actions ol{display:none}
+body.ending .end-actions{position:sticky;bottom:0;z-index:2;margin-bottom:0;padding:10px;box-shadow:0 -10px 24px rgba(0,0,0,.45)}
+body.ending .end-actions .flex{gap:8px}
+body.ending:not(.history-detail) .end-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+body.ending .end-actions button{min-height:46px;padding:8px 14px}
+body.ending .end-actions p{margin:8px 0 0}
+body.ending .end-actions p:empty{display:none}
+@media(max-width:600px){body.ending .end-actions button{min-height:40px;padding:6px 10px;font-size:13px}body.ending .end-actions .flex{gap:6px}}
 /* Détail d'une séance de l'historique : tout sur un seul écran, tableau défilant s'il est long */
 body.history-detail .end-heading h2,body.history-detail #historyBack,body.history-detail #totalHeading,body.history-detail #resultHeading,body.history-detail .effort-table-wrap:has(>table[hidden]),body.history-detail #historyStatus:empty,body.history-detail #effortHeading,body.history-detail #effortStatus.usual,body.history-detail .result-chart h3,body.history-detail .end-actions ol,body.history-detail #history .history-status:not(#historyStatus),body.history-detail #end p:empty{display:none}
 body.history-detail #end .end-card{max-width:none;margin:0;padding:10px 12px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(7,auto);column-gap:10px}
@@ -832,7 +841,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.35</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.36</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -3205,7 +3214,7 @@ function downloadFile(file){
  const a=document.createElement('a'),url=URL.createObjectURL(file);
  a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
-$('dl').onclick=()=>{downloadFile(exportFile(result,'tcx'));$('msg').textContent='Téléchargement demandé : vérifiez que le fichier est dans vos téléchargements.'};
+$('dl').onclick=()=>{downloadFile(exportFile(result,'tcx'));$('shareLinks').hidden=false;$('msg').textContent='Téléchargement demandé : vérifiez que le fichier est dans vos téléchargements.'};
 // Chrome sur Android refuse de partager les fichiers .tcx et .fit : le menu de partage est réservé à iPhone et iPad.
 function canShareFiles(){
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;

@@ -687,6 +687,7 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 .profile-actions{justify-content:flex-end}
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){main:has(#settings:not([hidden])){height:var(--page-h);display:flex;flex-direction:column;padding-bottom:10px}#settings:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}.settings-layout{flex:1;min-height:0}.settings-panel{min-height:0;overflow:auto}}
 @media(max-width:700px){.settings-layout{grid-template-columns:minmax(0,1fr)}#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-row{flex-wrap:wrap}}
+#settings .settings-choice button small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.9}
 </style>
 </head>
 <body>
@@ -770,7 +771,7 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.30</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.31</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -791,6 +792,9 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
    <h4 id="themeTitle">Thème de l’application</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="themeTitle" data-select="theme" style="--n:3"></div>
    <select id="theme" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Automatique</option></select>
    <p id="themeStatus" role="status"></p>
+   <h4 id="unitsTitle">Unités</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="unitsTitle" data-select="units" style="--n:3"></div>
+   <select id="units" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="metric" data-note="km, km/h">Métrique</option><option value="imperial" data-note="miles, mph">Impérial</option></select>
+   <p id="unitsStatus" role="status"></p>
   </section>
  </div>
 </div>
@@ -950,6 +954,17 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
  </dialog>
 </main>
 <script>
+// Unités d'affichage : les séances, le pilotage et les exports restent toujours en km/h et en mètres
+const IMPERIAL=(()=>{try{return localStorage.getItem('ht.units')==='imperial'}catch{return false}})(),MILE=1.609344;
+const UNIT=IMPERIAL
+ ?{speed:'mph',distance:'mi',climb:'ft',pace:'/mi',say:'miles par heure',v:kmh=>kmh/MILE,kmh:shown=>Math.round(shown*MILE*10)/10,d:metres=>metres/1000/MILE,h:metres=>metres*3.28084}
+ :{speed:'km/h',distance:'km',climb:'m',pace:'/km',say:'kilomètres heure',v:kmh=>kmh,kmh:shown=>shown,d:metres=>metres/1000,h:metres=>metres};
+const speedNumber=kmh=>UNIT.v(kmh).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const speedLabel=kmh=>`${Number(UNIT.v(kmh).toFixed(1)).toLocaleString('fr-FR')} ${UNIT.speed}`;
+if(IMPERIAL){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,node=>node.parentElement.closest('script,style,#settings')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);
+ while(walker.nextNode())walker.currentNode.data=walker.currentNode.data.replace('min/km','min/mi').replace('km/h','mph')
+}
 const $=id=>document.getElementById(id);
 // Clés préfixées « ht. » : cette appli partage son origine (mikyfaz59.github.io) avec l'appli tapis.
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ht.'+k))??d}catch{return d}};
@@ -2117,7 +2132,7 @@ function draw(){
  $('inc').textContent=p.c>0?p.c:'—';
  $('livePower').textContent=Number.isFinite(m?.w)?Math.round(m.w):'—';
  $('liveCadence').textContent=Number.isFinite(m?.c)?Math.round(m.c):'—';
- $('liveSpeed').textContent=Number.isFinite(m?.v)?m.v.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+ $('liveSpeed').textContent=Number.isFinite(m?.v)?speedNumber(m.v):'—';
  $('elapsed').textContent=formatElapsed(S.T);setMetric($('distance'),formatDistance(S.D));setMetric($('elevation'),kilojoules(S.U));
  renderHeartNumber();
  $('meas').textContent=S.simulated?'':m?'':'Aucune mesure reçue du home trainer.';
@@ -2211,7 +2226,7 @@ function effortStats(session){
 // Puissance moyenne mesurée ; à défaut, travail / durée (puissance cible si le home trainer ne transmet rien).
 const averagePower=item=>item.powers.length?watts(item.powers.reduce((a,b)=>a+b,0)/item.powers.length):item.duration>0&&item.work>0?watts(item.work/item.duration):'—';
 const averageCadence=values=>values.length?rpm(values.reduce((a,b)=>a+b,0)/values.length):'—';
-const formatDistance=d=>(d/1000).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km';
+const formatDistance=d=>UNIT.d(d).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+` ${UNIT.distance}`;
 const averageRate=rates=>rates.length?`${Math.round(rates.reduce((a,b)=>a+b,0)/rates.length)} bpm`:'—';
 const maximumRate=rates=>rates.length?`${rates.reduce((max,value)=>Math.max(max,value),0)} bpm`:'—';
 async function showHistory(){
@@ -2372,7 +2387,7 @@ function showEnd(){
  $('resultDistanceLabel').textContent=result.free?'Distance totale':scopeAll?'Distance':'Distance d’effort';
  $('effortHeading').hidden=!!result.free;
  $('freeAvgSpeedMetric').hidden=$('freeElevationMetric').hidden=!result.free;
- $('freeAvgSpeed').textContent=result.free&&result.T>0&&!result.missingSpeed?`${(result.D/result.T*3.6).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})} km/h`:'—';
+ $('freeAvgSpeed').textContent=result.free&&result.T>0&&!result.missingSpeed?`${speedNumber(result.D/result.T*3.6)} ${UNIT.speed}`:'—';
  $('freeElevation').textContent=result.free&&Number.isFinite(result.U)?`${kilojoules(result.U)}${result.missingPower?' (incomplet)':''}`:'—';
  $('resultName').textContent=`${result.name||'Séance'} · ${new Date(result.t0).toLocaleDateString('fr-FR')}`;
  $('resultTime').textContent=hasShown?formatElapsed(shown.duration):'—';
@@ -2763,14 +2778,23 @@ function openSettings(tab='profiles'){
  renderProfileList();fillExportList();showLastBackup();view('settings');showSettingsTab(tab);scrollTo(0,0)
 }
 SETTINGS_TABS.forEach(([tab,label])=>{const button=document.createElement('button');button.type='button';button.dataset.tab=tab;button.textContent=label;button.onclick=()=>showSettingsTab(tab);$('settingsTabs').append(button)});
+$('units').value=IMPERIAL?'imperial':'metric';
 document.querySelectorAll('[data-select]').forEach(group=>{
  const select=$(group.dataset.select),update=()=>{for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.value===select.value))};
  for(const option of select.options){
   const button=document.createElement('button');button.type='button';button.dataset.value=option.value;button.textContent=option.textContent;
+  if(option.dataset.note){const note=document.createElement('small');note.textContent=option.dataset.note;button.append(note)}
   button.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change'))};group.append(button)
  }
  select.addEventListener('change',update);update()
 });
+// Un changement d'unité recharge l'application, puis rouvre la même rubrique
+$('units').addEventListener('change',()=>{
+ if(($('units').value==='imperial')===IMPERIAL)return;
+ try{localStorage.setItem('ht.units',$('units').value);sessionStorage.setItem('ht.reopen','display');location.reload()}
+ catch{$('unitsStatus').textContent='Impossible d’enregistrer ce choix sur cet appareil.'}
+});
+try{if(sessionStorage.getItem('ht.reopen')){const tab=sessionStorage.getItem('ht.reopen');sessionStorage.removeItem('ht.reopen');openSettings(tab)}}catch{}
 $('openSettings').onclick=()=>openSettings();
 $('settingsBack').onclick=()=>view('edit');
 $('saveBackup').onclick=async()=>{

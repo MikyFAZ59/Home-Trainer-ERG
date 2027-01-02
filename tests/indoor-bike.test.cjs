@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,7 +10,7 @@ const parser = html.slice(html.indexOf('function data(e){'), html.indexOf('const
 const command = html.slice(html.indexOf('const powerCommand='), html.indexOf('function send(){'));
 
 function parse(bytes, previous = null) {
- const context = vm.createContext({M: previous, Date});
+ const context = withUnits(vm.createContext({M: previous, Date}));
  vm.runInContext(parser, context);
  context.data({target: {value: new DataView(new Uint8Array(bytes).buffer)}});
  return context.M;
@@ -37,7 +38,7 @@ test('ignores truncated packets instead of inventing values', () => {
 });
 
 test('sends ERG target power, or releases resistance at 0 W', () => {
- const context = vm.createContext({});
+ const context = withUnits(vm.createContext({}));
  vm.runInContext(command, context);
  assert.deepEqual(Array.from(vm.runInContext('powerCommand(250)', context)), [5, 250, 0]);
  assert.deepEqual(Array.from(vm.runInContext('powerCommand(1800)', context)), [5, 8, 7]);
@@ -45,7 +46,7 @@ test('sends ERG target power, or releases resistance at 0 W', () => {
 });
 
 test('detects pedaling with thresholds that ignore residual values after stopping', () => {
- const context = vm.createContext({});
+ const context = withUnits(vm.createContext({}));
  vm.runInContext(html.slice(html.indexOf('const MIN_PEDALING_CADENCE='), html.indexOf('function freePedaling(')), context);
  const pedaling = (c, w) => vm.runInContext(`pedalingFrom(${c}, ${w})`, context);
  assert.equal(pedaling(85, 150), true);

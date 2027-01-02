@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,7 +18,7 @@ const timeFormatting = html.slice(html.indexOf('const mmss='), html.indexOf('con
 const scales = html.slice(html.indexOf('const powerScale='), html.indexOf('const view='));
 
 test('formats elapsed time in hours from one hour onward', () => {
- const context = vm.createContext({});
+ const context = withUnits(vm.createContext({}));
  vm.runInContext(timeFormatting, context);
  for (const [seconds, expected] of [[0,'0:00'],[3599.9,'59:59'],[3600,'1:00:00'],[3780,'1:03:00'],[36000,'10:00:00']]) {
   assert.equal(vm.runInContext(`formatElapsed(${seconds})`, context), expected);
@@ -41,7 +42,7 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
    if (bytes[0] === failWrite) throw Error('Écriture Bluetooth impossible');
   }
  };
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   $: id => {
    if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false, checked:true, focus() {}, select() {}, showModal() {this.open=true}, close() {this.open=false}});
    if (id === 'freeSpeedControls' && !elements.get(id).querySelectorAll) elements.get(id).querySelectorAll = () => speedButtons;
@@ -57,7 +58,7 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
   clearTimeout(id) { timeouts.delete(id); },
   setInterval() { return 1; }, point() {}, view() {}, wake() {}, draw() {}, tick() {},
   powerCommand: w => w > 0 ? [5, w & 255, w >> 8] : [4, 0], MAX_POWER: 1800
- });
+ }));
  vm.runInContext(startFree, context);
  const click = () => vm.runInContext('startFreeSession()', context);
  const flushTasks = () => new Promise(resolve => setImmediate(resolve));
@@ -255,10 +256,10 @@ test('a timed-out power change blocks retries until the home trainer reconnects'
 
 test('free-session chart uses a taller plot and a fixed 80 bpm minimum with 20 bpm headroom', () => {
  const elements = new Map();
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   $:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},
   window:{matchMedia:()=>({matches:false})}
- });
+ }));
  vm.runInContext(profilesLogic + timeFormatting + scales + plotResult, context);
  const chart = (rates) => {
   context.testResult = {free:true,T:10,pts:rates.map((hr,i)=>({elapsed:i*10,v:2,e:0,hr}))};
@@ -283,10 +284,10 @@ test('free-session chart uses a taller plot and a fixed 80 bpm minimum with 20 b
 
 test('session summary uses the same fixed heart-rate scale as the live graph', () => {
  const elements = new Map();
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   $:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},
   window:{matchMedia:()=>({matches:false})}
- });
+ }));
  vm.runInContext(profilesLogic + timeFormatting + scales + plotResult, context);
  const chart = (points, showHeartRate = true) => {
   context.testResult = {T:40,pts:points.map((point,i)=>({elapsed:i*10,v:2,e:0,...point}))};
@@ -325,7 +326,7 @@ test('dashboard preview removes its duplicate legend and distinguishes grade fro
 test('programmed sessions without a treadmill use simulation in either mode', () => {
  for (const auto of [true, false]) {
   const elements = new Map();
-  const context = vm.createContext({
+  const context = withUnits(vm.createContext({
    $: id => {
     if (!elements.has(id)) elements.set(id, {textContent:'',value:id === 'name'?'Test':'',checked:false});
     return elements.get(id);
@@ -334,7 +335,7 @@ test('programmed sessions without a treadmill use simulation in either mode', ()
    stepType:step=>step.type, sec:()=>60, treadmillData:null, treadmillDevice:null, cp:null,
    Date, AudioContext:class {}, lap(){}, point(){}, buildRunPlot(){}, view(){}, wake(){}, tick(){},
    setInterval(){return 1}, draw(){}
-  });
+  }));
   vm.runInContext(startProgram, context);
   vm.runInContext(`startSession(${auto})`, context);
   assert.equal(context.S.simulated, true);
@@ -345,7 +346,7 @@ test('programmed sessions without a treadmill use simulation in either mode', ()
 
 test('finishing a simulation does not stop a home trainer or save a result', () => {
  const elements = new Map(), calls = [];
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   $: id => {
    if (!elements.has(id)) elements.set(id, {textContent:'',checked:false,value:''});
    return elements.get(id);
@@ -354,7 +355,7 @@ test('finishing a simulation does not stop a home trainer or save a result', () 
   timer:1, lock:null, window:{}, crypto:{randomUUID:()=> 'simulation'},
   clearInterval(){}, voicePause(){}, stopTreadmill(){calls.push('stop')},
   showEnd(){calls.push('show')}, savePendingHistory(){calls.push('save')}
- });
+ }));
  vm.runInContext(profilesLogic + finishSession, context);
  vm.runInContext('finish()', context);
  assert.deepEqual(calls, ['show']);
@@ -391,7 +392,7 @@ test('reports an unanswered start command without recording a false start', asyn
 
 function harness({waiting = false} = {}) {
  let now = 100000;
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   Date: {now: () => now},
   $: () => ({checked:false}),
   S: {free:true, waiting, idle:false, T:0, D:0, U:0, last:now, clock:now, t0:now, paused:false,
@@ -399,7 +400,7 @@ function harness({waiting = false} = {}) {
   M: {v:12, w:200, vAt:now, wAt:now},
   point() { context.S.pts.push({time:context.S.clock, paused:!!(context.S.paused || context.S.idle)}); },
   draw() {}
- });
+ }));
  vm.runInContext(measurement + tick, context);
  return {
   state:context.S,
@@ -473,7 +474,7 @@ test('missing power and pause do not invent work or advance the active timer', (
 });
 
 test('stale measurements expire even when unrelated home trainer packets arrive', () => {
- const context = vm.createContext({});
+ const context = withUnits(vm.createContext({}));
  vm.runInContext(measurement, context);
  context.reading = {v:12, w:200, vAt:1000, wAt:1000, t:4000};
  assert.equal(vm.runInContext('freeMeasurement(reading, 3999).speed', context), 12);
@@ -482,7 +483,7 @@ test('stale measurements expire even when unrelated home trainer packets arrive'
 });
 
 test('a packet received during a tick does not erase the preceding measurement', () => {
- const context = vm.createContext({});
+ const context = withUnits(vm.createContext({}));
  vm.runInContext(measurement, context);
  context.reading = {
   v:14, vAt:1150, vHistory:[{t:1000,value:12},{t:1150,value:14}],
@@ -494,7 +495,7 @@ test('a packet received during a tick does not erase the preceding measurement',
 });
 
 test('TCX omits unavailable measurements and records the incomplete-data warning', () => {
- const context = vm.createContext({});
+ const context = withUnits(vm.createContext({}));
  vm.runInContext(tcx, context);
  context.session = {
   free:true, missingSpeed:1, missingPower:1, t0:100000,

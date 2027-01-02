@@ -1,6 +1,7 @@
+const withUnits=require('./with-units.js');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const context=vm.createContext({});
+const context=withUnits(vm.createContext({}));
 vm.runInContext(html.slice(html.indexOf('// séance similaire : calcul'),html.indexOf('// fin du calcul de la séance similaire'))+';globalThis.make=similarSteps;globalThis.short=similarShort',context);
 const step=(type,t,v,g)=>({name:type,type,t,v,g}),V=250,R=120;
 const base=[step('warmup',600,R,G0()),...Array.from({length:5},()=>[step('effort',180,V,1),step('recovery',120,R,0)]).flat(),step('cooldown',360,R,0)];

@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -15,14 +16,14 @@ function harness(saved, {readFails = false, writeFails = false} = {}) {
   theme:{value:'', addEventListener(event, callback) {this[event] = callback;}},
   themeStatus:{textContent:''}
  };
- const context = vm.createContext({
+ const context = withUnits(vm.createContext({
   document:{documentElement:{dataset}},
   localStorage:{
    getItem(key) {if (readFails) throw Error('unavailable'); return storage.get(key) ?? null;},
    setItem(key, value) {if (writeFails) throw Error('unavailable'); storage.set(key, value);}
   },
   $:id => elements[id]
- });
+ }));
  vm.runInContext(initialTheme, context);
  vm.runInContext(themeSettings, context);
  return {dataset, storage, elements, change(value) {elements.theme.value = value; elements.theme.change();}};

@@ -1,3 +1,4 @@
+const withUnits=require('./with-units.js');
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,11 +11,11 @@ const start = html.indexOf('const exportName='), last = "$('share').onclick=()=>
 function harness({userAgent = 'iPhone', canShare = () => true, share = async () => {}} = {}) {
  const elements = {dl:{}, share:{}, shareFit:{}, msg:{}, shareLinks:{hidden:true}};
  const shared = [], downloads = [];
- const context = vm.createContext({$:id => elements[id], File, Blob, setTimeout() {},
+ const context = withUnits(vm.createContext({$:id => elements[id], File, Blob, setTimeout() {},
   URL:{createObjectURL:() => 'blob:x', revokeObjectURL() {}},
   document:{createElement:() => ({click() { downloads.push(this.download); }})},
   result:{t0:Date.UTC(2026, 11, 24, 10, 30), T:1, D:5, U:200, pos:'', gps:false, pts:[], laps:[]}, tcx:() => '<tcx/>',
-  navigator:{userAgent, platform:'', maxTouchPoints:5, canShare, share:async d => { shared.push(d); return share(); }}});
+  navigator:{userAgent, platform:'', maxTouchPoints:5, canShare, share:async d => { shared.push(d); return share(); }}}));
  vm.runInContext(html.slice(start, end), context);
  return {elements, shared, downloads, context};
 }
@@ -57,8 +58,8 @@ test('un partage annulé ne télécharge rien, une simulation se partage avec un
 
 test('le TCX d’une simulation contient les valeurs du programme et le signale', () => {
  const from = html.indexOf('function tcx(r){');
- const context = vm.createContext({r:{simulated:true, t0:0, pos:'', gps:false, laps:[{start:0, from:0, T:1, D:0, U:200}],
-  pts:[{time:0, d:0, a:100, v:null, w:null, wt:210, c:null}, {time:1000, d:0, a:100, v:null, w:0, wt:0, c:0, paused:true}]}});
+ const context = withUnits(vm.createContext({r:{simulated:true, t0:0, pos:'', gps:false, laps:[{start:0, from:0, T:1, D:0, U:200}],
+  pts:[{time:0, d:0, a:100, v:null, w:null, wt:210, c:null}, {time:1000, d:0, a:100, v:null, w:0, wt:0, c:0, paused:true}]}}));
  vm.runInContext(html.slice(from, start), context);
  const xml = vm.runInContext('tcx(r)', context);
  assert.match(xml, /<Notes>Simulation/);

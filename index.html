@@ -771,7 +771,7 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.31</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.32</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -788,13 +788,16 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
    <p>Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.</p>
    <p id="backupStatus" role="status" aria-live="polite"></p>
   </section>
-  <section class="similar-panel settings-panel" data-tab="display" hidden><h3>Affichage</h3>
-   <h4 id="themeTitle">Thème de l’application</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="themeTitle" data-select="theme" style="--n:3"></div>
-   <select id="theme" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Automatique</option></select>
-   <p id="themeStatus" role="status"></p>
+  <section class="similar-panel settings-panel" data-tab="display" hidden><h3>Langue et affichage</h3>
+   <h4 id="langTitle">Langue de l’application et des annonces vocales</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="langTitle" data-select="language" style="--n:3"></div>
+   <select id="language" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select>
    <h4 id="unitsTitle">Unités</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="unitsTitle" data-select="units" style="--n:3"></div>
    <select id="units" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="metric" data-note="km, km/h">Métrique</option><option value="imperial" data-note="miles, mph">Impérial</option></select>
    <p id="unitsStatus" role="status"></p>
+   <p>Changer la langue ou les unités recharge l’application : le capteur cardio sera à reconnecter.</p>
+   <h4 id="themeTitle">Thème de l’application</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="themeTitle" data-select="theme" style="--n:3"></div>
+   <select id="theme" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Automatique</option></select>
+   <p id="themeStatus" role="status"></p>
   </section>
  </div>
 </div>
@@ -953,14 +956,645 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
   <div class="app-dialog-actions"><button id="recoverySave" class="go">Enregistrer dans l’historique</button><button id="recoveryDelete">Supprimer</button></div>
  </dialog>
 </main>
+<script id="i18n">
+// Langue de l'interface. Le code reste écrit en français ; en anglais, chaque texte affiché est traduit
+// par ce dictionnaire. {} = repris tel quel, {t} = traduit à son tour, {n} = nombre, {c} = chrono ou décimal.
+const LANG=(()=>{try{return localStorage.getItem('ht.lang')==='en'?'en':'fr'}catch{return 'fr'}})();
+const EN_TEXT=`
+Installer l’application=Install the app
+Connexions=Connections
+Connecter le tapis=Connect the treadmill
+Tapis non connecté=Treadmill not connected
+Connecter le capteur cardio=Connect the heart rate sensor
+Capteur cardio non connecté=Heart rate sensor not connected
+Profil=Profile
+⛶ Plein écran=⛶ Full screen
+Choisir une séance=Choose a workout
+＋ Nouvelle séance=＋ New workout
+Rechercher une séance=Search for a workout
+Rechercher une séance…=Search for a workout…
+Séance en cours=Current workout
+Modifier=Edit
+Dupliquer=Duplicate
+Supprimer=Delete
+Aucune séance sélectionnée=No workout selected
+Séance similaire=Similar workout
+Sélectionnez une séance ou créez-en une pour afficher son profil.=Select a workout or create one to see its profile.
+Durée totale=Total time
+Distance estimée=Estimated distance
+Dénivelé cumulé=Elevation gain
+Dénivelé Cumulé=Elevation Gain
+Pente programmée en barres=Planned incline as bars
+▶ Démarrer en auto=▶ Start in auto
+Vitesse et pente pilotées=Speed and incline controlled
+▶ Démarrer en manuel=▶ Start in manual
+Séance libre · choix de l’allure de départ=Free workout · choose the starting pace
+Paramètres de séance=Workout settings
+Annonces vocales=Voice announcements
+3 secondes avant=3 seconds before
+5 secondes avant=5 seconds before
+10 secondes avant=10 seconds before
+Ajouter une piste virtuelle de 400 m (déconseillé : Garmin remplace alors l’altitude de la séance par celle de la carte, qui est plate)=Add a virtual 400 m track (not recommended: Garmin then replaces the workout’s elevation with the map’s, which is flat)
+Position de la piste · Stade Jouhanisson, Le Quesnoy (latitude, longitude)=Track position · Stade Jouhanisson, Le Quesnoy (latitude, longitude)
+Historique des séances=Workout history
+Retrouve tes séances et les performances de tes efforts sur cet appareil.=Find your workouts and interval results on this device.
+Voir l’historique=View history
+Modifier la séance=Edit workout
+Retour à l’accueil=Back to home
+Nom de la séance=Workout name
+Type de séance=Workout type
+Programme=Program
+Choisissez le type de chaque étape. Enregistrez la séance pour conserver vos modifications.=Choose the type of each step. Save the workout to keep your changes.
+Étape=Step
+étape=step
+Durée (min:s)=Time (min:s)
+Pente %=Incline %
+Ajouter une étape=Add a step
+Tout effacer=Clear all
+Ajouter des intervalles=Add intervals
+Répétitions=Repeats
+Effort=Interval
+Récup=Recovery
+Ajouter=Add
+Enregistrer la séance=Save workout
+Allure de départ=Starting pace
+Tapis non connecté au démarrage : simulation sans pilotage ni enregistrement.=Treadmill not connected at start: simulation with no control or recording.
+Annuler le démarrage=Cancel start
+Réglages=Settings
+Profils=Profiles
+« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.=Use “Edit” to change the name, photo, heart rate zones and default profile.
+＋ Nouveau profil=＋ New profile
+Importer et exporter des séances=Import and export workouts
+Importer=Import
+Ajoute une séance à partir d’un fichier XML.=Adds a workout from an XML file.
+Choisir un fichier=Choose a file
+Exporter=Export
+Crée un fichier XML de la séance choisie.=Creates an XML file of the chosen workout.
+Sauvegarde=Backup
+Un seul fichier avec vos séances, votre historique et vos profils (photos comprises). Gardez-en une copie ailleurs que sur la tablette, par exemple sur Google Drive.=A single file with your workouts, history and profiles (photos included). Keep a copy somewhere other than the tablet, such as Google Drive.
+Sauvegarder mes données=Back up my data
+Restaurer une sauvegarde=Restore a backup
+Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.=Restoring adds what is missing, without deleting or replacing what is already on the tablet.
+Affichage=Display
+Langue et affichage=Language and display
+Langue de l’application et des annonces vocales=Language of the app and voice announcements
+Changer la langue ou les unités recharge l’application : le capteur cardio sera à reconnecter.=Changing the language or units reloads the app: you will need to reconnect the heart rate sensor.
+Thème de l’application=App theme
+Sombre=Dark
+Clair=Light
+Automatique=Automatic
+Unités=Units
+Métrique=Metric
+Impérial=Imperial
+km, km/h, min/km, mètres=km, km/h, min/km, metres
+miles, mph, min/mile, pieds=miles, mph, min/mile, feet
+Modifier le profil=Edit profile
+Retour aux réglages=Back to settings
+Compte invité : rien n’est conservé sur l’appareil. Les zones servent le temps de l’utilisation de l’appli, puis reviennent aux valeurs standard.=Guest account: nothing is kept on the device. The zones apply while you use the app, then return to the standard values.
+Galerie=Gallery
+Nom du profil=Profile name
+FC max (bpm)=Max HR (bpm)
+FC repos (bpm)=Resting HR (bpm)
+FC seuil lactique (bpm)=Lactate threshold HR (bpm)
+Calcul des zones=Zone calculation
+Utiliser ce profil automatiquement à chaque démarrage de l’appli=Use this profile automatically every time the app starts
+Enregistrer=Save
+Créer une séance similaire=Create a similar workout
+Retour=Back
+Difficulté=Difficulty
+Jouer sur=Adjust
+Forme du fractionné=Interval structure
+Autre proposition=Another suggestion
+Séance d’origine=Original workout
+Proposition=Suggestion
+Nom=Name
+Séances enregistrées sur cet appareil. Dans le détail, choisissez « Efforts uniquement » ou « Tout » pour les performances et le bilan par étape.=Workouts saved on this device. In the details, choose “Intervals only” or “All” for the results and the step-by-step summary.
+Profil de la séance=Workout profile
+Profil de la séance libre=Free workout profile
+Vitesse (km/h)=Speed (km/h)
+Vitesse (mph)=Speed (mph)
+Vitesse ({})=Speed ({})
+Pente (%)=Incline (%)
+FC (bpm)=HR (bpm)
+Vous êtes ici=You are here
+Choisir la vitesse (km/h)=Choose the speed (km/h)
+Choisir la vitesse (mph)=Choose the speed (mph)
+Annuler=Cancel
+Allure (min/km)=Pace (min/km)
+Allure (min/mi)=Pace (min/mi)
+Temps Total=Total Time
+Fréquence Cardiaque=Heart Rate
+Fréquence Cardiaque ·=Heart Rate ·
+Étape suivante=Next step
+Plein écran=Full screen
+Terminer la séance=End workout
+Séance terminée=Workout complete
+Séance entière=Whole workout
+Distance totale=Total distance
+Performances des efforts=Interval results
+Efforts uniquement=Intervals only
+Tout=All
+Temps d’effort=Interval time
+Distance d’effort=Interval distance
+Allure moyenne=Average pace
+Vitesse moyenne=Average speed
+FC moyenne=Average HR
+FC max.=Max HR
+Bilan par effort=Interval summary
+Bilan par étape=Step summary
+Durée=Time
+Vitesse moy.=Avg. speed
+FC moy.=Avg. HR
+Afficher la fréquence cardiaque=Show heart rate
+Télécharger le fichier TCX=Download the TCX file
+Partager en FIT=Share as FIT
+Partager en TCX=Share as TCX
+Supprimer de l’historique=Delete from history
+Ouvrir Garmin Connect=Open Garmin Connect
+Ouvrir Strava=Open Strava
+Réessayer l’enregistrement dans l’historique=Retry saving to history
+Garmin : connect.garmin.com, « Importer des données ».=Garmin: connect.garmin.com, “Import Data”.
+Strava : strava.com/upload/select.=Strava: strava.com/upload/select.
+Qui s’entraîne ?=Who is training?
+Séance interrompue=Interrupted workout
+La dernière séance ne s’est pas terminée normalement.=The last workout did not end normally.
+Enregistrer dans l’historique=Save to history
+État du tapis : {t}=Treadmill status: {}
+État du capteur cardio : {t}=Heart rate sensor status: {}
+État du home trainer : {t}=Smart trainer status: {}
+État du tapis=Treadmill status
+État du capteur cardio=Heart rate sensor status
+Choisir le profil=Choose the profile
+Séances disponibles=Available workouts
+Délai avant le prochain segment=Delay before the next segment
+Donnez un nom à votre séance=Give your workout a name
+Rubriques des réglages=Settings sections
+Importer une séance XML=Import an XML workout
+Séance à exporter=Workout to export
+Choisir ou prendre une photo de profil=Choose or take a profile photo
+Retirer la photo=Remove the photo
+Méthode de calcul des zones=Zone calculation method
+Profil de la séance d’origine=Profile of the original workout
+Profil de la séance proposée=Profile of the suggested workout
+Étapes de la séance=Workout steps
+Choisir la vitesse=Choose the speed
+Étape actuelle=Current step
+Modifier la vitesse=Change the speed
+Étapes à afficher=Steps to show
+arrêt=stopped
+Échauffement=Warm-up
+Récupération=Recovery
+Retour au calme=Cool-down
+Fractionné=Intervals
+Côte=Hills
+Seuil=Threshold
+Autre=Other
+Impossible d’enregistrer les séances sur cet appareil.=Unable to save workouts on this device.
+Le programme contient des modifications non enregistrées. Les abandonner ?=The program has unsaved changes. Discard them?
+Nouvelle séance=New workout
+Enregistrée=Saved
+Non enregistrée=Not saved
+Type de l’étape {n}=Type of step {}
+À classer : {t}=To classify: {}
+Dupliquer cette étape=Duplicate this step
+Déplacer vers le haut=Move up
+Déplacer vers le bas=Move down
+Supprimer cette étape=Delete this step
+Réglages sur le tapis=Set on the treadmill
+Non enregistrée · appuyer pour abandonner=Not saved · tap to discard
+Aucune séance ne correspond à cette recherche.=No workout matches this search.
+Aucune séance enregistrée pour le moment. Importez un fichier XML ou enregistrez votre programme ci-dessous.=No saved workouts yet. Import an XML file or create a new workout.
+Étapes=Steps
+Odomètre=Distance
+Quitter sans enregistrer ? Les modifications de cette séance seront perdues.=Leave without saving? The changes to this workout will be lost.
+Quitter sans enregistrer ? Les modifications de ce profil seront perdues.=Leave without saving? The changes to this profile will be lost.
+Abandonner les modifications non enregistrées de cette séance ?=Discard the unsaved changes to this workout?
+Les modifications non enregistrées seront également fermées.=Unsaved changes will also be discarded.
+Supprimer définitivement la séance « {} » ?=Permanently delete the workout “{}”?
+Séance « {} » supprimée.=Workout “{}” deleted.
+Donnez un nom à la séance avant de l’enregistrer.=Give the workout a name before saving it.
+Ajoutez au moins une étape avant d’enregistrer.=Add at least one step before saving.
+Une séance porte déjà ce nom. Choisissez un autre nom.=A workout already has this name. Choose another name.
+Séance « {} » enregistrée.=Workout “{}” saved.
+Séance « {} » enregistrée, mais pas son type.=Workout “{}” saved, but not its type.
+Choisissez une séance à exporter.=Choose a workout to export.
+Le nom de la séance contient un caractère interdit en XML.=The workout name contains a character not allowed in XML.
+Ajoutez au moins une étape avant l’export.=Add at least one step before exporting.
+Durée invalide à l’étape {n} : indiquez une durée supérieure à zéro.=Invalid time at step {}: enter a time greater than zero.
+Le nom de l’étape {n} contient un caractère interdit en XML.=The name of step {} contains a character not allowed in XML.
+Vitesse ou pente invalide à l’étape {n}.=Invalid speed or incline at step {}.
+Séance=Workout
+Export XML lancé.=XML export started.
+Le fichier XML est mal formé.=The XML file is malformed.
+Aucune étape <row> trouvée dans le fichier XML.=No <row> step found in the XML file.
+Durée invalide à l’étape {n}.=Invalid time at step {}.
+Vitesse, pente ou durée hors limites à l’étape {n}.=Speed, incline or time out of range at step {}.
+Étape {n}=Step {}
+Séance importée=Imported workout
+Une séance « {} » existe déjà. La remplacer par le fichier importé ?=A workout “{}” already exists. Replace it with the imported file?
+« {} » importée ({n} étapes) et enregistrée.=“{}” imported ({} steps) and saved.
+Impossible de lire ce fichier XML.=Unable to read this XML file.
+Pilotage automatique interrompu : réglez et arrêtez le tapis manuellement.=Automatic control interrupted: set and stop the treadmill manually.
+Tapis déconnecté=Treadmill disconnected
+Commande au tapis impossible : réglez-le à la main.=Unable to control the treadmill: set it by hand.
+Séance terminée : arrêtez le tapis manuellement (mode manuel).=Workout complete: stop the treadmill manually (manual mode).
+Mode manuel : arrêtez le tapis vous-même.=Manual mode: stop the treadmill yourself.
+Tapis connecté en lecture seule : arrêtez-le manuellement.=Treadmill connected read-only: stop it manually.
+Commande d’arrêt envoyée au tapis.=Stop command sent to the treadmill.
+Connexion au tapis…=Connecting to the treadmill…
+Le tapis a été déconnecté.=The treadmill was disconnected.
+votre tapis=your treadmill
+votre home trainer=your smart trainer
+Connecté à {t}=Connected to {}
+Connecté à {t} (lecture seule)=Connected to {} (read-only)
+Connexion impossible : {t}=Connection failed: {}
+Nouvelle tentative dans 10 s.=Retrying in 10 s.
+Tapis autorisé introuvable : sélectionnez-le avec « Connecter le tapis ».=Authorised treadmill not found: select it with “Connect the treadmill”.
+Recherche du tapis impossible : {t}=Treadmill search failed: {}
+Bluetooth indisponible : ouvrez la page dans Chrome, en HTTPS.=Bluetooth unavailable: open the page in Chrome, over HTTPS.
+Impossible de mémoriser le tapis pour le prochain démarrage.=Unable to remember the treadmill for the next start.
+Sélection du tapis impossible : {t}=Treadmill selection failed: {}
+Impossible de retrouver le tapis mémorisé : sélectionnez-le avec « Connecter le tapis ».=Unable to find the remembered treadmill: select it with “Connect the treadmill”.
+Sélectionnez le tapis une première fois pour activer la connexion automatique.=Select the treadmill once to enable automatic connection.
+Connexion automatique indisponible dans ce navigateur : utilisez « Connecter le tapis ».=Automatic connection is not available in this browser: use “Connect the treadmill”.
+Facile=Easy
+Invité=Guest
+Fréquence Cardiaque · {t}=Heart Rate · {}
+Nouveau profil=New profile
+Temporaire, rien n’est conservé=Temporary, nothing is kept
+FC max {n} · repos {n} bpm=Max HR {} · resting {} bpm
+profil par défaut=default profile
+FC max {n}=Max HR {}
+repos {n} bpm=resting {} bpm
+Modifier le profil Invité=Edit profile Guest
+Modifier le profil {}=Edit profile {}
+Supprimer le profil {}=Delete profile {}
+Gardez au moins un profil enregistré.=Keep at least one saved profile.
+Supprimer le profil « {} » ?=Delete the profile “{}”?
+Profil « {} » supprimé.=Profile “{}” deleted.
+Impossible d’enregistrer : stockage de l’appareil indisponible.=Unable to save: device storage unavailable.
+bpm (manuel)=bpm (manual)
+% FC max=% max HR
+FC max=Max HR
+% RFC=% HRR
+% FC seuil lactique=% lactate threshold HR
+% seuil=% threshold
+Saisissez directement la fin de chaque zone en battements par minute.=Enter the end of each zone directly in beats per minute.
+Zones calculées en pourcentage de la FC max.=Zones calculated as a percentage of max HR.
+Zones calculées sur la réserve de FC (FC max moins FC repos).=Zones calculated from the HR reserve (max HR minus resting HR).
+Zones calculées en pourcentage de la FC au seuil lactique ; la zone 5 va jusqu’à la FC max.=Zones calculated as a percentage of lactate threshold HR; zone 5 goes up to max HR.
+Mêmes couleurs que Garmin.=Same colours as Garmin.
+Fin de la zone {n}=End of zone {}
+Photo choisie : enregistrez le profil pour la conserver.=Photo chosen: save the profile to keep it.
+Cette image n’a pas pu être lue : essayez une autre photo.=This image could not be read: try another photo.
+Photo retirée : enregistrez le profil pour confirmer.=Photo removed: save the profile to confirm.
+jusqu’à=up to
+à=to
+de {n}=from {}
+Donnez un nom au profil.=Give the profile a name.
+La FC max doit être comprise entre 30 et 250 bpm.=Max HR must be between 30 and 250 bpm.
+La FC repos doit être comprise entre 30 bpm et la FC max.=Resting HR must be between 30 bpm and max HR.
+La FC seuil lactique doit être comprise entre 30 bpm et la FC max.=Lactate threshold HR must be between 30 bpm and max HR.
+En mode manuel, la FC max doit dépasser la fin de la zone 4 ({n} bpm). Baissez d’abord les zones, ou choisissez « % FC max » pour que les zones suivent la FC max.=In manual mode, max HR must be above the end of zone 4 ({} bpm). Lower the zones first, or choose “% max HR” so that the zones follow max HR.
+Les fréquences des zones doivent être comprises entre 30 et 250 bpm.=Zone heart rates must be between 30 and 250 bpm.
+Chaque zone doit se terminer plus haut que la précédente.=Each zone must end higher than the previous one.
+Zones appliquées pour cette utilisation.=Zones applied for this session.
+Profil « {} » enregistré.=Profile “{}” saved.
+Profil {n}=Profile {}
+Connecté · {t}=Connected · {}
+Recherche du capteur cardio…=Searching for the heart rate sensor…
+Capteur cardio déconnecté=Heart rate sensor disconnected
+Déconnecter le capteur cardio=Disconnect the heart rate sensor
+capteur cardio=heart rate sensor
+{t} : {t}, {t}, {} {t}, pente {} pour cent.={}: {}, {}, {} {}, incline {} percent.
+{t} : {t}, {t}, {} watts.={}: {}, {}, {} watts.
+{t} : {t}, {t}, roue libre.={}: {}, {}, free wheel.
+{t} : {t}, {t}, {} watts, cadence {} tours par minute.={}: {}, {}, {} watts, cadence {} rpm.
+{t} : {t}, {t}, roue libre, cadence {} tours par minute.={}: {}, {}, free wheel, cadence {} rpm.
+miles par heure=miles per hour
+kilomètres heure=kilometres per hour
+moins d’une seconde=less than a second
+Prochain segment=Next segment
+Début=Start
+Attendez la fin de la commande de vitesse.=Wait for the speed command to finish.
+Enregistrez d’abord la séance précédente dans l’historique.=Save the previous workout to history first.
+Classez toutes les étapes avant de démarrer la séance.=Classify every step before starting the workout.
+Commande précédente non confirmée : reconnectez le tapis avant le pilotage automatique.=Previous command not confirmed: reconnect the treadmill before automatic control.
+Mode auto indisponible : connectez un tapis acceptant les commandes, ou choisissez le mode manuel.=Auto mode unavailable: connect a treadmill that accepts commands, or choose manual mode.
+Simulation : tapis non connecté au démarrage, aucun pilotage ni enregistrement.=Simulation: treadmill not connected at start, no control or recording.
+Commande refusée par le tapis=Command refused by the treadmill
+Réponse du tapis non reçue=No response from the treadmill
+Application en arrière-plan=App in the background
+Application en arrière-plan : démarrage annulé.=App in the background: start cancelled.
+Démarrage annulé.=Start cancelled.
+Annonces vocales désactivées.=Voice announcements off.
+Compte à rebours vocal indisponible sur ce navigateur.=Voice countdown not available in this browser.
+Début de séance=Workout start
+Compte à rebours vocal indisponible.=Voice countdown unavailable.
+Tapis déconnecté : démarrage annulé.=Treadmill disconnected: start cancelled.
+Démarrage du tapis à {}=Starting the treadmill at {}
+Simulation à {}=Simulation at {}
+Commande précédente non confirmée : reconnectez le tapis avant de démarrer.=Previous command not confirmed: reconnect the treadmill before starting.
+Connectez un tapis acceptant les commandes Bluetooth pour démarrer la séance libre.=Connect a treadmill that accepts Bluetooth commands to start the free workout.
+Temps=Time
+Séance libre=Free workout
+Démarrage impossible : {t}. Vérifiez le tapis et arrêtez-le manuellement si nécessaire.=Unable to start: {}. Check the treadmill and stop it manually if needed.
+Vitesse non disponible.=Speed not available.
+Reprenez la séance avant de changer la vitesse.=Resume the workout before changing the speed.
+Simulation : vitesse réglée à {}.=Simulation: speed set to {}.
+Commande précédente non confirmée : reconnectez le tapis avant de réessayer.=Previous command not confirmed: reconnect the treadmill before trying again.
+Tapis déconnecté : modifiez la vitesse directement sur le tapis.=Treadmill disconnected: change the speed directly on the treadmill.
+Demande de {} en cours…=Requesting {}…
+Séance en pause : changement de vitesse annulé.=Workout paused: speed change cancelled.
+Vitesse demandée : {}. Vérifiez la vitesse affichée.=Speed requested: {}. Check the speed shown.
+Commande de {} acceptée après la fin : arrêtez le tapis manuellement.={} command accepted after the end: stop the treadmill manually.
+Commande de vitesse non confirmée : {t}. Vérifiez la vitesse sur le tapis.=Speed command not confirmed: {}. Check the speed on the treadmill.
+Commande de vitesse non confirmée : {t}. Vérifiez la vitesse sur le tapis. Reconnectez le tapis avant de réessayer.=Speed command not confirmed: {}. Check the speed on the treadmill. Reconnect the treadmill before trying again.
+Dernière étape=Last step
+Ensuite=Next
+En cours=Now
+Se termine=Ending
+En pause=Paused
+Commence dans {n} s=Starts in {} s
+Vitesse du tapis indisponible : la distance ne peut pas être enregistrée.=Treadmill speed unavailable: distance cannot be recorded.
+Pente non transmise : dénivelé incomplet.=Incline not received: incomplete elevation.
+Connexion ou vitesse interrompue : distance et allure seront incomplètes.=Connection or speed interrupted: distance and pace will be incomplete.
+Reprendre=Resume
+Ensuite : {t}=Next: {}
+Tapis : {}, pente {} %=Treadmill: {}, incline {}%
+Plein écran indisponible sur ce navigateur.=Full screen not available in this browser.
+Quitter le plein écran=Exit full screen
+Confirmer la fin=Confirm end
+La base est bloquée par un autre onglet.=The database is blocked by another tab.
+Enregistrement annulé.=Saving cancelled.
+Enregistrement dans l’historique…=Saving to history…
+Séance enregistrée dans l’historique de cet appareil.=Workout saved to this device’s history.
+Impossible d’enregistrer la séance dans l’historique : {t}. Réessayez avant de démarrer une autre séance et téléchargez le TCX avant de quitter.=Unable to save the workout to history: {}. Try again before starting another workout and download the TCX before leaving.
+Chargement…=Loading…
+Aucune séance terminée enregistrée sur cet appareil.=No completed workout saved on this device.
+{} (incomplète)={} (incomplete)
+{} (incomplet)={} (incomplete)
+Impossible de charger l’historique : {t}. Réessayez.=Unable to load the history: {}. Try again.
+Supprimer « {} » du {} de l’historique de cet appareil ? Le programme enregistré ne sera pas supprimé.=Delete “{}” of {} from this device’s history? The saved program will not be deleted.
+Suppression en cours…=Deleting…
+Impossible de supprimer la séance de l’historique : {t}. Réessayez.=Unable to delete the workout from history: {}. Try again.
+Aucune donnée de fréquence cardiaque enregistrée pour cette séance.=No heart rate data recorded for this workout.
+Temps écoulé=Elapsed time
+Graphique de la vitesse et de la pente prévue pendant la séance=Chart of speed and planned incline during the workout
+Dénivelé cumulé ({})=Elevation gain ({})
+Ajoutez une étape avec une durée pour afficher son profil.=Add a step with a time to see its profile.
+Sans séance sélectionnée, démarrez en manuel pour une séance libre (allure de départ au choix).=With no workout selected, start in manual for a free workout (choose your starting pace).
+Simulation : séance non enregistrée dans l’historique. Partagez-la avant de quitter cet écran si vous voulez la garder.=Simulation: workout not saved to history. Share it before leaving this screen if you want to keep it.
+toutes les étapes=all steps
+les étapes Effort=the Interval steps
+Bilan de la séance=Workout summary
+Performances de toutes les étapes=Results for all steps
+La vitesse a été interrompue : distance incomplète et allure moyenne indisponible.=Speed was interrupted: incomplete distance and no average pace.
+Le dénivelé est incomplet car les mesures de vitesse ou de pente manquent.=Elevation is incomplete because speed or incline readings are missing.
+Le type des étapes n’a pas été enregistré pour cette ancienne séance. Le bilan par étape est indisponible.=Step types were not recorded for this older workout. The step summary is unavailable.
+Aucune étape réalisée dans cette séance.=No step completed in this workout.
+Les valeurs affichées concernent {t}. La vitesse peut être estimée si le tapis ne transmet pas de mesure.=The values shown are for {}. Speed may be estimated if the treadmill sends no reading.
+Effort {n}=Interval {}
+Récup {n}=Recovery {}
+Retour à l’historique=Back to history
+Séance en attente d’enregistrement dans l’historique.=Workout waiting to be saved to history.
+Simulation : valeurs issues du programme, non mesurées.=Simulation: values from the program, not measured.
+Mesures incomplètes : vitesse ou pente indisponible pendant la séance.=Incomplete readings: speed or incline unavailable during the workout.
+Téléchargement demandé : vérifiez que le fichier est dans vos téléchargements.=Download requested: check that the file is in your downloads.
+Téléchargement demandé : ouvrez Garmin ou Strava, puis choisissez le fichier {} dans vos téléchargements.=Download requested: open Garmin or Strava, then choose the {} file in your downloads.
+Partage terminé. Pour Garmin : après « Enregistrer dans Fichiers », ouvrez Garmin Connect ci-dessous et importez le fichier.=Sharing complete. For Garmin: after “Save to Files”, open Garmin Connect below and import the file.
+Partage annulé.=Sharing cancelled.
+Impossible de lire le thème enregistré sur cet appareil.=Unable to read the theme saved on this device.
+Impossible d’enregistrer le thème sur cet appareil.=Unable to save the theme on this device.
+Synthèse vocale non disponible sur ce navigateur.=Speech synthesis not available in this browser.
+· Annonces {t} · Piste virtuelle {t}=· Announcements {} · Virtual track {}
+· Annonces {t}=· Announcements {}
+{n} s avant={} s before
+désactivées=off
+activée=on
+désactivée=off
+Copie non enregistrée : modifiez-la si besoin, puis appuyez sur « Enregistrer la séance ».=Copy not saved: edit it if needed, then tap “Save workout”.
+« {} », {} : {} et {} déjà réalisés.=“{}”, {}: {} and {} already done.
+Séance interrompue, récupérée jusqu’aux dernières secondes enregistrées.=Interrupted workout, recovered up to the last seconds recorded.
+Supprimer définitivement cette séance interrompue ?=Permanently delete this interrupted workout?
+Vitesse limitée à {}, le maximum du tapis.=Speed limited to {}, the treadmill’s maximum.
+Vitesse=Speed
+Pente=Incline
+Un peu plus dure : le temps d’effort change.=A little harder: the interval time changes.
+Un peu plus dure : la vitesse change légèrement.=A little harder: the speed changes slightly.
+Un peu plus dure : la pente change légèrement.=A little harder: the incline changes slightly.
+Un peu plus dure : la puissance change légèrement.=A little harder: the power changes slightly.
+Un peu plus facile : le temps d’effort change.=A little easier: the interval time changes.
+Un peu plus facile : la vitesse change légèrement.=A little easier: the speed changes slightly.
+Un peu plus facile : la pente change légèrement.=A little easier: the incline changes slightly.
+Un peu plus facile : la puissance change légèrement.=A little easier: the power changes slightly.
+La pente ne peut pas descendre sous 0 %.=Incline cannot go below 0%.
+La pente ne peut pas dépasser 10 %.=Incline cannot exceed 10%.
+{n} efforts de {}={} intervals of {}
+Égale=Same
+Identique=Identical
+Plus court=Shorter
+Plus long=Longer
+Pyramide=Pyramid
+Récupération : {t}=Recovery: {}
+{c} à {c}={} to {}
+Même difficulté, autre fractionné.=Same difficulty, different intervals.
+Il n’y a qu’un seul effort : il ne peut pas être regroupé davantage.=There is only one interval: it cannot be grouped any further.
+Variante=Variation
+À partir de « {} »=Based on “{}”
+avant : {}=before: {}
+Classez d’abord les étapes de cette séance (Modifier).=Classify the steps of this workout first (Edit).
+Cette séance n’a aucune étape « Effort » à faire varier.=This workout has no “Interval” step to vary.
+Donnez un nom à la séance.=Give the workout a name.
+Enregistrement impossible.=Unable to save.
+Dernière sauvegarde : {}.=Last backup: {}.
+Aucune sauvegarde pour le moment.=No backup yet.
+Import et export=Import and export
+Impossible d’enregistrer ce choix sur cet appareil.=Unable to save this choice on this device.
+Préparation de la sauvegarde…=Preparing the backup…
+Fichier créé : {n} séance(s), {n} séance(s) réalisée(s), {n} profil(s). Il est dans les téléchargements de la tablette.=File created: {} workout(s), {} completed workout(s), {} profile(s). It is in the tablet’s downloads.
+Sauvegarde impossible : {t}.=Backup failed: {}.
+Lecture du fichier…=Reading the file…
+ce fichier n’est pas une sauvegarde=this file is not a backup
+ce fichier vient de {}, pas de {}=this file comes from {}, not {}
+ce fichier n’est pas une sauvegarde de {}=this file is not a {} backup
+espace de stockage insuffisant=not enough storage space
+espace insuffisant pour les profils=not enough space for the profiles
+Restauré : {n} séance(s), {n} séance(s) réalisée(s), {n} profil(s).=Restored: {} workout(s), {} completed workout(s), {} profile(s).
+Tout était déjà sur la tablette, rien à ajouter.=Everything was already on the tablet, nothing to add.
+{n} élément(s) illisible(s) ignoré(s).={} unreadable item(s) ignored.
+Restauration impossible : {t}.=Restore failed: {}.
+Connecter le home trainer=Connect the smart trainer
+Home trainer non connecté=Smart trainer not connected
+Puissance moyenne=Average power
+Travail=Work
+Travail cumulé=Total work
+Cadence cible en barres=Target cadence as bars
+Puissance pilotée (mode ERG)=Controlled power (ERG mode)
+Séance libre · départ à 80 W, réglable par 5 W=Free workout · starts at 80 W, adjustable by 5 W
+Cadence tr/min=Cadence rpm
+Puissance cible (W)=Target power (W)
+Cadence cible (tr/min)=Target cadence (rpm)
+Puissance souhaitée (W)=Desired power (W)
+Valider=Confirm
+Choisir la puissance (W)=Choose the power (W)
+Puissance (W)=Power (W)
+Home trainer=Smart trainer
+Cadence (tr/min)=Cadence (rpm)
+Travail total=Total work
+Graphique de la puissance et de la cadence cibles pendant la séance=Chart of target power and cadence during the workout
+Cadence moyenne=Average cadence
+Puissance moy.=Avg. power
+Cadence moy.=Avg. cadence
+Puissance en watts=Power in watts
+Choisir la puissance=Choose the power
+Modifier la puissance=Change the power
+Diminuer la puissance de 5 W=Decrease power by 5 W
+Saisir la puissance=Enter the power
+Augmenter la puissance de 5 W=Increase power by 5 W
+Mesures du home trainer=Smart trainer readings
+{} tr/min={} rpm
+tr/min=rpm
+PMA=VO2 max
+Force=Strength
+Puissance cible en watts=Target power in watts
+Cadence cible en tours par minute (0 = aucune)=Target cadence in rpm (0 = none)
+Résistance réglée par vous, sans ERG=Resistance set by you, no ERG
+Puiss. moy.=Avg. power
+Puiss. moyenne=Avg. power
+Puissance ou cadence invalide à l’étape {n}.=Invalid power or cadence at step {}.
+Ce fichier est une séance tapis (vitesse et pente) : il ne peut pas être importé ici.=This file is a treadmill workout (speed and incline): it cannot be imported here.
+Puissance, cadence ou durée hors limites à l’étape {n}.=Power, cadence or time out of range at step {}.
+État du home trainer=Smart trainer status
+Pilotage automatique interrompu : vérifiez et réglez la résistance du home trainer vous-même.=Automatic control interrupted: check and set the smart trainer’s resistance yourself.
+Home trainer déconnecté=Smart trainer disconnected
+Commande au home trainer impossible : vérifiez sa résistance.=Unable to control the smart trainer: check its resistance.
+prise de contrôle=take control
+résistance=resistance
+puissance cible=target power
+démarrage=start
+arrêt ou pause=stop or pause
+Le home trainer a refusé la commande « {t} » (code {n}) : vérifiez sa résistance.=The smart trainer refused the “{}” command (code {}): check its resistance.
+Commande d’arrêt envoyée au home trainer.=Stop command sent to the smart trainer.
+Vérifiez que la résistance du home trainer est relâchée.=Check that the smart trainer’s resistance is released.
+Séance terminée (mode manuel : home trainer non piloté).=Workout complete (manual mode: smart trainer not controlled).
+Mode manuel : le home trainer n’a pas été piloté.=Manual mode: the smart trainer was not controlled.
+Home trainer connecté en lecture seule : vérifiez sa résistance.=Smart trainer connected read-only: check its resistance.
+Home trainer déconnecté : vérifiez sa résistance.=Smart trainer disconnected: check its resistance.
+Connexion au home trainer…=Connecting to the smart trainer…
+Le home trainer a été déconnecté.=The smart trainer was disconnected.
+Home trainer autorisé introuvable : sélectionnez-le avec « Connecter le home trainer ».=Authorised smart trainer not found: select it with “Connect the smart trainer”.
+Recherche du home trainer impossible : {t}=Smart trainer search failed: {}
+Impossible de mémoriser le home trainer pour le prochain démarrage.=Unable to remember the smart trainer for the next start.
+Sélection du home trainer impossible : {t}=Smart trainer selection failed: {}
+Impossible de retrouver le home trainer mémorisé : sélectionnez-le avec « Connecter le home trainer ».=Unable to find the remembered smart trainer: select it with “Connect the smart trainer”.
+Sélectionnez le home trainer une première fois pour activer la connexion automatique.=Select the smart trainer once to enable automatic connection.
+Connexion automatique indisponible dans ce navigateur : utilisez « Connecter le home trainer ».=Automatic connection is not available in this browser: use “Connect the smart trainer”.
+Commande précédente non confirmée : reconnectez le home trainer avant le pilotage automatique.=Previous command not confirmed: reconnect the smart trainer before automatic control.
+Mode auto indisponible : connectez un home trainer acceptant les commandes, ou choisissez le mode manuel.=Auto mode unavailable: connect a smart trainer that accepts commands, or choose manual mode.
+Simulation : home trainer non connecté au démarrage, aucun pilotage ni enregistrement.=Simulation: smart trainer not connected at start, no control or recording.
+Commande refusée par le home trainer=Command refused by the smart trainer
+Réponse du home trainer non reçue=No response from the smart trainer
+Commande précédente non confirmée : reconnectez le home trainer avant de démarrer.=Previous command not confirmed: reconnect the smart trainer before starting.
+Connectez un home trainer acceptant les commandes Bluetooth pour démarrer la séance libre.=Connect a smart trainer that accepts Bluetooth commands to start the free workout.
+Démarrage impossible : {t}. Vérifiez la résistance du home trainer.=Unable to start: {}. Check the smart trainer’s resistance.
+Puissance non disponible.=Power not available.
+Reprenez la séance avant de changer la puissance.=Resume the workout before changing the power.
+Simulation : puissance réglée à {} W.=Simulation: power set to {} W.
+Commande précédente non confirmée : reconnectez le home trainer avant de réessayer.=Previous command not confirmed: reconnect the smart trainer before trying again.
+Home trainer déconnecté : la puissance ne peut pas être modifiée.=Smart trainer disconnected: the power cannot be changed.
+Séance en pause : changement de puissance annulé.=Workout paused: power change cancelled.
+Puissance demandée : {} W. Vérifiez la puissance affichée.=Power requested: {} W. Check the power shown.
+Commande de {} W acceptée après la fin : vérifiez la résistance du home trainer.={} W command accepted after the end: check the smart trainer’s resistance.
+Commande de puissance non confirmée : {t}. Vérifiez la résistance du home trainer.=Power command not confirmed: {}. Check the smart trainer’s resistance.
+Commande de puissance non confirmée : {t}. Vérifiez la résistance du home trainer. Reconnectez le home trainer avant de réessayer.=Power command not confirmed: {}. Check the smart trainer’s resistance. Reconnect the smart trainer before trying again.
+De 0 à 1800 W.=From 0 to 1800 W.
+Indiquez une puissance entre 0 et 1800 W.=Enter a power between 0 and 1800 W.
+Libre=Free
+Pause auto=Auto-pause
+pause auto=auto-pause
+Puissance du home trainer indisponible : le travail ne peut pas être enregistré.=Smart trainer power unavailable: work cannot be recorded.
+Vitesse non transmise : distance incomplète.=Speed not received: incomplete distance.
+pédalez pour démarrer=pedal to start
+pédalez pour reprendre=pedal to resume
+pédalez=pedal
+Connexion ou puissance interrompue : travail et puissance moyenne seront incomplets.=Connection or power interrupted: work and average power will be incomplete.
+Aucune mesure reçue du home trainer.=No readings received from the smart trainer.
+Séance libre annulée : aucun pédalage détecté.=Free workout cancelled: no pedalling detected.
+Travail cumulé (kJ)=Total work (kJ)
+Sans séance sélectionnée, démarrez en manuel pour une séance libre (départ à 80 W, réglable par paliers de 5 W).=With no workout selected, start in manual for a free workout (starts at 80 W, adjustable in 5 W steps).
+La vitesse du home trainer a été interrompue : distance incomplète.=Smart trainer speed was interrupted: incomplete distance.
+La puissance a été interrompue : travail et puissance moyenne incomplets.=Power was interrupted: incomplete work and average power.
+Les valeurs affichées concernent {t}. La puissance cible est utilisée si le home trainer ne transmet pas de mesure.=The values shown are for {}. Target power is used if the smart trainer sends no reading.
+Mesures incomplètes : vitesse ou puissance indisponible pendant la séance.=Incomplete readings: speed or power unavailable during the workout.
+Puissance limitée à 1800 W.=Power limited to 1800 W.
+Puissance=Power
+{t} ({n}/{n})={} ({}/{})
+{} W, {} tr/min={} W, {} rpm
+`;
+const tr=(()=>{
+ const exact=new Map(),multi=[],single=[],cache=new Map(),sentence=/(?<=[.!?…]) (?=[A-ZÀ-Ý«\d])/;
+ for(const line of EN_TEXT.trim().split('\n')){
+  const [,fr,en]=/^(.*?[^ ])=([^ ].*)$/.exec(line);
+  if(!/\{[tnc]?\}/.test(fr)){exact.set(fr,en);continue}
+  const kinds=[],source=fr.replace(/[.*+?^$()|[\]\\/]/g,'\\$&').replace(/\{([tnc]?)\}/g,(_,kind)=>{kinds.push(kind);return {n:'(\\d+)',c:'([\\d:.,]+)'}[kind]||'(.+?)'});
+  (sentence.test(fr)?multi:single).push({regex:new RegExp(`^${source}$`),kinds,en,size:fr.length})
+ }
+ multi.sort((a,b)=>b.size-a.size);single.sort((a,b)=>b.size-a.size);
+ const s=n=>n==='1'?'':'s';
+ const rules=[
+  [/^(\d+) séances? enregistrées?$/,m=>`${m[1]} saved workout${s(m[1])}`],[/^(\d+) séances?$/,m=>`${m[1]} workout${s(m[1])}`],
+  [/^Choisissez le type de (\d+) étapes? avant de démarrer\.$/,m=>`Choose the type of ${m[1]} step${s(m[1])} before starting.`],
+  [/^(?=\d)(?:(\d+) heures? ?)?(?:(\d+) minutes? ?)?(?:(\d+) secondes?)?$/,m=>[[m[1],'hour'],[m[2],'minute'],[m[3],'second']].filter(x=>x[0]).map(([n,unit])=>`${n} ${unit}${s(n)}`).join(' ')],
+  [/^Graphique de la .* en fonction du temps$/,m=>m[0].replace('Graphique de la vitesse','Chart of speed').replace('Graphique de la puissance','Chart of power').replace(', du dénivelé cumulé',', elevation gain').replace(', du travail cumulé',', total work').replace(', de la pente programmée',', planned incline').replace(', de la cadence cible',', target cadence').replace(', de la cadence',', cadence').replace(' et de la fréquence cardiaque',' and heart rate').replace(' en fonction du temps',' over time')],
+  [/^\d.*(?: à \d| efforts de | tr\/min)/,m=>m.input.replace(/(\d) à (\d)/g,'$1 to $2').replace(' efforts de ',' intervals of ').replace('tr/min','rpm')]
+ ];
+ const fill=(text,list)=>{for(const {regex,kinds,en} of list){const m=regex.exec(text);if(m){let k=0;return en.replace(/\{\}/g,()=>{const value=m[++k];return kinds[k-1]==='t'?find(value):value})}}return null};
+ function find(text){
+  if(exact.has(text))return exact.get(text);
+  let out=fill(text,multi);if(out!==null)return out;
+  const parts=text.split(sentence);if(parts.length>1)return parts.map(find).join(' ');
+  out=fill(text,single);if(out!==null)return out;
+  for(const [regex,make] of rules){const m=regex.exec(text);if(m)return make(m)}
+  const pieces=text.split(' · ');if(pieces.length>1)return pieces.map(find).join(' · ');
+  return text
+ }
+ return text=>{
+  if(LANG!=='en'||typeof text!=='string'||!/[A-Za-zÀ-ÿ]/.test(text))return text;
+  if(cache.has(text))return cache.get(text);
+  const core=text.trim(),out=text.replace(core,()=>find(core.replace(/\s+/g,' ')));
+  if(cache.size>800)cache.clear();cache.set(text,out);return out
+ }
+})();
+// Noms saisis par l'utilisateur : jamais traduits, sauf ceux que l'application crée elle-même
+const USER_TEXT='.training-card-title,#selectedTitle,.profile-row strong,#profileMenuList span,.profile-btn span,#exportTraining option,#resultName,.history-name';
+const trUser=text=>text.split(' · ').map(part=>/^(Aucune séance sélectionnée|Nouvelle séance|Séance libre|Invité|Profil \d+|Séance)$/.test(part.trim())?tr(part):part).join(' · ');
+function startTranslation(){
+ if(LANG!=='en')return;
+ document.documentElement.lang='en';
+ const attributes=['aria-label','placeholder','title'];
+ const textNode=node=>{const parent=node.parentElement;if(!parent||parent.closest('script,style,[lang]:not(html)'))return;const out=parent.matches(USER_TEXT)?trUser(node.data):tr(node.data);if(out!==node.data)node.data=out};
+ const element=node=>{for(const name of attributes)if(node.hasAttribute(name)){const value=node.getAttribute(name),out=tr(value);if(out!==value)node.setAttribute(name,out)}};
+ const tree=root=>{
+  if(root.nodeType===3)return textNode(root);if(root.nodeType!==1)return;element(root);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);while(walker.nextNode())walker.currentNode.nodeType===3?textNode(walker.currentNode):element(walker.currentNode)
+ };
+ tree(document.body);
+ new MutationObserver(list=>{for(const change of list)if(change.type==='childList')change.addedNodes.forEach(tree);else if(change.type==='characterData')textNode(change.target);else element(change.target)})
+  .observe(document.body,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:attributes});
+ for(const name of ['confirm','alert']){const native=window[name].bind(window);window[name]=text=>native(tr(text))}
+ if('SpeechSynthesisUtterance'in window){const Native=window.SpeechSynthesisUtterance;window.SpeechSynthesisUtterance=function(text){return new Native(tr(text))}}
+}
+</script>
 <script>
 // Unités d'affichage : les séances, le pilotage et les exports restent toujours en km/h et en mètres
 const IMPERIAL=(()=>{try{return localStorage.getItem('ht.units')==='imperial'}catch{return false}})(),MILE=1.609344;
+const LOCALE=typeof LANG==='string'&&LANG==='en'?'en-GB':'fr-FR',T=typeof tr==='function'?tr:text=>text;
 const UNIT=IMPERIAL
  ?{speed:'mph',distance:'mi',climb:'ft',pace:'/mi',say:'miles par heure',v:kmh=>kmh/MILE,kmh:shown=>Math.round(shown*MILE*10)/10,d:metres=>metres/1000/MILE,h:metres=>metres*3.28084}
  :{speed:'km/h',distance:'km',climb:'m',pace:'/km',say:'kilomètres heure',v:kmh=>kmh,kmh:shown=>shown,d:metres=>metres/1000,h:metres=>metres};
-const speedNumber=kmh=>UNIT.v(kmh).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
-const speedLabel=kmh=>`${Number(UNIT.v(kmh).toFixed(1)).toLocaleString('fr-FR')} ${UNIT.speed}`;
+const speedNumber=kmh=>UNIT.v(kmh).toLocaleString(LOCALE,{minimumFractionDigits:1,maximumFractionDigits:1});
+const speedLabel=kmh=>`${Number(UNIT.v(kmh).toFixed(1)).toLocaleString(LOCALE)} ${UNIT.speed}`;
 if(IMPERIAL){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,node=>node.parentElement.closest('script,style,#settings')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);
  while(walker.nextNode())walker.currentNode.data=walker.currentNode.data.replace('min/km','min/mi').replace('km/h','mph')
@@ -1097,7 +1731,7 @@ $('clear').onclick=()=>{prog=[];rows()};
 $('rep').onclick=()=>{for(let k=1;k<=+$('n').value;k++)prog.push(mk('Effort '+k,$('ed').value,$('es').value,$('ei').value),mk('Récup '+k,$('rd').value,$('rs').value,$('ri').value));rows()};
 function saved(){
  $('trainingSelect').innerHTML='<option value="">Séance en cours</option>';
- Object.keys(lib).sort((a,b)=>a.localeCompare(b,'fr')).forEach(n=>{
+ Object.keys(lib).sort((a,b)=>a.localeCompare(b,LOCALE)).forEach(n=>{
   const o=document.createElement('option');o.value=n;o.textContent=n;$('trainingSelect').append(o);
  });
  $('trainingSelect').value=selectedName||'';
@@ -1111,7 +1745,7 @@ function trainingSummary(steps){
 function renderTrainingList(){
  const list=$('trainingList'),query=$('trainingSearch').value.trim().toLocaleLowerCase('fr');
  list.innerHTML='';
- const names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,'fr')).filter(n=>n.toLocaleLowerCase('fr').includes(query));
+ const names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,LOCALE)).filter(n=>n.toLocaleLowerCase('fr').includes(query));
  $('trainingCount').textContent=`${Object.keys(lib).length} séance${Object.keys(lib).length===1?'':'s'} enregistrée${Object.keys(lib).length===1?'':'s'}`;
  if(editing&&!selectedName){
   const button=document.createElement('button');button.type='button';button.className='training-card';
@@ -1298,7 +1932,7 @@ function stopTreadmill(){
  }
  if(!S.autoControl){status('Séance terminée (mode manuel : home trainer non piloté).');$('endControlStatus').textContent='Mode manuel : le home trainer n’a pas été piloté.';return}
  if(!cp){
-  if($('bts').textContent.includes('lecture seule'))status('Home trainer connecté en lecture seule : vérifiez sa résistance.');
+  if(/lecture seule|read-only/.test($('bts').textContent))status('Home trainer connecté en lecture seule : vérifiez sa résistance.');
   controlWarning();
   return
  }
@@ -1538,12 +2172,12 @@ async function photoToDataUrl(file,size=256){
 // chiffre en grand, unité en petit
 function setMetric(el,text){
  const unit=/^(.*\d)[\s\u00a0]([^\d\s]+)$/.exec(text);
- if(el.textContent===text&&(!unit||el.firstElementChild))return;
+ if(el.textContent===T(text)&&(!unit||el.firstElementChild))return;
  el.textContent=unit?unit[1]:text;
  if(unit){const small=document.createElement('span');small.className='metric-unit';small.textContent=text.slice(unit[1].length);el.append(small)}
 }
 function setHeartLabel(label,zone,color){
- const text=`Fréquence Cardiaque · ${zone}`;if(label.textContent===text)return;
+ const text=`Fréquence Cardiaque · ${zone}`;if(label.textContent===T(text))return;
  label.textContent='Fréquence Cardiaque · ';
  const name=document.createElement('span');name.textContent=zone;name.style.color=color;label.append(name)
 }
@@ -1725,7 +2359,7 @@ function speakSegment(p,prefix='Prochain segment'){
  if(!$('voiceEnabled').checked||!('speechSynthesis'in window))return;
  speechSynthesis.cancel();
  const text=`${prefix} : ${p.name}, ${spokenDuration(p.t)}, ${p.w>0?`${p.w} watts`:'roue libre'}${p.c>0?`, cadence ${p.c} tours par minute`:''}.`;
- const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=1;
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang=LOCALE;utterance.rate=1;
  speechSynthesis.speak(utterance)
 }
 function spokenDuration(seconds){
@@ -2009,7 +2643,7 @@ function tick(){
    S.clock=now;
    if(!freePedaling(freeSample(now))){draw();return}
    S.waiting=false;S.t0=now;S.laps[0].start=now;S.pts=[];point();
-   if($('voiceEnabled').checked&&'speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Début de séance');u.lang='fr-FR';speechSynthesis.speak(u)}catch{}}
+   if($('voiceEnabled').checked&&'speechSynthesis'in window){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Début de séance');u.lang=LOCALE;speechSynthesis.speak(u)}catch{}}
    draw();return
   }
   while(dt>0){
@@ -2048,7 +2682,7 @@ const segLabels=['Puissance (W)','Cadence (tr/min)'],segUnits=['W','tr/min'];
 const segValues=st=>[st.w>0?String(st.w):'Libre',st.c>0?String(st.c):'—'];
 function segmentCard(k){
  const card=document.createElement('div'),st=S.q[k],part={};card.className='seg-card small';
- const add=(key,className,text)=>{const el=document.createElement('div');el.className=className;el.textContent=text;card.append(el);part[key]=el};
+ const add=(key,className,text)=>{const el=document.createElement('div');el.className=className;el.textContent=T(text);card.append(el);part[key]=el};
  if(!st){add('name','seg-name','Dernière étape')}
  else{
   const values=segValues(st),unit=i=>/\d/.test(values[i])?segUnits[i]:'';
@@ -2098,8 +2732,8 @@ function drawSegments(remain,soon){
   placeSegment(old,'leave');setTimeout(()=>old.el.remove(),1000)
  }
  const {now,next}=segView;
- now.part.time.textContent=formatElapsed(remain).padStart(5,'0');now.part.tag.textContent=soon?'Se termine':'En cours';
- const nowText=S.paused?'En pause':S.idle?'Pause auto':'En cours',nextText=`Commence dans ${Math.max(remain,0)} s`,changed=now.part.badge.textContent!==nowText||(next.part.badge&&next.part.badge.textContent!==nextText);
+ now.part.time.textContent=formatElapsed(remain).padStart(5,'0');now.part.tag.textContent=T(soon?'Se termine':'En cours');
+ const nowText=T(S.paused?'En pause':S.idle?'Pause auto':'En cours'),nextText=T(`Commence dans ${Math.max(remain,0)} s`),changed=now.part.badge.textContent!==nowText||(next.part.badge&&next.part.badge.textContent!==nextText);
  now.part.badge.textContent=nowText;if(next.part.badge)next.part.badge.textContent=nextText;
  const roles=[soon?'ending':'now',soon?'soon':'next'];
  if(changed||now.role!==roles[0]||next.role!==roles[1]){placeSegment(now,roles[0]);placeSegment(next,roles[1])}
@@ -2159,7 +2793,7 @@ document.addEventListener('fullscreenchange',()=>{
  const label=document.fullscreenElement?'Quitter le plein écran':'Plein écran';
  $('fullscreen').textContent=label;$('homeFullscreen').textContent=label
 });
-$('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
+$('stop').onclick=()=>{if($('stop').textContent!==T('Confirmer la fin')){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
 const sessionResult=()=>({id:S.id||crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,...(S.free?{}:{plan:S.q}),profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...zoneEnds(activeProfile())]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})});
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
@@ -2226,7 +2860,7 @@ function effortStats(session){
 // Puissance moyenne mesurée ; à défaut, travail / durée (puissance cible si le home trainer ne transmet rien).
 const averagePower=item=>item.powers.length?watts(item.powers.reduce((a,b)=>a+b,0)/item.powers.length):item.duration>0&&item.work>0?watts(item.work/item.duration):'—';
 const averageCadence=values=>values.length?rpm(values.reduce((a,b)=>a+b,0)/values.length):'—';
-const formatDistance=d=>UNIT.d(d).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+` ${UNIT.distance}`;
+const formatDistance=d=>UNIT.d(d).toLocaleString(LOCALE,{minimumFractionDigits:2,maximumFractionDigits:2})+` ${UNIT.distance}`;
 const averageRate=rates=>rates.length?`${Math.round(rates.reduce((a,b)=>a+b,0)/rates.length)} bpm`:'—';
 const maximumRate=rates=>rates.length?`${rates.reduce((max,value)=>Math.max(max,value),0)} bpm`:'—';
 async function showHistory(){
@@ -2240,7 +2874,7 @@ async function showHistory(){
   sessions.forEach(session=>{
    const stats=effortStats(session),card=document.createElement('button');card.className='history-card';
    const title=document.createElement('strong'),date=document.createElement('span'),summary=document.createElement('small');
-   title.textContent=session.name||'Séance';date.textContent=new Date(session.t0).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+   title.className='history-name';title.textContent=session.name||'Séance';date.textContent=new Date(session.t0).toLocaleString(LOCALE,{dateStyle:'medium',timeStyle:'short'});
    summary.textContent=`${session.free?'Séance libre · ':''}${formatElapsed(session.T)}${session.missingSpeed?'':` · ${formatDistance(session.D)}`} · ${Number.isFinite(session.U)?kilojoules(session.U):'— kJ'}`;
    card.setAttribute('aria-pressed','false');
    card.append(title,date,summary);card.onclick=()=>{
@@ -2254,7 +2888,7 @@ $('openHistory').onclick=showHistory;
 $('historyBack').onclick=()=>view('edit');
 async function deleteHistorySession(){
  const session=result;
- const date=new Date(session.t0).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+ const date=new Date(session.t0).toLocaleString(LOCALE,{dateStyle:'medium',timeStyle:'short'});
  if(!confirm(`Supprimer « ${session.name||'Séance'} » du ${date} de l’historique de cet appareil ? Le programme enregistré ne sera pas supprimé.`))return;
  $('deleteHistory').disabled=true;$('msg').textContent='Suppression en cours…';
  try{
@@ -2389,7 +3023,7 @@ function showEnd(){
  $('freeAvgSpeedMetric').hidden=$('freeElevationMetric').hidden=!result.free;
  $('freeAvgSpeed').textContent=result.free&&result.T>0&&!result.missingSpeed?`${speedNumber(result.D/result.T*3.6)} ${UNIT.speed}`:'—';
  $('freeElevation').textContent=result.free&&Number.isFinite(result.U)?`${kilojoules(result.U)}${result.missingPower?' (incomplet)':''}`:'—';
- $('resultName').textContent=`${result.name||'Séance'} · ${new Date(result.t0).toLocaleDateString('fr-FR')}`;
+ $('resultName').textContent=`${result.name||'Séance'} · ${new Date(result.t0).toLocaleDateString(LOCALE)}`;
  $('resultTime').textContent=hasShown?formatElapsed(shown.duration):'—';
  $('resultDistance').textContent=hasShown&&!result.missingSpeed?formatDistance(shown.distance):'—';
  $('resultAvgPace').textContent=hasShown?averagePower(shown):'—';
@@ -2545,7 +3179,7 @@ function updateSettingsSummary(){
 updateSettingsSummary();
 
 // Dupliquer une séance
-function copyName(name){let copy=`${name} (copie)`,n=2;while(Object.hasOwn(lib,copy))copy=`${name} (copie ${n++})`;return copy}
+function copyName(name){const word=LANG==='en'?'copy':'copie';let copy=`${name} (${word})`,n=2;while(Object.hasOwn(lib,copy))copy=`${name} (${word} ${n++})`;return copy}
 $('duplicateTraining').onclick=()=>{
  const source=selectedName;if(!source||!Object.hasOwn(lib,source))return;
  // la copie n'existe que dans l'éditeur tant qu'elle n'est pas enregistrée ; baseline vide = « Retour » demande confirmation
@@ -2583,7 +3217,7 @@ async function offerRecovery(){
   for(const session of saved.filter(session=>known.has(session.id)||!(session.T>=10)))await clearRecovery(session.id);
   const session=saved.filter(session=>!known.has(session.id)&&session.T>=10).sort((a,b)=>b.t0-a.t0)[0];
   if(!session||S||pendingHistoryResult||$('edit').hidden)return;
-  $('recoveryText').textContent=`« ${session.name} », ${new Date(session.t0).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})} : ${formatElapsed(session.T)} et ${formatDistance(session.D)} déjà réalisés.`;
+  $('recoveryText').textContent=`« ${session.name} », ${new Date(session.t0).toLocaleString(LOCALE,{dateStyle:'long',timeStyle:'short'})} : ${formatElapsed(session.T)} et ${formatDistance(session.D)} déjà réalisés.`;
   $('recoverySave').onclick=()=>{
    $('recoveryDialog').close();if(S||pendingHistoryResult)return;
    result=session;resultFromHistory=false;pendingHistoryResult=session;showEnd();
@@ -2659,7 +3293,7 @@ function similarShort(steps){
 }
 function similarDescription(steps){
  const efforts=steps.filter(step=>step.type==='effort');
- return `${similarShort(steps)}, ${SIMILAR.describe(similarRange(efforts.map(step=>step.v),x=>x.toLocaleString('fr-FR',{minimumFractionDigits:SIMILAR.digits})),similarRange(efforts.map(step=>step.g),x=>x.toLocaleString('fr-FR')))}`
+ return `${similarShort(steps)}, ${SIMILAR.describe(similarRange(efforts.map(step=>step.v),x=>x.toLocaleString(LOCALE,{minimumFractionDigits:SIMILAR.digits})),similarRange(efforts.map(step=>step.g),x=>x.toLocaleString(LOCALE)))}`
 }
 // fin du calcul de la séance similaire
 let similarState=null;
@@ -2696,7 +3330,7 @@ function renderSimilar(){
   name.textContent=label;number.textContent=value;previous.textContent=`avant : ${old}`;box.append(name,number,previous);$('similarStats').append(box)
  });
  if(!state.renamed){
-  const head=state.form==='pyramid'?'Pyramide':state.form==='same'&&similarShort(steps).length>24?'Variante':similarShort(steps),name=`${head} d’après ${state.source.replace(/^.+ d’après /,'')}`.slice(0,100);let free=name,n=2;
+  const head=state.form==='pyramid'?'Pyramide':state.form==='same'&&similarShort(steps).length>24?'Variante':similarShort(steps),name=`${T(head)} ${LANG==='en'?'based on':'d’après'} ${state.source.replace(/^.+ (?:d’après|based on) /,'')}`.slice(0,100);let free=name,n=2;
   while(Object.hasOwn(lib,free))free=`${name} (${n++})`;$('similarName').value=free
  }
  $('similarStatus').textContent=''
@@ -2760,11 +3394,11 @@ function backupSteps(value){
 const validHistory=session=>!!session&&typeof session.id==='string'&&typeof session.name==='string'&&[session.t0,session.T,session.D].every(Number.isFinite)&&Array.isArray(session.pts)&&Array.isArray(session.laps);
 function showLastBackup(){
  const date=Number(load('lastBackup',0));
- $('backupLast').textContent=date?`Dernière sauvegarde : ${new Date(date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}.`:'Aucune sauvegarde pour le moment.'
+ $('backupLast').textContent=date?`Dernière sauvegarde : ${new Date(date).toLocaleString(LOCALE,{dateStyle:'long',timeStyle:'short'})}.`:'Aucune sauvegarde pour le moment.'
 }
-const SETTINGS_TABS=[['profiles','Profils'],['files','Import et export'],['backup','Sauvegarde'],['display','Affichage']];
+const SETTINGS_TABS=[['profiles','Profils'],['files','Import et export'],['backup','Sauvegarde'],['display','Langue et affichage']];
 function fillExportList(){
- const list=$('exportTraining'),names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,'fr')),current=selectedName||list.value;list.textContent='';
+ const list=$('exportTraining'),names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,LOCALE)),current=selectedName||list.value;list.textContent='';
  names.forEach(name=>{const option=document.createElement('option');option.value=option.textContent=name;list.append(option)});
  if(names.includes(current))list.value=current;
  $('exportXml').disabled=list.disabled=!names.length
@@ -2778,7 +3412,7 @@ function openSettings(tab='profiles'){
  renderProfileList();fillExportList();showLastBackup();view('settings');showSettingsTab(tab);scrollTo(0,0)
 }
 SETTINGS_TABS.forEach(([tab,label])=>{const button=document.createElement('button');button.type='button';button.dataset.tab=tab;button.textContent=label;button.onclick=()=>showSettingsTab(tab);$('settingsTabs').append(button)});
-$('units').value=IMPERIAL?'imperial':'metric';
+$('units').value=IMPERIAL?'imperial':'metric';$('language').value=LANG;
 document.querySelectorAll('[data-select]').forEach(group=>{
  const select=$(group.dataset.select),update=()=>{for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.value===select.value))};
  for(const option of select.options){
@@ -2788,12 +3422,12 @@ document.querySelectorAll('[data-select]').forEach(group=>{
  }
  select.addEventListener('change',update);update()
 });
-// Un changement d'unité recharge l'application, puis rouvre la même rubrique
-$('units').addEventListener('change',()=>{
- if(($('units').value==='imperial')===IMPERIAL)return;
- try{localStorage.setItem('ht.units',$('units').value);sessionStorage.setItem('ht.reopen','display');location.reload()}
+// Un changement de langue ou d'unité recharge l'application, puis rouvre la même rubrique
+[['language','ht.lang',LANG],['units','ht.units',IMPERIAL?'imperial':'metric']].forEach(([id,key,current])=>$(id).addEventListener('change',()=>{
+ if($(id).value===current)return;
+ try{localStorage.setItem(key,$(id).value);sessionStorage.setItem('ht.reopen','display');location.reload()}
  catch{$('unitsStatus').textContent='Impossible d’enregistrer ce choix sur cet appareil.'}
-});
+}));
 try{if(sessionStorage.getItem('ht.reopen')){const tab=sessionStorage.getItem('ht.reopen');sessionStorage.removeItem('ht.reopen');openSettings(tab)}}catch{}
 $('openSettings').onclick=()=>openSettings();
 $('settingsBack').onclick=()=>view('edit');
@@ -2872,6 +3506,7 @@ window.addEventListener('appinstalled',()=>{
 if('serviceWorker'in navigator){
  navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Échec de l’enregistrement du service worker :',error));
 }
+startTranslation();
 </script>
 </body>
 </html>

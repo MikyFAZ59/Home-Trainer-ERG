@@ -684,28 +684,38 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 @media(max-width:700px){.settings-layout{grid-template-columns:minmax(0,1fr)}#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-row{flex-wrap:wrap}}
 #settings .settings-choice button small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.9}
 /* Détail d'une séance de l'historique : tout sur un seul écran, tableau défilant s'il est long */
-body.history-detail .end-heading h2,body.history-detail #historyBack,body.history-detail #totalHeading,body.history-detail .effort-table-wrap:has(>table[hidden]),body.history-detail #historyStatus:empty,body.history-detail #effortHeading,body.history-detail #effortStatus.usual,body.history-detail .result-chart h3,body.history-detail .end-actions ol,body.history-detail #history .history-status:not(#historyStatus),body.history-detail #end p:empty{display:none}
-body.history-detail #end .end-card{max-width:none;margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+body.history-detail .end-heading h2,body.history-detail #historyBack,body.history-detail #totalHeading,body.history-detail #resultHeading,body.history-detail .effort-table-wrap:has(>table[hidden]),body.history-detail #historyStatus:empty,body.history-detail #effortHeading,body.history-detail #effortStatus.usual,body.history-detail .result-chart h3,body.history-detail .end-actions ol,body.history-detail #history .history-status:not(#historyStatus),body.history-detail #end p:empty{display:none}
+body.history-detail #end .end-card{max-width:none;margin:0;padding:10px 12px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(7,auto);column-gap:10px}
+body.history-detail #end .end-card>*{grid-column:1/-1;margin:0 0 8px}
+body.history-detail #end .end-heading{grid-row:1}
+body.history-detail #end #endControlStatus{grid-row:2}
+body.history-detail #end .result-chart{grid-row:3}
+body.history-detail #end #totalMetrics{grid-row:4;grid-column:1}
+body.history-detail #end .scope-row{grid-row:4;grid-column:2;align-self:center}
+body.history-detail #end .result-metrics:not(#totalMetrics){grid-row:5}
+body.history-detail #end #effortStatus{grid-row:6}
+body.history-detail #end .effort-table-wrap{grid-row:7}
+body.history-detail #end .scope-row:has(>#scopeToggle[hidden]){display:none}
 body.history-detail #end h3{margin:0;font-size:14px}
 body.history-detail #end .end-heading{flex-wrap:nowrap;padding-bottom:8px;gap:8px}
 body.history-detail #end .end-heading p{flex:1;min-width:0;text-align:left;color:var(--ink);font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.history-detail #end button{min-height:38px;padding:6px 10px;font-size:13px}
-body.history-detail #end .result-metrics{display:flex;gap:0;margin:0;background:var(--session-panel);border-radius:8px;flex:none}
+body.history-detail #end .result-metrics{display:flex;gap:0;background:var(--session-panel);border-radius:8px;flex:none}
 body.history-detail #end .result-metrics .metric{flex:1 1 0;min-width:0;min-height:0;padding:5px 4px;background:none;border-radius:0}
 body.history-detail #end .result-metrics .metric:not([hidden])~.metric{border-left:1px solid var(--line)}
 body.history-detail #end .result-metrics .metric span{font-size:11px;margin:0}
 body.history-detail #end .result-metrics .metric strong{font-size:16px;line-height:1.25;white-space:nowrap}
-body.history-detail #end .scope-row{margin:0;flex-wrap:nowrap}
+body.history-detail #end .scope-row{flex-wrap:nowrap}
 body.history-detail #end .scope-toggle button{min-height:34px;padding:4px 12px}
-body.history-detail #end .effort-note{margin:0;font-size:12px}
-body.history-detail #end .effort-table-wrap{flex:0 1 auto;overflow:auto}
+body.history-detail #end .effort-note{font-size:12px}
+body.history-detail #end .effort-table-wrap{overflow:auto;overscroll-behavior:contain}
 body.history-detail #end .effort-table{font-size:13px}
 body.history-detail #end .effort-table th,body.history-detail #end .effort-table td{padding:2px 6px}
 body.history-detail #end .effort-table th{font-size:11px;position:sticky;top:0;background:var(--card)}
-body.history-detail #end .effort-table tfoot td{position:sticky;bottom:0;background:var(--card)}
-body.history-detail #end .result-chart{padding:4px 8px;display:flex;flex-direction:column;flex:1 1 170px;min-height:166px;max-height:600px;position:relative}
+body.history-detail #end .effort-table tfoot td{position:sticky;bottom:0;background:var(--card);box-shadow:0 -1px 0 var(--mut),0 -9px 9px -3px rgba(0,0,0,.3)}
+body.history-detail #end .result-chart{padding:4px 8px;display:flex;flex-direction:column;height:clamp(190px,30vh,360px);position:relative}
 body.history-detail #end .hr-toggle{justify-content:flex-end;margin:0;font-size:12px;min-height:30px}
-body.history-detail #end #resultPlot{position:relative;flex:1;min-height:150px}
+body.history-detail #end #resultPlot{position:relative;flex:1;min-height:0}
 body.history-detail #end #resultPlot svg{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
 body.history-detail #end #heartPlotStatus{margin:0;font-size:12px}
 body.history-detail #end .end-actions{max-width:none;margin:8px 0 0;padding:8px}
@@ -726,8 +736,11 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 @media(min-height:560px){
  body.history-detail main{height:var(--page-h);padding-top:10px;padding-bottom:10px}
  body.history-detail #end,body.history-detail #history .picker-section{height:100%;min-height:0;display:flex;flex-direction:column}
- body.history-detail #end .end-card{flex:1;min-height:0;overflow:auto}
- body.history-detail #end .effort-table-wrap{min-height:84px}
+ body.history-detail #end .end-card{flex:1;min-height:0;overflow:auto;grid-template-rows:repeat(6,auto) minmax(90px,1fr)}
+ body.history-detail #end .effort-table-wrap{min-height:0;align-self:stretch}
+ /* Sans tableau (séance libre), le graphique prend la place */
+ body.history-detail #end .end-card:has(#effortTable[hidden]){grid-template-rows:auto auto minmax(190px,1fr) repeat(3,auto)}
+ body.history-detail #end .end-card:has(#effortTable[hidden]) .result-chart{height:auto;min-height:190px}
  body.history-detail #end .end-actions{flex:none}
  body.history-detail #history{height:100%;min-height:0}
  body.history-detail #history .picker-section{margin:0}
@@ -735,7 +748,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 }
 @media(min-width:700px){body.history-detail #end .hr-toggle{position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%)}}
 @media(min-width:900px) and (min-height:560px){body.history-detail main{grid-template-rows:minmax(0,1fr)}}
-@media(max-width:600px){body.history-detail #end .result-metrics{flex-wrap:wrap}body.history-detail #end .result-metrics .metric{flex-basis:30%}}
+@media(max-width:600px){body.history-detail #end .scope-row{grid-row:5;grid-column:1/-1;justify-self:end}body.history-detail #end .result-metrics:not(#totalMetrics){grid-row:6}body.history-detail #end #effortStatus{grid-row:2}body.history-detail #end #totalMetrics{grid-column:1/-1}body.history-detail #end .result-metrics{flex-wrap:wrap}body.history-detail #end .result-metrics .metric{flex-basis:30%}}
 </style>
 </head>
 <body>
@@ -819,7 +832,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.34</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.35</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -1406,7 +1419,6 @@ Récup {n}=Recovery {}
 Récupération {n}=Recovery {}
 Échauffement {n}=Warm-up {}
 Retour au calme {n}=Cool-down {}
-Retour à l’historique=Back to history
 Séance en attente d’enregistrement dans l’historique.=Workout waiting to be saved to history.
 Simulation : valeurs issues du programme, non mesurées.=Simulation: values from the program, not measured.
 Mesures incomplètes : vitesse ou pente indisponible pendant la séance.=Incomplete readings: speed or incline unavailable during the workout.
@@ -2916,8 +2928,6 @@ const maximumRate=rates=>rates.length?`${rates.reduce((max,value)=>Math.max(max,
 // Écran large : la liste reste à gauche du détail, la page « liste seule » n'a donc pas lieu d'être.
 // Écran étroit : la liste sert à choisir, sauf s'il n'y a qu'une séance.
 const historyWide=matchMedia('(min-width:900px)'),historyDirect=()=>historyWide.matches||$('historyList').children.length===1;
-const historyBackLabel=()=>{$('back').textContent=resultFromHistory&&!historyDirect()?'Retour à l’historique':'Retour à l’accueil'};
-historyWide.addEventListener('change',()=>{if(document.body.classList.contains('history-detail'))historyBackLabel()});
 async function showHistory(keepId){
  try{
   await migrateLastResult();
@@ -3102,7 +3112,7 @@ function showEnd(){
   addRow($('effortRows'),[label,formatElapsed(step.duration),averagePower(step),averageCadence(step.cadences),kilojoules(step.work),averageRate(step.rates),maximumRate(step.rates)],step.type==='effort'?'':'step-other')
  });
  if(rowsToShow.length>1)addRow($('effortFoot'),['Total',formatElapsed(shown.duration),averagePower(shown),averageCadence(shown.cadences),kilojoules(shown.work),averageRate(shown.rates),maximumRate(shown.rates)]);
- historyBackLabel();
+ $('back').textContent=resultFromHistory?'Retour':'Retour à l’accueil';
  $('deleteHistory').hidden=!resultFromHistory;$('historySimilar').hidden=!resultFromHistory||!similarHistoryBase(result);
  $('retryHistory').hidden=!pendingHistoryResult;
  $('historySaveStatus').textContent=pendingHistoryResult?'Séance en attente d’enregistrement dans l’historique.':'';

@@ -529,11 +529,6 @@ body.ending .result-chart{background:var(--session-chart);border-radius:12px;pad
 body.ending .hr-toggle{color:var(--mut)}
 body.ending .end-actions{background:var(--card)}
 body.history-detail #history{color:var(--ink)}
-@media(min-width:900px){
- body.history-detail main{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);align-items:start;gap:12px;max-width:1450px}
- body.history-detail main>h1,body.history-detail main>#installApp{grid-column:1/-1}
-}
-@media(max-width:899px){body.history-detail #history{display:none}}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
  body.running.free-running{--free-value-size:clamp(26px,min(7.5vh,calc((17vw - 27px) / 3.5)),64px)}
  body.running{overflow:hidden}
@@ -688,6 +683,59 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){main:has(#settings:not([hidden])){height:var(--page-h);display:flex;flex-direction:column;padding-bottom:10px}#settings:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}.settings-layout{flex:1;min-height:0}.settings-panel{min-height:0;overflow:auto}}
 @media(max-width:700px){.settings-layout{grid-template-columns:minmax(0,1fr)}#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-row{flex-wrap:wrap}}
 #settings .settings-choice button small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.9}
+/* Détail d'une séance de l'historique : tout sur un seul écran, tableau défilant s'il est long */
+body.history-detail .end-heading h2,body.history-detail #totalHeading,body.history-detail .effort-table-wrap:has(>table[hidden]),body.history-detail #historyStatus:empty,body.history-detail #effortHeading,body.history-detail #effortStatus.usual,body.history-detail .result-chart h3,body.history-detail .end-actions ol,body.history-detail #history .history-status:not(#historyStatus),body.history-detail #end p:empty{display:none}
+body.history-detail #end .end-card{max-width:none;margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+body.history-detail #end h3{margin:0;font-size:14px}
+body.history-detail #end .end-heading{flex-wrap:nowrap;padding-bottom:8px;gap:8px}
+body.history-detail #end .end-heading p{flex:1;min-width:0;text-align:left;color:var(--ink);font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.history-detail #end button,body.history-detail #historyBack{min-height:38px;padding:6px 10px;font-size:13px}
+body.history-detail #end .result-metrics{display:flex;gap:0;margin:0;background:var(--session-panel);border-radius:8px;flex:none}
+body.history-detail #end .result-metrics .metric{flex:1 1 0;min-width:0;min-height:0;padding:5px 4px;background:none;border-radius:0}
+body.history-detail #end .result-metrics .metric:not([hidden])~.metric{border-left:1px solid var(--line)}
+body.history-detail #end .result-metrics .metric span{font-size:11px;margin:0}
+body.history-detail #end .result-metrics .metric strong{font-size:16px;line-height:1.25;white-space:nowrap}
+body.history-detail #end .scope-row{margin:0;flex-wrap:nowrap}
+body.history-detail #end .scope-toggle button{min-height:34px;padding:4px 12px}
+body.history-detail #end .effort-note{margin:0;font-size:12px}
+body.history-detail #end .effort-table-wrap{flex:0 1 auto;overflow:auto}
+body.history-detail #end .effort-table{font-size:13px}
+body.history-detail #end .effort-table th,body.history-detail #end .effort-table td{padding:2px 6px}
+body.history-detail #end .effort-table th{font-size:11px;position:sticky;top:0;background:var(--card)}
+body.history-detail #end .effort-table tfoot td{position:sticky;bottom:0;background:var(--card)}
+body.history-detail #end .result-chart{padding:4px 8px;display:flex;flex-direction:column;flex:1 1 170px;min-height:166px;max-height:600px;position:relative}
+body.history-detail #end .hr-toggle{justify-content:flex-end;margin:0;font-size:12px;min-height:30px}
+body.history-detail #end #resultPlot{position:relative;flex:1;min-height:150px}
+body.history-detail #end #resultPlot svg{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+body.history-detail #end #heartPlotStatus{margin:0;font-size:12px}
+body.history-detail #end .end-actions{max-width:none;margin:8px 0 0;padding:8px}
+body.history-detail #end .end-actions .flex{gap:6px}
+body.history-detail #end .end-actions p{margin:6px 0 0;font-size:13px}
+body.history-detail #end .share-links a{padding:8px 12px}
+body.history-detail #history .picker-section{padding:10px 12px}
+body.history-detail #history .picker-heading{margin-bottom:8px;flex-wrap:nowrap}
+body.history-detail #history .picker-heading h2{font-size:16px}
+body.history-detail #history .history-list{gap:6px;grid-auto-rows:max-content}
+body.history-detail #history .history-card{padding:7px 10px;font-size:14px}
+body.history-detail #history .history-card[aria-pressed=true]{padding:6px 9px}
+body.history-detail #history .history-card span,body.history-detail #history .history-card small{margin-top:2px;font-size:12px}
+@media(min-width:900px){
+ body.history-detail main{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:10px;max-width:1450px}
+}
+@media(max-width:899px){body.history-detail #history{display:none}}
+@media(min-height:560px){
+ body.history-detail main{height:var(--page-h);padding-top:10px;padding-bottom:10px}
+ body.history-detail #end,body.history-detail #history .picker-section{height:100%;min-height:0;display:flex;flex-direction:column}
+ body.history-detail #end .end-card{flex:1;min-height:0;overflow:auto}
+ body.history-detail #end .effort-table-wrap{min-height:84px}
+ body.history-detail #end .end-actions{flex:none}
+ body.history-detail #history{height:100%;min-height:0}
+ body.history-detail #history .picker-section{margin:0}
+ body.history-detail #history .history-list{flex:1;min-height:0;overflow-y:auto;align-content:start}
+}
+@media(min-width:700px){body.history-detail #end .hr-toggle{position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%)}}
+@media(min-width:900px) and (min-height:560px){body.history-detail main{grid-template-rows:minmax(0,1fr)}}
+@media(max-width:600px){body.history-detail #end .result-metrics{flex-wrap:wrap}body.history-detail #end .result-metrics .metric{flex-basis:30%}}
 </style>
 </head>
 <body>
@@ -771,7 +819,7 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.32</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.33</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -943,7 +991,7 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
   </div>
  </section>
  <section class="end-actions"><div class="flex">
-  <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="shareFit">Partager en FIT</button> <button id="share">Partager en TCX</button> <button id="historySimilar" hidden>Séance similaire</button> <button id="deleteHistory" hidden>Supprimer de l’historique</button>
+  <button class="go" id="dl">Télécharger le fichier TCX</button> <button id="shareFit">Partager en FIT</button> <button id="share">Partager en TCX</button> <button id="historySimilar" hidden>Séance similaire</button> <button id="deleteHistory" hidden>Supprimer</button>
  </div><p id="msg" role="status"></p>
   <p id="shareLinks" class="share-links" hidden><a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a> <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
@@ -1109,7 +1157,6 @@ Afficher la fréquence cardiaque=Show heart rate
 Télécharger le fichier TCX=Download the TCX file
 Partager en FIT=Share as FIT
 Partager en TCX=Share as TCX
-Supprimer de l’historique=Delete from history
 Ouvrir Garmin Connect=Open Garmin Connect
 Ouvrir Strava=Open Strava
 Réessayer l’enregistrement dans l’historique=Retry saving to history
@@ -1356,6 +1403,9 @@ Aucune étape réalisée dans cette séance.=No step completed in this workout.
 Les valeurs affichées concernent {t}. La vitesse peut être estimée si le tapis ne transmet pas de mesure.=The values shown are for {}. Speed may be estimated if the treadmill sends no reading.
 Effort {n}=Interval {}
 Récup {n}=Recovery {}
+Récupération {n}=Recovery {}
+Échauffement {n}=Warm-up {}
+Retour au calme {n}=Cool-down {}
 Retour à l’historique=Back to history
 Séance en attente d’enregistrement dans l’historique.=Workout waiting to be saved to history.
 Simulation : valeurs issues du programme, non mesurées.=Simulation: values from the program, not measured.
@@ -2921,7 +2971,8 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const zoneProfile=r.profile||activeProfile();
  const freePlot=target==='runPlot'&&r.free;
  const left=78,right=showHeartRate?148:showElevation&&showGrade?210:78,viewWidth=1000+right-78;
- const bounds=freePlot&&window.matchMedia('(min-width:700px) and (min-height:500px) and (orientation:landscape), (orientation:portrait)').matches?$(target).getBoundingClientRect():null;
+ const compact=target==='resultPlot'&&typeof document!=='undefined'&&document.body.classList.contains('history-detail');
+ const bounds=compact||freePlot&&window.matchMedia('(min-width:700px) and (min-height:500px) and (orientation:landscape), (orientation:portrait)').matches?$(target).getBoundingClientRect():null;
  const viewHeight=bounds?.width&&bounds.height?Math.round(viewWidth*bounds.height/bounds.width):freePlot?600:target==='resultPlot'?480:390;
  const top=38,bottom=62,w=viewWidth-left-right,h=viewHeight-top-bottom;
  const maxSpeed=powerScale(pts.map(p=>(p.power??0)*1.1));
@@ -2968,7 +3019,7 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
   <text x="${left}" y="22" fill="var(--plot-speed)" font-weight="700">Puissance (W)</text>
   ${showElevation?`<text x="${left+w}" y="22" text-anchor="end" fill="var(--plot-elevation)" font-weight="700">${secondaryTitle}</text>`:''}
   ${showGrade?`<text x="${left+w+(showElevation?200:0)}" y="22" text-anchor="end" fill="var(--plot-grade)" font-weight="700">Cadence (tr/min)</text>`:''}
-  ${showHeartRate?`<text x="${left+w+75}" y="22" text-anchor="start" fill="var(--plot-heart)" font-weight="700">FC (bpm)</text>`:''}
+  ${showHeartRate?`<text x="${viewWidth-4}" y="22" text-anchor="end" fill="var(--plot-heart)" font-weight="700">FC (bpm)</text>`:''}
   ${gradeBars}
   ${speedPath?`<path d="${speedPath}" fill="none" stroke="var(--plot-speed)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
   ${elevationPath?`<path d="${elevationPath}" fill="none" stroke="var(--plot-elevation)" stroke-width="${preview?4:2.5}" stroke-linejoin="round" stroke-linecap="round"/>`:''}
@@ -3034,6 +3085,7 @@ function showEnd(){
   !stats?'Le type des étapes n’a pas été enregistré pour cette ancienne séance. Le bilan par étape est indisponible.':
   !hasShown?'Aucune étape réalisée dans cette séance.':`Les valeurs affichées concernent ${scopeLabel}. La puissance cible est utilisée si le home trainer ne transmet pas de mesure.`;
  const rowsToShow=!stats||result.free?[]:scopeAll?stats.steps:stats.efforts;
+ $('effortStatus').classList.toggle('usual',!!stats&&!result.free&&hasShown);
  $('effortTable').hidden=!rowsToShow.length;$('effortRows').innerHTML='';$('effortFoot').innerHTML='';
  const addRow=(parent,values,className)=>{const row=document.createElement('tr');if(className)row.className=className;values.forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.append(cell)});parent.append(row)};
  const counters={};
@@ -3050,6 +3102,8 @@ function showEnd(){
  $('historySaveStatus').textContent=pendingHistoryResult?'Séance en attente d’enregistrement dans l’historique.':'';
  drawResultPlot(result)
 }
+// Le graphique du détail de l'historique suit la place disponible
+if('ResizeObserver'in window)new ResizeObserver(()=>{if(result&&document.body.classList.contains('history-detail'))drawResultPlot(result)}).observe($('resultPlot'));
 $('scopeEfforts').onclick=()=>{scopeAll=false;showEnd()};
 $('scopeAll').onclick=()=>{scopeAll=true;showEnd()};
 $('back').onclick=()=>{if(resultFromHistory)showHistory();else view('edit')};

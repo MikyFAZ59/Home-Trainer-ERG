@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),script=/
 const load=lang=>{const context=vm.createContext({localStorage:{getItem:()=>lang}});return vm.runInContext(`${script};({tr,trUser})`,context)};
 const {tr,trUser}=load('en');
 // Français reconnaissable, hors abréviations communes aux deux langues
-const FRENCH=/[àâçèêëîïôùûœ]|é|[«»]|(?:^|[ (’'])(?:le|la|les|un|une|des|du|de|et|ou|sur|avec|pour|dans|est|sont|pas|aucune?|cette?|votre|vos|depuis|avant|puis|sans|tapis|vitesse|pente|puissance|effort|effort[s]|heures?|secondes?|repos|FC|moy|jusqu|limite|fin|reste|erreur|code inconnu)(?=$|[ ,.:;)’?])|(?:^| )[ldnqs]’/i;
+const FRENCH=/récup|[àâçèêëîïôùûœ]|é|[«»]|(?:^|[ (’'])(?:le|la|les|un|une|des|du|de|et|ou|sur|avec|pour|dans|est|sont|pas|aucune?|cette?|votre|vos|depuis|avant|puis|sans|tapis|vitesse|pente|puissance|effort|effort[s]|heures?|secondes?|repos|FC|moy|jusqu|limite|fin|reste|erreur|code inconnu)(?=$|[ ,.:;)’?])|(?:^| )[ldnqs]’/i;
 // Morceaux de phrases assemblées (traduites une fois complètes) et textes jamais affichés
 const ALLOWED=new Set([
  "FC max {} · repos {} bpm{}",
@@ -64,6 +64,6 @@ test('translates messages assembled from several parts',()=>{
   'Zones calculées en pourcentage de la FC max. Mêmes couleurs que Garmin.','Séance libre · 12:40 · 2.51 km (incomplète) · 40 m','Un peu plus dure : le temps d’effort change.',
   'Restauré : 1 séance(s), 0 séance(s) réalisée(s), 0 profil(s). 2 élément(s) illisible(s) ignoré(s).','Restauration impossible : ce fichier vient de ClickRide, pas de ClickRun.',
   'Graphique de la vitesse, du dénivelé cumulé, de la pente programmée et de la fréquence cardiaque en fonction du temps','Graphique de la puissance, de la cadence et de la fréquence cardiaque en fonction du temps',
-  '5:00 · pause auto','3 efforts de 2:00, 12 km/h, 1 %','8 × 2:00, 247 W, 90 tr/min','Récupération : 1:35 à 2:45','Tapis : 12 km/h, pente 6 %','Impossible d’enregistrer la séance dans l’historique : espace de stockage insuffisant. Réessayez avant de démarrer une autre séance et téléchargez le TCX avant de quitter.'
+  '5:00 · pause auto','Récupération 2','Échauffement 2','Retour au calme 2','3 efforts de 2:00, 12 km/h, 1 %','8 × 2:00, 247 W, 90 tr/min','Récupération : 1:35 à 2:45','Tapis : 12 km/h, pente 6 %','Impossible d’enregistrer la séance dans l’historique : espace de stockage insuffisant. Réessayez avant de démarrer une autre séance et téléchargez le TCX avant de quitter.'
  ]){const out=tr(text);assert.doesNotMatch(out.replace(/\beffort\b/g,''),FRENCH,`${text} => ${out}`);assert.equal(tr(out),out)}
 });

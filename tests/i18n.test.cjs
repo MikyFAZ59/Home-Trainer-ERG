@@ -7,6 +7,7 @@ const {tr,trUser}=load('en');
 const FRENCH=/récup|[àâçèêëîïôùûœ]|é|[«»]|(?:^|[ (’'])(?:le|la|les|un|une|des|du|de|et|ou|sur|avec|pour|dans|est|sont|pas|aucune?|cette?|votre|vos|depuis|avant|puis|sans|tapis|vitesse|pente|puissance|effort|effort[s]|heures?|secondes?|repos|FC|moy|jusqu|limite|fin|reste|erreur|code inconnu)(?=$|[ ,.:;)’?])|(?:^| )[ldnqs]’/i;
 // Morceaux de phrases assemblées (traduites une fois complètes) et textes jamais affichés
 const ALLOWED=new Set([
+ "Les {} % sont répartis entre vos choix. − et + changent la part.{}",
  "FC max {} · repos {} bpm{}",
  "effort",
  "Choisissez le type de {} étape{} avant de démarrer.",
@@ -61,7 +62,7 @@ test('translates messages assembled from several parts',()=>{
   'Séance « Test » enregistrée, mais pas son type.','Choisissez le type de 3 étapes avant de démarrer.','Recherche du tapis impossible : timeout','Sélection du home trainer impossible : timeout',
   'Commande de vitesse non confirmée : Réponse du tapis non reçue. Vérifiez la vitesse sur le tapis. Reconnectez le tapis avant de réessayer.',
   'Commande de puissance non confirmée : Commande refusée par le home trainer. Vérifiez la résistance du home trainer.','Le home trainer a refusé la commande « puissance cible » (code 4) : vérifiez sa résistance.',
-  'Zones calculées en pourcentage de la FC max. Mêmes couleurs que Garmin.','Séance libre · 12:40 · 2.51 km (incomplète) · 40 m','Un peu plus dure : le temps d’effort change.',
+  'Zones calculées en pourcentage de la FC max. Mêmes couleurs que Garmin.','Séance libre · 12:40 · 2.51 km (incomplète) · 40 m','Les 10 % sont répartis entre vos choix. − et + changent la part. Vitesse et pente avancent par pas de 0,5.','Les 5 % portent sur un seul élément. Touchez-en un autre pour les répartir.','4 efforts à +0,5','1 effort à −0,5','+0:45 d’effort','Dupliquer « Test »',
   'Restauré : 1 séance(s), 0 séance(s) réalisée(s), 0 profil(s). 2 élément(s) illisible(s) ignoré(s).','Restauration impossible : ce fichier vient de ClickRide, pas de ClickRun.',
   'Graphique de la vitesse, du dénivelé cumulé, de la pente programmée et de la fréquence cardiaque en fonction du temps','Graphique de la puissance, de la cadence et de la fréquence cardiaque en fonction du temps',
   '5:00 · pause auto','Récupération 2','Échauffement 2','Retour au calme 2','3 efforts de 2:00, 12 km/h, 1 %','8 × 2:00, 247 W, 90 tr/min','Récupération : 1:35 à 2:45','Tapis : 12 km/h, pente 6 %','Impossible d’enregistrer la séance dans l’historique : espace de stockage insuffisant. Réessayez avant de démarrer une autre séance et téléchargez le TCX avant de quitter.'

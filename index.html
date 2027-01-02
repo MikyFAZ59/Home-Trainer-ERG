@@ -645,8 +645,6 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
 .app-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
 .app-dialog::backdrop{background:rgba(3,10,24,.72)}.app-dialog h2{margin:0 0 10px}.app-dialog p{margin:0 0 12px;line-height:1.45}
 .app-dialog-actions{display:flex;flex-direction:column;gap:10px;margin:16px 0}.app-dialog-actions button,.app-dialog-actions .picker-import{box-sizing:border-box;width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
-.app-dialog-note{color:var(--mut);font-size:14px}.app-dialog #backupStatus:empty{display:none}.app-dialog #backupStatus{font-weight:600}
-.app-dialog .settings-section{padding:14px 16px 6px;margin:0 0 12px}.settings-section h3{margin:0 0 8px}.app-dialog .settings-version{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #openSettings{display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;min-height:46px;padding:0}#openSettings svg{display:block;flex:none;width:24px;height:24px;min-width:0;min-height:0;margin:0}
 /* Séance similaire */
 .similar-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.similar-head h2,.similar-head p,.similar-panel h3,.similar-panel p{margin:0}.similar-head p{color:var(--mut)}
@@ -672,6 +670,23 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
  .similar-side{min-height:0}.similar-new{flex:1;min-height:0}.similar-plot{height:clamp(50px,13vh,130px)}.similar-new .similar-plot{flex:1 1 0;height:auto;max-height:190px}
 }
 @media(max-width:850px){.similar-layout{grid-template-columns:minmax(0,1fr)}#similarStats{grid-template-columns:repeat(2,minmax(0,1fr))}.similar-save{grid-template-columns:minmax(0,1fr)}}
+/* Réglages */
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.settings-head h2,.settings-panel h3,.settings-panel h4,.settings-panel p,.settings-tabs p{margin:0}
+.settings-layout{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr);gap:14px}
+.settings-tabs{display:flex;flex-direction:column;gap:14px}#settingsTabs{display:flex;flex-direction:column;gap:10px}.settings-tabs p{margin-top:auto;color:var(--mut)}.settings-tabs p strong{color:var(--ink)}
+#settings #settingsTabs button{min-height:56px;padding:0 16px;text-align:left;font-size:17px;font-weight:600;background:var(--hcard);color:var(--ink);border:1px solid var(--hdiv)}
+#settings #settingsTabs button[aria-pressed=true],#settings .settings-choice button[aria-pressed=true],#profileMenuList button[aria-pressed=true]{background:#0a5ff0!important;color:#fff;border-color:#0a5ff0;box-shadow:inset 0 0 0 3px #fff}
+#settings .settings-choice button{min-height:54px;font-size:16px;font-weight:600;background:var(--hcard);color:var(--ink);border:1px solid var(--hdiv)}
+.settings-panel:not([hidden]){display:flex;flex-direction:column;gap:14px}.settings-panel>button.go,.settings-file{align-self:flex-start}.settings-panel>p{line-height:1.45}.settings-panel [role=status]{font-weight:600}.settings-panel [role=status]:empty,.settings-panel #exportStatus:empty{display:none}.settings-panel #exportStatus{margin:0;font-size:16px;color:var(--ink)}
+.settings-box{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:14px;background:var(--hcard)}.settings-row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}.settings-row select{flex:1;min-width:200px;min-height:52px;padding:0 14px;font-size:17px;border:1px solid var(--hdiv);border-radius:12px;background:var(--bg);color:var(--ink)}#dashboard .picker-footer .picker-actions button{min-height:46px;font-size:15px}.settings-row button,.settings-file{min-height:52px;padding:0 20px;font-size:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+#profileList{display:flex;flex-direction:column;gap:10px}.profile-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--hcard)}.profile-row .profile-text{flex:1;min-width:0}.profile-row strong{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis}.profile-row .profile-text span{font-size:14px;color:var(--mut)}.profile-row button{min-height:46px;flex:none}
+body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;border-color:#ff8a9b;color:#fff}
+#profileMenu{position:fixed;margin:0;box-sizing:border-box;width:min(300px,calc(100vw - 16px));max-height:70vh;overflow:auto;padding:10px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}#profileMenu::backdrop{background:rgba(3,10,24,.45)}#profileMenu p{margin:2px 6px 8px;color:var(--mut)}
+#profileMenuList{display:flex;flex-direction:column;gap:8px}#profileMenuList button{width:100%;min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;font-weight:600}
+#profileButton::after{content:"";width:8px;height:8px;margin:0 2px 4px 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.profile-actions{justify-content:flex-end}
+@media(min-width:851px) and (min-height:500px) and (orientation:landscape){main:has(#settings:not([hidden])){height:var(--page-h);display:flex;flex-direction:column;padding-bottom:10px}#settings:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}.settings-layout{flex:1;min-height:0}.settings-panel{min-height:0;overflow:auto}}
+@media(max-width:700px){.settings-layout{grid-template-columns:minmax(0,1fr)}#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-row{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -683,7 +698,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
    <h2>Connexions</h2>
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
-   <div class="connection-device"><button id="profileButton" aria-label="Choisir ou modifier le profil">Profil</button></div>
+   <div class="connection-device"><button id="profileButton" aria-label="Choisir le profil" aria-haspopup="dialog">Profil</button></div>
    <button id="openSettings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0 1.2 2.88H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
@@ -697,13 +712,9 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
     <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><div class="picker-actions">
      <button id="editProgram" disabled>Modifier</button>
-     <button id="renameTraining" disabled>Renommer</button>
      <button id="duplicateTraining" disabled>Dupliquer</button>
-     <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
-     <button class="picker-export" id="exportXml" aria-label="Exporter la séance XML">Exporter</button>
      <button id="deleteTraining" disabled>Supprimer</button>
     </div></div>
-    <p id="exportStatus" role="status" aria-live="polite"></p>
    </section>
    <section class="dashboard-preview">
     <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><div id="selectedActions"><button id="openSimilar" hidden>Séance similaire</button><span class="preview-badge" id="selectedStatus" hidden></span></div></div>
@@ -732,8 +743,6 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
       <select id="voiceLead" aria-label="Délai avant le prochain segment"><option value="3">3 secondes avant</option><option value="5">5 secondes avant</option><option value="10" selected>10 secondes avant</option></select>
       <span id="voiceStatus" role="status"></span>
      </div>
-     <div class="run-options"><label>Thème <select id="theme"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Auto (appareil)</option></select></label></div>
-     <p id="themeStatus" class="home-status" role="status"></p>
     </details>
    </section>
   </div>
@@ -758,11 +767,37 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
   </section>
  </div>
 </div>
+<div id="settings" hidden>
+ <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
+ <div class="settings-layout">
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.30</strong></p></nav>
+  <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
+   <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
+   <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
+  </section>
+  <section class="similar-panel settings-panel" data-tab="files" hidden><h3>Importer et exporter des séances</h3>
+   <div class="settings-box"><h4>Importer</h4><p>Ajoute une séance à partir d’un fichier XML.</p><label class="picker-import settings-file">Choisir un fichier<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label></div>
+   <div class="settings-box"><h4>Exporter</h4><p>Crée un fichier XML de la séance choisie.</p><div class="settings-row"><select id="exportTraining" aria-label="Séance à exporter"></select><button id="exportXml">Exporter</button></div></div>
+   <p id="exportStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section class="similar-panel settings-panel" data-tab="backup" hidden><h3>Sauvegarde</h3>
+   <p>Un seul fichier avec vos séances, votre historique et vos profils (photos comprises). Gardez-en une copie ailleurs que sur la tablette, par exemple sur Google Drive.</p>
+   <p id="backupLast"></p>
+   <div class="settings-row"><button id="saveBackup" class="go">Sauvegarder mes données</button><label class="picker-import settings-file">Restaurer une sauvegarde<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Restaurer une sauvegarde"></label></div>
+   <p>Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.</p>
+   <p id="backupStatus" role="status" aria-live="polite"></p>
+  </section>
+  <section class="similar-panel settings-panel" data-tab="display" hidden><h3>Affichage</h3>
+   <h4 id="themeTitle">Thème de l’application</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="themeTitle" data-select="theme" style="--n:3"></div>
+   <select id="theme" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Automatique</option></select>
+   <p id="themeStatus" role="status"></p>
+  </section>
+ </div>
+</div>
 <div id="profiles" hidden>
  <section class="picker-section">
-  <div class="picker-heading"><h2>Profils</h2><button id="profilesBack">Retour à l’accueil</button></div>
-  <div class="profile-layout">
-   <div class="profile-side"><button id="profileNew">＋ Nouveau profil</button><div class="profile-list" id="profileList"></div></div>
+  <div class="picker-heading"><h2 id="profileTitle">Modifier le profil</h2><button id="profilesBack">Retour aux réglages</button></div>
+  <div>
    <div class="profile-editor">
     <p id="guestNote" class="profile-guest" hidden>Compte invité : rien n’est conservé sur l’appareil. Les zones servent le temps de l’utilisation de l’appli, puis reviennent aux valeurs standard.</p>
     <div class="profile-head">
@@ -781,7 +816,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
     <div id="zoneRows"></div>
     <label class="profile-default"><input id="profileDefault" type="checkbox"> Utiliser ce profil automatiquement à chaque démarrage de l’appli</label>
     <p id="profileStatus" role="status" aria-live="polite"></p>
-    <div class="profile-actions"><button id="profileDelete">Supprimer</button><button id="profileSave">Enregistrer</button></div>
+    <div class="profile-actions"><button id="profileSave">Enregistrer</button></div>
    </div>
   </div>
  </section>
@@ -906,18 +941,7 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
   <p id="shareLinks" class="share-links" hidden><a href="https://connect.garmin.com/modern/import-data" target="_blank" rel="noopener">Ouvrir Garmin Connect</a> <a href="https://www.strava.com/upload/select" target="_blank" rel="noopener">Ouvrir Strava</a></p><p id="historySaveStatus" role="status" aria-live="polite"></p><button id="retryHistory" hidden>Réessayer l’enregistrement dans l’historique</button>
   <ol><li>Garmin : connect.garmin.com, « Importer des données ».</li><li>Strava : strava.com/upload/select.</li></ol></section>
 </div>
- <dialog id="settingsDialog" class="app-dialog" aria-labelledby="settingsTitle">
-  <h2 id="settingsTitle">Réglages</h2>
-  <section class="settings-section"><h3>Sauvegarde</h3>
-   <p>La sauvegarde contient vos séances, votre historique et vos profils (avec les photos). Copiez ensuite le fichier ailleurs, par exemple sur Google Drive.</p>
-   <p id="backupLast"></p>
-   <div class="app-dialog-actions"><button id="saveBackup" class="go">Sauvegarder mes données</button><label class="picker-import">Restaurer une sauvegarde<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Restaurer une sauvegarde"></label></div>
-   <p id="backupStatus" role="status" aria-live="polite"></p>
-   <p class="app-dialog-note">Restaurer ajoute ce qui manque, sans effacer ni remplacer ce qui est déjà sur la tablette.</p>
-  </section>
-  <section class="settings-section settings-version"><h3>Version</h3><span>ClickRide <strong id="appVersion">v1.29</strong></span></section>
-  <div class="app-dialog-actions"><button id="closeSettings">Fermer</button></div>
- </dialog>
+ <dialog id="profileMenu" aria-labelledby="profileMenuTitle"><p id="profileMenuTitle">Qui s’entraîne ?</p><div id="profileMenuList"></div></dialog>
  <dialog id="recoveryDialog" class="app-dialog" aria-labelledby="recoveryTitle">
   <h2 id="recoveryTitle">Séance interrompue</h2>
   <p>La dernière séance ne s’est pas terminée normalement.</p>
@@ -1062,7 +1086,7 @@ function saved(){
   const o=document.createElement('option');o.value=n;o.textContent=n;$('trainingSelect').append(o);
  });
  $('trainingSelect').value=selectedName||'';
- $('deleteTraining').disabled=!selectedName;$('renameTraining').disabled=!selectedName;$('duplicateTraining').disabled=!selectedName;$('openSimilar').hidden=!selectedName;
+ $('deleteTraining').disabled=!selectedName;$('duplicateTraining').disabled=!selectedName;$('openSimilar').hidden=!selectedName;
  renderTrainingList()
 }
 function trainingSummary(steps){
@@ -1133,12 +1157,6 @@ function deselectTraining(){
  if(editing&&snapshot()!==baseline&&!confirm('Abandonner les modifications non enregistrées de cette séance ?'))return;
  abandonEditing()
 }
-$('renameTraining').onclick=()=>{
- if(!selectedName)return;
- setEditor(true);
- $('editorStatus').textContent='Modifiez le nom, puis enregistrez la séance.';
- $('name').scrollIntoView({block:'center',behavior:'smooth'});$('name').focus();$('name').select()
-};
 $('deleteTraining').onclick=()=>{
  const n=selectedName;
  if(!n||!Object.hasOwn(lib,n))return;
@@ -1162,11 +1180,12 @@ $('save').onclick=()=>{
  selectedName=n;$('name').value=n;$('trainingSearch').value='';baseline=snapshot();saved();
  setEditor(false);$('importStatus').textContent=`Séance « ${n} » enregistrée${kindSaved?'':', mais pas son type'}.`
 };
-$('name').oninput=()=>{$('exportStatus').textContent='';$('editorStatus').textContent='';updateSelected()};
+$('name').oninput=()=>{$('editorStatus').textContent='';updateSelected()};
 $('exportXml').onclick=()=>{
- $('importStatus').textContent='';
- if(!editing){$('exportStatus').textContent='Sélectionnez ou créez une séance avant l’export.';return}
- const title=$('name').value.trim()||'Séance',invalidXml=/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
+ const title=$('exportTraining').value;
+ if(!title||!Object.hasOwn(lib,title)){$('exportStatus').textContent='Choisissez une séance à exporter.';return}
+ const prog=normalizeSteps(lib[title]),kind=kindOf(title);
+ const invalidXml=/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
  if(invalidXml.test(title)){ $('exportStatus').textContent='Le nom de la séance contient un caractère interdit en XML.';return }
  if(!prog.length){$('exportStatus').textContent='Ajoutez au moins une étape avant l’export.';return}
  const doc=document.implementation.createDocument('','hometrainer-workout');
@@ -1214,12 +1233,12 @@ $('xmlFile').onchange=async e=>{
   if(!mayLeaveEditor())return;
   if(Object.hasOwn(lib,name)&&!confirm(`Une séance « ${name} » existe déjà. La remplacer par le fichier importé ?`))return;
   const next=Object.assign(Object.create(null),lib);next[name]=imported;
-  if(!persistLibrary(next))return;
+  if(!persistLibrary(next)){$('exportStatus').textContent=$('importStatus').textContent;return}
   if(doc.documentElement.hasAttribute('kind'))saveKind(name,validKind(doc.documentElement.getAttribute('kind')));
   $('trainingSearch').value='';
-  selectTraining(name,false);
-  $('importStatus').textContent=`« ${name} » importée (${imported.length} étapes) et enregistrée.`;
- }catch(err){$('importStatus').textContent=err.message||'Impossible de lire ce fichier XML.'}
+  selectTraining(name,false);fillExportList();
+  $('exportStatus').textContent=`« ${name} » importée (${imported.length} étapes) et enregistrée.`;
+ }catch(err){$('exportStatus').textContent=err.message||'Impossible de lire ce fichier XML.'}
  finally{e.target.value=''}
 };
 let cp=null,M=null,Q=Promise.resolve();
@@ -1492,7 +1511,7 @@ function avatarEl(p,size){
 }
 function renderProfileButton(){
  const b=$('profileButton'),p=activeProfile(),text=document.createElement('span');
- text.textContent=`Profil : ${p.name}`;b.className='profile-btn';b.replaceChildren(avatarEl(p,26),text)
+ text.textContent=p.name;b.className='profile-btn';b.replaceChildren(avatarEl(p,26),text)
 }
 // Recadre la photo en carré et la réduit : elle reste petite dans le stockage de l'appareil.
 async function photoToDataUrl(file,size=256){
@@ -1521,23 +1540,47 @@ function renderHeartNumber(){
  if(label)setHeartLabel(label,ZONE_NAMES[zone],ZONE_COLORS[zone])
 }
 function saveProfileStore(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));return true}catch{return false}}
-function showProfiles(){view('profiles');selectProfile(activeProfileId)}
-function selectProfile(id){
- activeProfileId=id;const p=activeProfile();
- profileDraft={id:p.id,name:p.name,maxHr:p.maxHr,restHr:p.restHr,lthr:p.lthr,method:p.method,pct:clonePct(p.pct),ends:[...p.ends],guest:!!p.guest,photo:p.photo,isDefault:profileStore.defaultId===p.id};
- $('profileStatus').textContent='';renderProfileButton();renderProfileList();renderProfileEditor()
+let profileBaseline='';
+function editProfile(p,isNew=false){
+ profileDraft={id:p.id,name:p.name,maxHr:p.maxHr,restHr:p.restHr,lthr:p.lthr,method:p.method,pct:clonePct(p.pct),ends:[...p.ends],guest:!!p.guest,photo:p.photo,isDefault:profileStore.defaultId===p.id,isNew};
+ profileBaseline=isNew?'':JSON.stringify(profileDraft);
+ $('profileTitle').textContent=isNew?'Nouveau profil':'Modifier le profil';$('profileStatus').textContent='';$('profileStatus').classList.remove('error');
+ view('profiles');renderProfileEditor();scrollTo(0,0)
 }
 function renderProfileList(){
- $('profileList').innerHTML='';
+ $('profileList').textContent='';
  allProfiles().forEach(p=>{
-  const button=document.createElement('button'),text=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('span');
-  button.className='profile-item';button.setAttribute('aria-pressed',String(p.id===activeProfileId));
-  title.textContent=p.name;sub.textContent=p.guest?'Temporaire, rien n’est conservé':`FC max ${p.maxHr} · repos ${p.restHr} bpm`;
-  text.className='profile-text';text.append(title,sub);
-  if(profileStore.defaultId===p.id){const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='Au démarrage';text.append(badge)}
-  button.append(avatarEl(p,44),text);
-  button.onclick=()=>selectProfile(p.id);$('profileList').append(button)
+  const row=document.createElement('div'),text=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('span'),edit=document.createElement('button');
+  row.className='profile-row';text.className='profile-text';title.textContent=p.name;
+  sub.textContent=p.guest?'Temporaire, rien n’est conservé':`FC max ${p.maxHr} · repos ${p.restHr} bpm${profileStore.defaultId===p.id?' · profil par défaut':''}`;
+  edit.textContent='Modifier';edit.setAttribute('aria-label',`Modifier le profil ${p.name}`);edit.onclick=()=>editProfile(p);
+  text.append(title,sub);row.append(avatarEl(p,44),text,edit);
+  if(!p.guest){
+   const remove=document.createElement('button');remove.className='danger';remove.textContent='Supprimer';remove.setAttribute('aria-label',`Supprimer le profil ${p.name}`);
+   remove.onclick=()=>deleteProfile(p);row.append(remove)
+  }
+  $('profileList').append(row)
  })
+}
+function deleteProfile(p){
+ if(profileStore.profiles.length<2){$('profileListStatus').textContent='Gardez au moins un profil enregistré.';return}
+ if(!confirm(`Supprimer le profil « ${p.name} » ?`))return;
+ profileStore.profiles=profileStore.profiles.filter(other=>other.id!==p.id);
+ if(profileStore.defaultId===p.id)profileStore.defaultId=profileStore.profiles[0].id;
+ if(activeProfileId===p.id)activeProfileId=profileStore.defaultId;
+ const ok=saveProfileStore();renderProfileButton();renderProfileList();
+ $('profileListStatus').textContent=ok?`Profil « ${p.name} » supprimé.`:'Impossible d’enregistrer : stockage de l’appareil indisponible.'
+}
+// Accueil : choix rapide du profil
+function openProfileMenu(){
+ const list=$('profileMenuList'),menu=$('profileMenu'),box=$('profileButton').getBoundingClientRect();list.textContent='';
+ allProfiles().forEach(p=>{
+  const button=document.createElement('button'),name=document.createElement('span');name.textContent=p.name;
+  button.setAttribute('aria-pressed',String(p.id===activeProfileId));button.append(avatarEl(p,32),name);
+  button.onclick=()=>{activeProfileId=p.id;renderProfileButton();menu.close()};list.append(button)
+ });
+ menu.showModal();
+ menu.style.left=Math.max(8,Math.min(box.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=box.bottom+6+'px'
 }
 const METHODS=[['bpm','bpm (manuel)'],['fcmax','% FC max'],['rfc','% RFC'],['lthr','% FC seuil lactique']];
 const METHOD_HELP={bpm:'Saisissez directement la fin de chaque zone en battements par minute.',fcmax:'Zones calculées en pourcentage de la FC max.',rfc:'Zones calculées sur la réserve de FC (FC max moins FC repos).',lthr:'Zones calculées en pourcentage de la FC au seuil lactique ; la zone 5 va jusqu’à la FC max.'};
@@ -1545,7 +1588,7 @@ function renderProfileEditor(){
  const d=profileDraft;
  $('guestNote').hidden=!d.guest;renderPhoto();$('profileName').value=d.name;$('profileName').disabled=d.guest;
  $('profileMax').value=d.maxHr;$('profileRest').value=d.restHr;$('profileLthr').value=d.lthr;
- $('profileDefault').checked=d.isDefault;$('profileDelete').hidden=d.guest;
+ $('profileDefault').checked=d.isDefault;
  $('zoneRows').innerHTML='';
  ZONE_NAMES.forEach((name,i)=>{
   const row=document.createElement('div'),dot=document.createElement('span'),code=document.createElement('strong'),label=document.createElement('span'),detail=document.createElement('span'),from=document.createElement('span'),sep=document.createElement('span'),input=document.createElement('input'),unit=document.createElement('span');
@@ -1625,28 +1668,23 @@ $('profileSave').onclick=()=>{
  if(error){$('profileStatus').textContent=error;$('profileStatus').classList.add('error');$('profileStatus').scrollIntoView({block:'center'});return}
  $('profileStatus').classList.remove('error');
  const saved={id:d.id,name:d.guest?d.name:d.name.trim(),maxHr:d.maxHr,restHr:d.restHr,lthr:d.lthr,method:d.method,pct:clonePct(d.pct),ends:[...d.ends],...(validPhoto(d.photo)&&!d.guest?{photo:d.photo}:{}),...(d.guest?{guest:true}:{})};
- if(d.guest)guestProfile=saved;else profileStore.profiles=profileStore.profiles.map(p=>p.id===d.id?saved:p);
+ if(d.guest)guestProfile=saved;else if(d.isNew)profileStore.profiles=[...profileStore.profiles,saved];else profileStore.profiles=profileStore.profiles.map(p=>p.id===d.id?saved:p);
  if(d.isDefault)profileStore.defaultId=d.id;
  else if(profileStore.defaultId===d.id)profileStore.defaultId=profileStore.profiles.find(p=>p.id!==d.id)?.id||'guest';
- const ok=saveProfileStore();
- renderProfileButton();renderProfileList();renderPhoto();
- $('profileStatus').textContent=ok?(d.guest?'Zones appliquées pour cette utilisation.':'Profil enregistré.'):'Impossible d’enregistrer : stockage de l’appareil indisponible.'
+ const ok=saveProfileStore();d.isNew=false;renderProfileButton();
+ if(!ok){$('profileStatus').textContent='Impossible d’enregistrer : stockage de l’appareil indisponible.';return}
+ openSettings('profiles');$('profileListStatus').textContent=d.guest?'Zones appliquées pour cette utilisation.':`Profil « ${saved.name} » enregistré.`
 };
 $('profileNew').onclick=()=>{
- const number=profileStore.profiles.length+1,p=standardProfile('p'+Date.now(),`Profil ${number}`);
- profileStore.profiles.push(p);saveProfileStore();selectProfile(p.id)
+ let number=profileStore.profiles.length+1;while(profileStore.profiles.some(p=>p.name===`Profil ${number}`))number++;
+ editProfile(standardProfile('p'+Date.now(),`Profil ${number}`),true)
 };
-$('profileDelete').onclick=()=>{
- const d=profileDraft;
- if(d.guest)return;
- if(profileStore.profiles.length<2){$('profileStatus').textContent='Gardez au moins un profil enregistré.';return}
- if(!confirm(`Supprimer le profil « ${d.name} » ?`))return;
- profileStore.profiles=profileStore.profiles.filter(p=>p.id!==d.id);
- if(profileStore.defaultId===d.id)profileStore.defaultId=profileStore.profiles[0].id;
- saveProfileStore();selectProfile(profileStore.defaultId)
+$('profileButton').onclick=openProfileMenu;
+$('profileMenu').onclick=event=>{if(event.target===$('profileMenu'))$('profileMenu').close()};
+$('profilesBack').onclick=()=>{
+ if(JSON.stringify(profileDraft)!==profileBaseline&&!confirm('Quitter sans enregistrer ? Les modifications de ce profil seront perdues.'))return;
+ openSettings('profiles')
 };
-$('profileButton').onclick=showProfiles;
-$('profilesBack').onclick=()=>{view('edit')};
 renderProfileButton();
 // fin des écrans de profils
 function freshHeartRate(){return hrBpm&&Date.now()-hrAt<5000?hrBpm:null}
@@ -1691,7 +1729,7 @@ let plotResize=null;
 window.addEventListener('resize',()=>{clearTimeout(plotResize);plotResize=setTimeout(()=>{if(S&&!S.free&&!$('run').hidden)buildRunPlot();else if(S?.free)S.plotPoints=null},200)});
 const powerScale=values=>Math.max(100,Math.ceil(Math.max(0,...values)/50)*50);
 const cadenceScale=values=>Math.max(120,Math.ceil(Math.max(0,...values)/20)*20);
-const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','profiles','similar','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
+const view=v=>{if(v!=='run'&&$('freeSpeedControls').open)$('freeSpeedControls').close();if(v!=='run'&&$('powerEntry').open)$('powerEntry').close();['edit','settings','profiles','similar','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
 function buildRunPlot(){
  // Hauteur du dessin adaptée au cadre (téléphone ou tablette en portrait) pour ne pas étirer les textes.
  const box=$('runPlot').getBoundingClientRect?.(),viewHeight=box?.width>0&&box.height>0?Math.min(1400,Math.max(390,Math.round(1000*box.height/box.width))):390;
@@ -2709,8 +2747,32 @@ function showLastBackup(){
  const date=Number(load('lastBackup',0));
  $('backupLast').textContent=date?`Dernière sauvegarde : ${new Date(date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}.`:'Aucune sauvegarde pour le moment.'
 }
-$('openSettings').onclick=()=>{$('backupStatus').textContent='';showLastBackup();$('settingsDialog').showModal()};
-$('closeSettings').onclick=()=>$('settingsDialog').close();
+const SETTINGS_TABS=[['profiles','Profils'],['files','Import et export'],['backup','Sauvegarde'],['display','Affichage']];
+function fillExportList(){
+ const list=$('exportTraining'),names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,'fr')),current=selectedName||list.value;list.textContent='';
+ names.forEach(name=>{const option=document.createElement('option');option.value=option.textContent=name;list.append(option)});
+ if(names.includes(current))list.value=current;
+ $('exportXml').disabled=list.disabled=!names.length
+}
+function showSettingsTab(tab){
+ for(const button of $('settingsTabs').children)button.setAttribute('aria-pressed',String(button.dataset.tab===tab));
+ for(const panel of document.querySelectorAll('.settings-panel'))panel.hidden=panel.dataset.tab!==tab
+}
+function openSettings(tab='profiles'){
+ for(const id of ['profileListStatus','exportStatus','backupStatus'])$(id).textContent='';
+ renderProfileList();fillExportList();showLastBackup();view('settings');showSettingsTab(tab);scrollTo(0,0)
+}
+SETTINGS_TABS.forEach(([tab,label])=>{const button=document.createElement('button');button.type='button';button.dataset.tab=tab;button.textContent=label;button.onclick=()=>showSettingsTab(tab);$('settingsTabs').append(button)});
+document.querySelectorAll('[data-select]').forEach(group=>{
+ const select=$(group.dataset.select),update=()=>{for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.value===select.value))};
+ for(const option of select.options){
+  const button=document.createElement('button');button.type='button';button.dataset.value=option.value;button.textContent=option.textContent;
+  button.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change'))};group.append(button)
+ }
+ select.addEventListener('change',update);update()
+});
+$('openSettings').onclick=()=>openSettings();
+$('settingsBack').onclick=()=>view('edit');
 $('saveBackup').onclick=async()=>{
  $('backupStatus').textContent='Préparation de la sauvegarde…';
  try{
@@ -2753,7 +2815,7 @@ $('restoreFile').onchange=async()=>{
    profileStore.profiles=list;
    if(fresh){profileStore.defaultId=list.some(p=>p.id===data.profiles.defaultId)||data.profiles.defaultId==='guest'?data.profiles.defaultId:list[0].id;activeProfileId=profileStore.defaultId}
    if(!saveProfileStore()){Object.assign(profileStore,before);activeProfileId=profileStore.defaultId;throw new Error('espace insuffisant pour les profils')}
-   renderProfileButton()
+   renderProfileButton();renderProfileList()
   }
   const known=new Set(await historyOperation('readonly',store=>store.getAllKeys()));let sessions=0;
   for(const session of Array.isArray(data.history)?data.history:[]){
@@ -2761,7 +2823,7 @@ $('restoreFile').onchange=async()=>{
    if(known.has(session.id))continue;
    await historyOperation('readwrite',store=>store.put(session));known.add(session.id);sessions++
   }
-  saved();
+  saved();fillExportList();
   $('backupStatus').textContent=(trainings+profiles+sessions?`Restauré : ${trainings} séance(s), ${sessions} séance(s) réalisée(s), ${profiles} profil(s).`:'Tout était déjà sur la tablette, rien à ajouter.')+(skipped?` ${skipped} élément(s) illisible(s) ignoré(s).`:'')
  }catch(error){$('backupStatus').textContent=`Restauration impossible : ${error.message}.`}
 };

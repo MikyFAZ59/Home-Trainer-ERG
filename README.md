@@ -45,7 +45,7 @@ Dans **Choisir une séance**, **Exporter** télécharge le programme affiché au
 
 ## Gérer les séances
 
-Sur l'accueil, choisissez une séance pour voir son profil (puissance cible, travail cumulé et cadence cible) et la démarrer, ou utilisez **Nouvelle séance** : un échauffement de 5 minutes à 120 W et 85 tr/min est ajouté automatiquement. L'éditeur regroupe le nom, les étapes et les intervalles ; **Modifier** permet de le rouvrir. Enregistrez la séance pour la conserver dans la bibliothèque. **Retour à l’accueil** garde les modifications en cours, mais ne les enregistre pas dans la bibliothèque. Pour renommer une séance sélectionnée, choisissez **Renommer**, modifiez son nom et enregistrez. Deux séances ne peuvent pas porter le même nom. **Supprimer** supprime la séance sélectionnée après confirmation.
+Sur l'accueil, choisissez une séance pour voir son profil (puissance cible, travail cumulé et cadence cible) et la démarrer, ou utilisez **Nouvelle séance** : un échauffement de 5 minutes à 120 W et 85 tr/min est ajouté automatiquement. L'éditeur regroupe le nom, les étapes et les intervalles ; **Modifier** permet de le rouvrir. Enregistrez la séance pour la conserver dans la bibliothèque. **Retour à l’accueil** demande confirmation si des modifications ne sont pas enregistrées. Pour renommer une séance, choisissez **Modifier**, changez son nom et enregistrez. Deux séances ne peuvent pas porter le même nom. **Supprimer** supprime la séance sélectionnée après confirmation.
 
 Chaque étape possède un type : **Échauffement**, **Effort**, **Récupération** ou **Retour au calme**, une puissance cible en watts et une cadence cible (0 = pas de consigne). Les noms connus des anciennes séances et des fichiers XML sont reconnus automatiquement. Les autres étapes sont indiquées « À classer » : choisissez leur type avant de démarrer et enregistrez la séance pour conserver ce classement.
 
@@ -73,7 +73,7 @@ Avec Node.js : `node --test tests/*.cjs`. Les tests simulent les échanges Bluet
 
 ## Versions
 
-La version actuelle est ClickRide 1.29. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est ClickRide 1.30. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
 
 ## Projet Android
 
@@ -103,7 +103,7 @@ Chaque séance a un type, choisi dans l'éditeur : Récupération, Endurance, Te
 
 ## Sauvegarde, récupération et copie
 
-La roue dentée, en haut à droite de l'accueil, ouvre les réglages avec le numéro de version. **Sauvegarder mes données** crée un fichier JSON avec les séances, l'historique et les profils (photos comprises), à conserver hors de la tablette. **Restaurer une sauvegarde** ajoute ce qui manque sans rien remplacer. Pendant une séance réelle, une copie de secours est enregistrée toutes les 10 secondes ; si l'application s'arrête, elle propose au redémarrage d'enregistrer la séance interrompue dans l'historique (elle ne relance pas l'appareil). **Dupliquer** ouvre une copie de la séance sélectionnée dans l'éditeur ; elle n'est ajoutée qu'après **Enregistrer la séance**.
+La roue dentée, en haut à droite de l'accueil, ouvre la page Réglages : profils, import et export de séances, sauvegarde, affichage et numéro de version. **Sauvegarder mes données** crée un fichier JSON avec les séances, l'historique et les profils (photos comprises), à conserver hors de la tablette. **Restaurer une sauvegarde** ajoute ce qui manque sans rien remplacer. Pendant une séance réelle, une copie de secours est enregistrée toutes les 10 secondes ; si l'application s'arrête, elle propose au redémarrage d'enregistrer la séance interrompue dans l'historique (elle ne relance pas l'appareil). **Dupliquer** ouvre une copie de la séance sélectionnée dans l'éditeur ; elle n'est ajoutée qu'après **Enregistrer la séance**.
 
 ## Séance similaire
 

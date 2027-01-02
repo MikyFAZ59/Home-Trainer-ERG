@@ -845,6 +845,11 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 @media(prefers-color-scheme:dark){:root[data-theme=auto] [data-select=palette] [data-value=original]{--w-bg:#123a73;--w-card:#0d2045;--w-tim:#c5e84a;--w-cta:#c5e84a}:root[data-theme=auto] [data-select=palette] [data-value=moderne]{--w-bg:#16141d;--w-card:#221f2c;--w-tim:#b9a5ff;--w-cta:#b9a5ff}:root[data-theme=auto] [data-select=palette] [data-value=contraste]{--w-bg:#000000;--w-card:#000000;--w-tim:#ffe100;--w-cta:#ffe100}:root[data-theme=auto] [data-select=palette] [data-value=dynamique]{--w-bg:#7c1450;--w-card:#250c36;--w-tim:#ffc928;--w-cta:#ffc928}:root[data-theme=auto] [data-select=palette] [data-value=sobre]{--w-bg:#1b1e20;--w-card:#24282a;--w-tim:#e6e9ea;--w-cta:#d9dfe2}}
 @media(max-width:600px){#settings [data-select=palette]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){#settings .settings-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.settings-pair>div{min-width:0}#settings .settings-pair button{min-height:72px}}
+/* Boutons « Retour » : même aspect plein partout, avec une flèche */
+#back#back,#historyBack#historyBack,#settingsBack#settingsBack,#similarBack#similarBack,#editorBack#editorBack,#profilesBack#profilesBack{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-height:46px;padding:8px 18px;background:#0a5ff0;border:1px solid #6fa8ff;color:#fff;font-size:16px;font-weight:700}
+#back#back::before,#historyBack#historyBack::before,#settingsBack#settingsBack::before,#similarBack#similarBack::before,#editorBack#editorBack::before,#profilesBack#profilesBack::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M17 10H4M10 4l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M17 10H4M10 4l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+:root[data-palette] #back#back,:root[data-palette] #historyBack#historyBack,:root[data-palette] #settingsBack#settingsBack,:root[data-palette] #similarBack#similarBack,:root[data-palette] #editorBack#editorBack,:root[data-palette] #profilesBack#profilesBack{background:var(--p-man);color:var(--p-mani);border-color:var(--p-sell)}
+body.history-detail #end #back#back{min-height:40px;padding:4px 16px}body.history-detail #historyBack#historyBack{display:none}
 </style>
 </head>
 <body>
@@ -928,7 +933,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.40</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.41</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>

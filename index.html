@@ -850,6 +850,60 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 #back#back::before,#historyBack#historyBack::before,#settingsBack#settingsBack::before,#similarBack#similarBack::before,#editorBack#editorBack::before,#profilesBack#profilesBack::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M17 10H4M10 4l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M17 10H4M10 4l-6 6 6 6' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 :root[data-palette] #back#back,:root[data-palette] #historyBack#historyBack,:root[data-palette] #settingsBack#settingsBack,:root[data-palette] #similarBack#similarBack,:root[data-palette] #editorBack#editorBack,:root[data-palette] #profilesBack#profilesBack{background:var(--p-man);color:var(--p-mani);border-color:var(--p-sell)}
 body.history-detail #end #back#back{min-height:40px;padding:4px 16px}body.history-detail #historyBack#historyBack{display:none}
+/* Téléphone */
+#openHistoryPhone,#phoneRun{display:none}
+@media(max-width:600px){
+ #dashboard .connection-bar.connection-bar{display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:6px;padding:6px;margin-bottom:8px}#dashboard .connection-bar h2,#dashboard #homeFullscreen{display:none}
+ #dashboard .connection-bar .connection-device{width:auto;flex:1 1 auto;flex-wrap:nowrap;justify-content:center;gap:0;padding:0 min(8px,1.6vw) 0 0;min-height:44px}#dashboard .connection-device:nth-of-type(3){margin-left:0;flex:none;padding:0}
+ #dashboard .connection-device .connection-dot{order:-1;width:26px;min-width:26px;min-height:44px}#dashboard .connection-dot::after{width:11px;height:11px}
+ #dashboard #bt,#dashboard #hrConnect{flex:none;width:auto;min-width:0;font-size:0;padding:0;min-height:44px;white-space:nowrap}#dashboard #bt::after,#dashboard #hrConnect::after{content:attr(data-short);font-size:min(15px,3.7vw);font-weight:600}
+ #dashboard #profileButton{width:44px;min-height:44px;padding:0;justify-content:center}#dashboard #profileButton span,#dashboard #profileButton::after,#dashboard #profileButton svg{display:none}
+ #dashboard #openSettings,#dashboard #openHistoryPhone{display:grid;place-items:center;flex:none;align-self:center;width:44px;height:44px;min-height:44px;padding:0;margin:0}#dashboard .history-entry{display:none}#dashboard #openHistoryPhone svg{display:block;flex:none;width:24px;height:24px;min-width:0;min-height:0;max-height:none;margin:0}
+ #dashboard .picker-section,#dashboard .dashboard-preview{padding:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}#dashboard .training-grid{grid-template-columns:minmax(0,1fr)!important}#dashboard .picker-heading{flex-wrap:nowrap;margin:0 0 8px}#dashboard .picker-heading h2{font-size:min(20px,4.7vw);line-height:1.3;margin:0;white-space:nowrap}#dashboard #newTraining{flex:none;width:auto;min-height:44px;padding:8px 12px;font-size:min(15px,3.8vw)}
+ body:not(.many-trainings) #dashboard .picker-toolbar{display:none}
+ #dashboard .preview-heading,#dashboard .dashboard-preview>.preview-card,#dashboard .preview-options,#dashboard #sum,#dashboard .preview-actions small{display:none}
+ #dashboard .preview-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}#dashboard .preview-actions button{min-height:58px;padding:6px}#dashboard .preview-actions strong{font-size:16px;line-height:1.2}
+ #dashboard .dashboard-settings{margin:0 0 6px;font-size:14px}#dashboard .home-status:empty,#dashboard .classification-status:empty{display:none}
+ #dashboard .training-grid .training-card.phone-open{border-radius:12px 12px 0 0!important;border-bottom:0!important;margin-bottom:0}
+ #dashboard .phone-detail{position:relative;margin:-10px 0 0;padding:4px 8px 8px;border:3px solid #0a1730;border-top:0;border-radius:0 0 12px 12px;background:#0a5ff0}:root[data-theme=dark] #dashboard .phone-detail{border-color:#fff}
+ :root[data-palette] #dashboard .phone-detail{border-color:var(--p-sell);background:var(--p-sel)}
+ #dashboard .phone-detail .preview-card{padding:6px;margin:0 0 8px;min-width:0;min-height:0;overflow:hidden;border-radius:10px;background:var(--phone-inset)}#dashboard .phone-detail #previewContent,#dashboard .phone-detail #previewPlot{min-width:0;width:100%}#dashboard .phone-detail #previewPlot{height:150px}#dashboard .phone-detail #previewPlot svg{min-width:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto}#previewPlot svg text,#phPlot svg text{font-size:13px!important}
+ #dashboard .phone-detail .picker-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}body #dashboard .phone-detail .picker-actions button:not(.connection-dot){min-height:44px;padding:4px;font-size:15px;background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.55);color:#fff}
+ #dashboard .picker-footer:has(#importStatus:empty){display:none}#dashboard .picker-footer{margin:6px 0 0}
+}
+:root{--phone-inset:#eef4f8}:root[data-theme=dark]{--phone-inset:#0a1730}@media(prefers-color-scheme:dark){:root[data-theme=auto]{--phone-inset:#0a1730}:root[data-theme=auto] #dashboard .phone-detail{border-color:#fff}}:root[data-palette]{--phone-inset:var(--p-inset)}
+@media(max-width:600px) and (min-height:540px){
+ main:has(#edit:not([hidden]) #dashboard:not([hidden])){box-sizing:border-box;height:var(--page-h);padding:8px 10px;display:flex;flex-direction:column}
+ #edit:not([hidden]):has(#dashboard:not([hidden])),#dashboard:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}#dashboard .connection-bar,#dashboard .dashboard-preview{flex:none}
+ #dashboard .dashboard-grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}#dashboard .picker-section{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}#dashboard .picker-heading,#dashboard .picker-toolbar,#dashboard .picker-footer{flex:none}#dashboard .dashboard-preview{margin:0}
+ #dashboard .dashboard-grid .training-grid{flex:1;min-height:0;max-height:none;height:auto;overflow-y:auto;align-content:start}
+}
+@media (max-width:600px),(max-height:480px) and (max-width:960px) and (orientation:landscape){
+ body.running:not(.free-running){overflow:hidden}body.running:not(.free-running) main{box-sizing:border-box;width:100%;max-width:none;height:var(--page-h);padding:8px;display:flex;flex-direction:column}
+ body.running:not(.free-running) #run#run{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+ body.running:not(.free-running) #run>:not(#phoneRun):not(.run-actions):not(dialog[open]){display:none!important}
+ body.running:not(.free-running) #run #phoneRun{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+ #phoneRun section{margin:0;padding:8px;border-radius:14px}:root[data-palette] #phoneRun section{border-radius:min(var(--p-r),16px)}
+ .phone-step{display:flex;align-items:baseline;justify-content:center;gap:10px;min-width:0}.phone-step h2{margin:0;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phone-step span{flex:none;font-size:15px;color:var(--mut)}
+ #phTime{text-align:center;font-size:min(92px,24vw,12.5vh);line-height:1;font-weight:800;color:var(--session-timer);font-variant-numeric:tabular-nums}:root[data-palette] #phTime,:root[data-palette] .phone-values strong,:root[data-palette] .phone-totals strong{font-weight:var(--p-fw);font-style:var(--p-fs)}
+ .phone-bar{height:6px;margin:4px 8px 8px;border-radius:3px;background:var(--session-panel);overflow:hidden}.phone-bar i{display:block;height:100%;width:0;background:var(--session-timer)}
+ .phone-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.phone-values span,.phone-values small{display:block;font-size:14px;line-height:1.25;color:var(--mut);white-space:nowrap}.phone-values strong{display:block;font-size:min(50px,13vw,7vh);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+ .phone-next{flex:none;display:flex;align-items:center;gap:10px;font-size:min(17px,4.3vw);font-weight:700;white-space:nowrap}#phoneRun .phone-next{padding:6px 12px;border-width:2px}.phone-next>div{flex:1;min-width:0}.phone-next span{display:block;font-size:13px;line-height:1.2;font-weight:500;color:var(--mut)}.phone-next strong{display:block;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.phone-next>b{flex:none}
+ #phoneRun .phone-next.soon{border-color:#ff9f1a;animation:phoneSoon 1s ease-in-out infinite}.phone-next.soon span{color:var(--seg-warm);font-weight:800}@keyframes phoneSoon{50%{box-shadow:inset 0 0 22px rgba(255,159,26,.55)}}
+ .phone-plot{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}.phone-plot-head{flex:none;display:flex;align-items:center;gap:12px;min-height:36px;padding-left:4px;font-size:14px;color:var(--mut)}.phone-plot-head>span{display:flex;align-items:center;gap:6px}.phone-plot-head i{width:12px;height:12px;background:var(--speed)}.phone-plot-head i.grade{background:var(--grade)}.phone-plot-head i.hr{height:3px;width:16px;background:#ff9f1a}
+ .phone-range{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}.phone-range[hidden]{display:none}#phoneRun .phone-range button#phZoom,#phoneRun .phone-range button#phAll{min-height:36px;padding:0 14px;border:0;border-radius:0;background:transparent;color:var(--mut);font-size:15px;font-weight:700}#phoneRun .phone-range button[aria-pressed=true][id]{background:#0a5ff0!important;color:#fff!important}:root[data-palette] #phoneRun .phone-range button[aria-pressed=true][id]{background:var(--p-sel)!important}
+ #phPlot{position:relative;flex:1;min-height:0}#phPlot svg text{font-size:13px!important}#phPlot svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto}
+ .phone-totals{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}#phoneRun .phone-totals{padding:6px 0}.phone-totals div+div{border-left:1px solid var(--line)}.phone-totals span{display:block;font-size:13px;color:var(--mut)}.phone-totals strong{display:block;font-size:21px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}
+ body.running:not(.free-running) #run .run-actions{flex:none;width:100%;display:flex;flex-wrap:wrap;gap:8px}body.running:not(.free-running) .run-actions button{flex:1 1 0;width:auto;height:56px;min-height:0;padding:4px;font-size:15px;line-height:1.15;border-radius:14px}body.running:not(.free-running) .run-actions #pause{flex-grow:1.5;font-size:18px;font-weight:700}body.running:not(.free-running) .run-actions #stop{font-size:15px}
+ body.running:not(.free-running) .run-actions #fullscreen:not([hidden]){flex:0 0 48px;font-size:0}body.running:not(.free-running) .run-actions #fullscreen::after{content:"⛶";font-size:24px}
+ body.running:not(.free-running) .run-actions span{flex-basis:100%}body.running:not(.free-running) .run-actions span:empty{display:none}body.running:not(.free-running) #runControlStatus:not(:empty){font-size:13px;line-height:1.25;padding:5px 8px}
+}
+@media (max-height:480px) and (max-width:960px) and (orientation:landscape){
+ body.running:not(.free-running) main{padding:8px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}
+ body.running:not(.free-running) #run#run{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:8px}
+ body.running:not(.free-running) #run #phoneRun{display:contents}.phone-now{grid-area:1/1/3/2;display:flex;flex-direction:column;justify-content:space-between;min-height:0}.phone-next{grid-area:3/1/4/2;min-height:0}.phone-plot{grid-area:1/2/2/3}.phone-totals{grid-area:2/2/3/3}body.running:not(.free-running) #run .run-actions{grid-area:3/2/4/3}
+ #phTime{font-size:min(84px,21vh,11vw)}.phone-values strong{font-size:min(46px,12vh,6vw)}#phoneRun .phone-totals{padding:3px 0}.phone-totals strong{font-size:18px;line-height:1.15}body.running:not(.free-running) .run-actions button{height:48px}.phone-next{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -862,6 +916,7 @@ body.history-detail #end #back#back{min-height:40px;padding:4px 16px}body.histor
    <div class="connection-device"><button id="bt">Connecter le home trainer</button><button id="btIndicator" class="connection-dot" aria-label="État du home trainer : Home trainer non connecté" title="Home trainer non connecté"></button><p id="bts" class="visually-hidden" role="status">Home trainer non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
    <div class="connection-device"><button id="profileButton" aria-label="Choisir le profil" aria-haspopup="dialog">Profil</button></div>
+   <button id="openHistoryPhone" aria-label="Historique des séances" title="Historique des séances"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.3"/><path d="M3.5 4v4.3h4.3"/><path d="M12 7.5V12l3 2"/></svg></button>
    <button id="openSettings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.88 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 3.1 14H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0 1.2 2.88H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
    <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
@@ -933,7 +988,7 @@ body.history-detail #end #back#back{min-height:40px;padding:4px 16px}body.histor
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.41</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.42</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -1027,6 +1082,12 @@ body.history-detail #end #back#back{min-height:40px;padding:4px 16px}body.histor
  </section>
 </div>
 <div id="run" hidden>
+ <div id="phoneRun">
+  <section class="phone-now" aria-label="Étape actuelle"><div class="phone-step"><h2 id="phStep"></h2><span id="phCount"></span></div><div id="phTime"></div><div class="phone-bar" aria-hidden="true"><i id="phBar"></i></div><div class="phone-values"><div><span>Puissance</span><strong id="phA"></strong><small id="phASub"></small></div><div><span>Cadence</span><strong id="phB"></strong><small id="phBSub"></small></div><div><span>Cardio</span><strong id="phC"></strong><small id="phCSub"></small></div></div></section>
+  <section class="phone-next" id="phNext" aria-label="Étape suivante"><div><span id="phNextLabel">Ensuite</span><strong id="phNextName"></strong></div><b id="phNextA"></b><b id="phNextB"></b><b id="phNextTime"></b></section>
+  <section class="phone-plot" aria-label="Profil de la séance"><div class="phone-plot-head"><span><i></i>W</span><span><i class="hr"></i>FC</span><div class="phone-range" id="phRange" role="group" aria-label="Étendue du graphique"><button type="button" id="phZoom" aria-pressed="true">12 min</button><button type="button" id="phAll" aria-pressed="false">Tout</button></div></div><div id="phPlot"></div></section>
+  <section class="phone-totals"><div><span>Temps total</span><strong id="phElapsed"></strong></div><div><span>Distance</span><strong id="phDistance"></strong></div><div><span>Travail</span><strong id="phWork"></strong></div></section>
+ </div>
  <div class="seg-track" id="segTrack" role="group" aria-label="Étapes de la séance"></div>
  <section class="run-timer"><h2 id="step" style="text-align:center"></h2><div class="big" id="left"></div></section>
  <section class="run-plot-card preview-card"><h2 id="runPlotTitle">Profil de la séance</h2><div id="runPlot" class="run-plot"></div>
@@ -1747,6 +1808,15 @@ Supprimer cette séance interrompue ?=Delete this interrupted workout?
 Elle ne pourra plus être récupérée.=It can no longer be recovered.
 Tapis=Treadmill
 Capteur cardio=Heart rate sensor
+étape {n} sur {n}=step {} of {}
+cible {n} W=target {} W
+cible {n}=target {}
+cible libre=free target
+Dans {n} s=In {} s
+Temps total=Total time
+Étendue du graphique=Chart range
+Cardio=Heart
+FC=HR
 `;
 const tr=(()=>{
  const exact=new Map(),multi=[],single=[],cache=new Map(),sentence=/(?<=[.!?…]) (?=[A-ZÀ-Ý«\d])/;
@@ -1877,6 +1947,7 @@ Object.entries(sessionKinds).forEach(([value,label])=>{
  button.onclick=()=>{setKind(value);$('editorStatus').textContent='';updateSelected()};$('kindPicker').append(button)
 });
 const snapshot=()=>JSON.stringify([$('name').value,prog,kind]);
+const phoneHome=matchMedia('(max-width:600px)');
 function persistLibrary(next){
  try{localStorage.setItem('ht.lib',JSON.stringify(next));lib=next;return true}
  catch{$('importStatus').textContent='Impossible d’enregistrer les séances sur cet appareil.';return false}
@@ -1968,7 +2039,23 @@ function trainingSummary(steps){
  const {T,avg}=programTotals(steps);
  return [String(steps.length),formatElapsed(T),watts(avg)]
 }
+// Téléphone : la séance choisie s'ouvre dans la liste, avec son profil et ses boutons
 function renderTrainingList(){
+ const list=$('trainingList'),top=list.scrollTop,chosen=selectedName;
+ phoneRestore();renderTrainingCards();phonePlace();
+ if(typeof phoneHome==='undefined'||!phoneHome.matches)return;
+ list.scrollTop=top;if(chosen!==phonePlace.last&&chosen)list.querySelector('.phone-detail')?.scrollIntoView({block:'nearest'});phonePlace.last=chosen
+}
+function phoneRestore(){for(const [node,parent,next] of phonePlace.moved||[])parent.insertBefore(node,next);phonePlace.moved=null}
+function phonePlace(){
+ if(typeof phoneHome==='undefined')return;
+ document.body.classList.toggle('many-trainings',Object.keys(lib).length>6);
+ const card=phoneHome.matches&&$('trainingList').querySelector('.training-card[aria-pressed=true]');if(!card)return;
+ const box=document.createElement('div'),nodes=[document.querySelector('#dashboard .preview-card'),document.querySelector('#dashboard .picker-actions')];
+ phonePlace.moved=nodes.map(node=>[node,node.parentNode,node.nextSibling]);
+ box.className='phone-detail';box.append(...nodes);card.classList.add('phone-open');card.after(box)
+}
+function renderTrainingCards(){
  const list=$('trainingList'),query=$('trainingSearch').value.trim().toLocaleLowerCase('fr');
  list.innerHTML='';
  const names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,LOCALE)).filter(n=>n.toLocaleLowerCase('fr').includes(query));
@@ -2967,6 +3054,47 @@ function drawSegments(remain,soon){
  if(changed||now.role!==roles[0]||next.role!==roles[1]){placeSegment(now,roles[0]);placeSegment(next,roles[1])}
 }
 if('ResizeObserver'in window)new ResizeObserver(()=>{if(segView&&segView.session===S)segmentsStill(()=>{placeSegment(segView.now,segView.now.role||'now');placeSegment(segView.next,segView.next.role||'next')})}).observe($('segTrack'));
+// Téléphone : écran de séance et graphiques dessinés à la taille réelle, pour des textes lisibles
+const phoneRunView=matchMedia('(max-width:600px),(max-height:480px) and (max-width:960px) and (orientation:landscape)');let phoneZoom=true,phoneDrawn='';
+const phoneSteps=list=>list.map(p=>({t:p.t,main:Math.max(0,+p.w||0),sub:0}));
+function phonePlot(steps,{width:W,height:H,from=0,to,now=null,hr=null,label}){
+ const total=steps.reduce((sum,p)=>sum+p.t,0);to??=total;
+ const hasSub=steps.some(p=>p.sub>0),left=36,right=hasSub?30:8,top=8,base=H-22,top1=powerScale(steps.map(p=>p.main*1.1)),topSub=Math.max(10,...steps.map(p=>p.sub));
+ const x=t=>left+(Math.min(to,Math.max(from,t))-from)/Math.max(1,to-from)*(W-left-right),y=v=>base-v/top1*(base-top),rows=H>=150?4:2;let svg='',t=0;
+ for(let i=0;i<=rows;i++){const v=top1*i/rows;svg+=`<line x1="${left}" x2="${W-right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-opacity=".6"/><text x="${left-6}" y="${y(v)+4}" text-anchor="end" fill="var(--mut)">${Number.isInteger(v)?v:v.toFixed(1)}</text>`;if(hasSub)svg+=`<text x="${W-right+5}" y="${y(v)+4}" fill="var(--mut)">${Number((topSub*i/rows).toFixed(1)).toLocaleString(LOCALE)}</text>`}
+ const bar=(a,b,h,color,opacity)=>b>a?`<rect x="${a.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${Math.max(.5,b-a-(b-a>6?1:0)).toFixed(1)}" height="${h.toFixed(1)}" fill="${color}" fill-opacity="${opacity}"/>`:'';
+ for(const p of steps){const a=x(t),b=x(t+p.t),m=now===null?b:x(Math.min(Math.max(now,t),t+p.t)),h=base-y(p.main),g=p.sub/topSub*(base-top);
+  svg+=bar(a,m,h,'var(--speed)',hasSub?.55:.85)+bar(m,b,h,'var(--speed)',.3);if(g>0)svg+=bar(a,m,g,'var(--grade)',.95)+bar(m,b,g,'var(--grade)',.55);t+=p.t}
+ if(hr?.length){const low=Math.min(...hr.map(p=>p.bpm)),high=Math.max(...hr.map(p=>p.bpm)),span=Math.max(20,high-low)*1.2,mid=(low+high)/2;svg+=heartPaths(hr.filter(p=>p.t>=from&&p.t<=to).map(p=>({x:x(p.t),y:base-(p.bpm-mid+span/2)/span*(base-top),bpm:p.bpm})),activeProfile(),'stroke-width="3" stroke-linejoin="round" stroke-linecap="round"')}
+ if(now!==null)svg+=`<line x1="${x(now)}" x2="${x(now)}" y1="${top}" y2="${base}" stroke="var(--ink)" stroke-width="3"/>`;
+ [[from,left,'start'],[(from+to)/2,(left+W-right)/2,'middle'],[to,W-right,'end']].forEach(([value,at,anchor])=>{svg+=`<text x="${at}" y="${H-5}" text-anchor="${anchor}" fill="var(--mut)">${formatElapsed(Math.round(value))}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" style="font-size:13px">${svg}</svg>`
+}
+function drawPhonePlot(force){
+ if(!S||S.free||!phoneRunView.matches)return;
+ const box=$('phPlot').getBoundingClientRect();if(box.width<40||box.height<30)return;
+ const total=S.q.reduce((sum,p)=>sum+p.t,0),now=Math.min(total,S.q.slice(0,S.k).reduce((sum,p)=>sum+p.t,0)+S.el),short=total<=780,zoom=phoneZoom&&!short;
+ $('phRange').hidden=short;$('phZoom').setAttribute('aria-pressed',String(phoneZoom));$('phAll').setAttribute('aria-pressed',String(!phoneZoom));
+ const key=[Math.floor(now),zoom,Math.round(box.width),Math.round(box.height),S.pts.length].join();if(!force&&key===phoneDrawn)return;phoneDrawn=key;
+ const from=zoom?Math.min(Math.max(0,now-180),total-720):0,smooth=smoothedHeartRates(S.pts),hr=S.pts.map((p,i)=>smooth[i]===null?null:{t:Math.min(p.elapsed,total),bpm:smooth[i]}).filter(Boolean);
+ $('phPlot').innerHTML=phonePlot(phoneSteps(S.q),{width:Math.round(box.width),height:Math.round(box.height),from,to:zoom?from+720:total,now,hr,label:'Profil de la séance'})
+}
+function drawPhoneRun(remain,soon){
+ if(!phoneRunView.matches)return;
+ const p=S.q[S.k],n=S.q[S.k+1],heart=$('heartRate'),zone=heart.previousElementSibling?.querySelector('span');
+ $('phStep').textContent=p.name;$('phCount').textContent=S.paused?'En pause':S.idle?'Pause auto · pédalez':`étape ${S.k+1} sur ${S.q.length}`;$('phTime').textContent=formatElapsed(remain).padStart(5,'0');$('phBar').style.width=`${Math.min(100,S.el/p.t*100)}%`;
+ const m=S.simulated?null:fresh();
+ $('phA').textContent=Number.isFinite(m?.w)?Math.round(m.w):'—';$('phASub').textContent=p.w>0?`cible ${p.w} W`:'cible libre';$('phB').textContent=Number.isFinite(m?.c)?Math.round(m.c):'—';$('phBSub').textContent=p.c>0?`cible ${p.c}`:'cible libre';
+ $('phC').textContent=heart.firstChild?.textContent.replace(/\s*bpm/,'')||'—';$('phC').style.color=heart.style.color;$('phCSub').textContent=zone?.textContent||'bpm';$('phCSub').style.color=heart.style.color;
+ $('phNext').classList.toggle('soon',soon);$('phNextLabel').textContent=!n?'':soon?`Dans ${Math.max(remain,0)} s`:'Ensuite';$('phNextName').textContent=n?n.name:'Dernière étape';
+ if(n){$('phNextA').textContent=n.w>0?`${n.w} W`:'Libre';$('phNextB').textContent=n.c>0?`${n.c} tr/min`:'';$('phNextTime').textContent=formatElapsed(n.t)}else $('phNextA').textContent=$('phNextB').textContent=$('phNextTime').textContent='';
+ $('phElapsed').textContent=formatElapsed(S.T);$('phDistance').textContent=formatDistance(S.D);$('phWork').textContent=kilojoules(S.U);
+ drawPhonePlot()
+}
+$('phZoom').onclick=()=>{phoneZoom=true;drawPhonePlot(true)};$('phAll').onclick=()=>{phoneZoom=false;drawPhonePlot(true)};
+phoneRunView.addEventListener('change',()=>{if(S)draw()});
+if('ResizeObserver'in window){let width=0;new ResizeObserver(()=>drawPhonePlot()).observe($('phPlot'));new ResizeObserver(()=>{const now=$('previewPlot').clientWidth;if(phoneHome.matches&&now&&now!==width){width=now;drawPreviewPlot()}}).observe($('previewPlot'))}
+function phonePreview(steps){const box=$('previewPlot');box.innerHTML=phonePlot(phoneSteps(steps),{width:box.clientWidth||innerWidth-50,height:150,label:'Profil de la séance'})}
 function draw(){
  if(S.free){
   const m=freeSample(Date.now());
@@ -2999,7 +3127,7 @@ function draw(){
  renderHeartNumber();
  $('meas').textContent=S.simulated?'':m?'':'Aucune mesure reçue du home trainer.';
  updateRunCursor(S.q.reduce((t,step)=>t+step.t,0));
- $('pause').textContent=S.paused?'Reprendre':'Pause'}
+ $('pause').textContent=S.paused?'Reprendre':'Pause';drawPhoneRun(remain,soon)}
 $('pause').onclick=()=>{tick();if(!S)return;S.paused=!S.paused;voicePause(S.paused);pauseTrainer(S.paused);point();draw()};
 $('skip').onclick=()=>{tick();if(S){advance();if(S)draw()}};
 const nativeFullscreen=matchMedia('(display-mode: fullscreen)').matches;
@@ -3008,6 +3136,8 @@ if(nativeFullscreen){
  $('homeFullscreen').hidden=true;
  document.body.classList.add('app-fullscreen');
 }
+// iPhone : le plein écran n'existe pas pour une page
+if(!document.fullscreenEnabled&&!nativeFullscreen){$('fullscreen').hidden=$('homeFullscreen').hidden=true;document.body.classList.add('app-fullscreen')}
 async function toggleFullscreen(){
  try{
   if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
@@ -3149,7 +3279,9 @@ $('resultPerson').onclick=()=>{
   catch(error){$('msg').textContent=`Impossible d’enregistrer ce choix : ${error.message}.`}
  })
 };
-$('openHistory').onclick=()=>{historyFilter='all';showHistory()};
+$('openHistory').onclick=$('openHistoryPhone').onclick=()=>{historyFilter='all';showHistory()};
+$('bt').dataset.short=T('Trainer');$('hrConnect').dataset.short=T('Cardio');
+phoneHome.addEventListener('change',()=>{renderTrainingList();drawPreviewPlot()});
 $('historyBack').onclick=()=>view('edit');
 async function deleteHistorySession(){
  const session=result;
@@ -3260,6 +3392,7 @@ function drawPreviewPlot(){
   work+=power*p.t;elapsed+=p.t;
   pts.push({elapsed,wt:power,e:work})
  });
+ if(typeof phoneHome!=='undefined'&&phoneHome.matches){phonePreview(steps);return}
  drawResultPlot({T:total,pts},'previewPlot',false,{
   showElevation:$('previewElevation').checked,showGrade:$('previewGrade').checked,gradeSegments
  })

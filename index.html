@@ -684,12 +684,12 @@ body:not(.running):not(.ending) #profileList button.danger{background:#5c1a2b;bo
 @media(max-width:700px){.settings-layout{grid-template-columns:minmax(0,1fr)}#settingsTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.profile-row{flex-wrap:wrap}}
 #settings .settings-choice button small{display:block;margin-top:3px;font-size:13px;font-weight:500;opacity:.9}
 /* Détail d'une séance de l'historique : tout sur un seul écran, tableau défilant s'il est long */
-body.history-detail .end-heading h2,body.history-detail #totalHeading,body.history-detail .effort-table-wrap:has(>table[hidden]),body.history-detail #historyStatus:empty,body.history-detail #effortHeading,body.history-detail #effortStatus.usual,body.history-detail .result-chart h3,body.history-detail .end-actions ol,body.history-detail #history .history-status:not(#historyStatus),body.history-detail #end p:empty{display:none}
+body.history-detail .end-heading h2,body.history-detail #historyBack,body.history-detail #totalHeading,body.history-detail .effort-table-wrap:has(>table[hidden]),body.history-detail #historyStatus:empty,body.history-detail #effortHeading,body.history-detail #effortStatus.usual,body.history-detail .result-chart h3,body.history-detail .end-actions ol,body.history-detail #history .history-status:not(#historyStatus),body.history-detail #end p:empty{display:none}
 body.history-detail #end .end-card{max-width:none;margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 body.history-detail #end h3{margin:0;font-size:14px}
 body.history-detail #end .end-heading{flex-wrap:nowrap;padding-bottom:8px;gap:8px}
 body.history-detail #end .end-heading p{flex:1;min-width:0;text-align:left;color:var(--ink);font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.history-detail #end button,body.history-detail #historyBack{min-height:38px;padding:6px 10px;font-size:13px}
+body.history-detail #end button{min-height:38px;padding:6px 10px;font-size:13px}
 body.history-detail #end .result-metrics{display:flex;gap:0;margin:0;background:var(--session-panel);border-radius:8px;flex:none}
 body.history-detail #end .result-metrics .metric{flex:1 1 0;min-width:0;min-height:0;padding:5px 4px;background:none;border-radius:0}
 body.history-detail #end .result-metrics .metric:not([hidden])~.metric{border-left:1px solid var(--line)}
@@ -819,7 +819,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.33</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.34</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -2913,12 +2913,17 @@ const averageCadence=values=>values.length?rpm(values.reduce((a,b)=>a+b,0)/value
 const formatDistance=d=>UNIT.d(d).toLocaleString(LOCALE,{minimumFractionDigits:2,maximumFractionDigits:2})+` ${UNIT.distance}`;
 const averageRate=rates=>rates.length?`${Math.round(rates.reduce((a,b)=>a+b,0)/rates.length)} bpm`:'—';
 const maximumRate=rates=>rates.length?`${rates.reduce((max,value)=>Math.max(max,value),0)} bpm`:'—';
-async function showHistory(){
- view('history');$('historyStatus').textContent='Chargement…';$('historyList').innerHTML='';$('historyCount').textContent='';
+// Écran large : la liste reste à gauche du détail, la page « liste seule » n'a donc pas lieu d'être.
+// Écran étroit : la liste sert à choisir, sauf s'il n'y a qu'une séance.
+const historyWide=matchMedia('(min-width:900px)'),historyDirect=()=>historyWide.matches||$('historyList').children.length===1;
+const historyBackLabel=()=>{$('back').textContent=resultFromHistory&&!historyDirect()?'Retour à l’historique':'Retour à l’accueil'};
+historyWide.addEventListener('change',()=>{if(document.body.classList.contains('history-detail'))historyBackLabel()});
+async function showHistory(keepId){
  try{
   await migrateLastResult();
   const sessions=await historyOperation('readonly',store=>store.getAll());
   sessions.sort((a,b)=>b.t0-a.t0);
+  view('history');$('historyList').innerHTML='';
   $('historyCount').textContent=`${sessions.length} séance${sessions.length===1?'':'s'}`;
   $('historyStatus').textContent=sessions.length?'':'Aucune séance terminée enregistrée sur cet appareil.';
   sessions.forEach(session=>{
@@ -2931,10 +2936,11 @@ async function showHistory(){
     $('historyList').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed','false'));
     card.setAttribute('aria-pressed','true');result=session;resultFromHistory=true;showEnd()
    };$('historyList').append(card)
-  })
- }catch(error){$('historyStatus').textContent=`Impossible de charger l’historique : ${error.message}. Réessayez.`}
+  });
+  if(sessions.length&&historyDirect()){const card=$('historyList').children[Math.max(0,sessions.findIndex(session=>session.id===keepId))];card.click();card.scrollIntoView({block:'nearest'})}
+ }catch(error){view('history');$('historyList').innerHTML='';$('historyCount').textContent='';$('historyStatus').textContent=`Impossible de charger l’historique : ${error.message}. Réessayez.`}
 }
-$('openHistory').onclick=showHistory;
+$('openHistory').onclick=()=>showHistory();
 $('historyBack').onclick=()=>view('edit');
 async function deleteHistorySession(){
  const session=result;
@@ -3096,7 +3102,7 @@ function showEnd(){
   addRow($('effortRows'),[label,formatElapsed(step.duration),averagePower(step),averageCadence(step.cadences),kilojoules(step.work),averageRate(step.rates),maximumRate(step.rates)],step.type==='effort'?'':'step-other')
  });
  if(rowsToShow.length>1)addRow($('effortFoot'),['Total',formatElapsed(shown.duration),averagePower(shown),averageCadence(shown.cadences),kilojoules(shown.work),averageRate(shown.rates),maximumRate(shown.rates)]);
- $('back').textContent=resultFromHistory?'Retour à l’historique':'Retour à l’accueil';
+ historyBackLabel();
  $('deleteHistory').hidden=!resultFromHistory;$('historySimilar').hidden=!resultFromHistory||!similarHistoryBase(result);
  $('retryHistory').hidden=!pendingHistoryResult;
  $('historySaveStatus').textContent=pendingHistoryResult?'Séance en attente d’enregistrement dans l’historique.':'';
@@ -3106,7 +3112,7 @@ function showEnd(){
 if('ResizeObserver'in window)new ResizeObserver(()=>{if(result&&document.body.classList.contains('history-detail'))drawResultPlot(result)}).observe($('resultPlot'));
 $('scopeEfforts').onclick=()=>{scopeAll=false;showEnd()};
 $('scopeAll').onclick=()=>{scopeAll=true;showEnd()};
-$('back').onclick=()=>{if(resultFromHistory)showHistory();else view('edit')};
+$('back').onclick=()=>{if(resultFromHistory&&!historyDirect())showHistory();else view('edit')};
 function tcx(r){
  const iso=t=>new Date(t).toISOString();
  const trackpoint=p=>{
@@ -3411,7 +3417,7 @@ function similarHistoryBase(session){
 }
 $('historySimilar').onclick=()=>{
  const session=result,base=session&&similarHistoryBase(session);if(!base)return;
- openSimilar(session.name,base,kindOf(session.name),()=>showHistory())
+ openSimilar(session.name,base,kindOf(session.name),()=>showHistory(session.id))
 };
 $('similarBack').onclick=()=>similarState.back();
 $('similarAgain').onclick=()=>{

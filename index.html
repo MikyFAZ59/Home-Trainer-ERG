@@ -23,7 +23,9 @@
 <script>
 try{
  const theme=localStorage.getItem('ht.theme');
- if(['light','dark','auto'].includes(theme))document.documentElement.dataset.theme=theme
+ if(['light','dark','auto'].includes(theme))document.documentElement.dataset.theme=theme;
+ const palette=localStorage.getItem('ht.palette');
+ if(['moderne','contraste','dynamique','sobre'].includes(palette))document.documentElement.dataset.palette=palette
 }catch{document.documentElement.dataset.themeStorageError='true'}
 </script>
 <script>
@@ -758,6 +760,66 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 @media(min-width:700px){body.history-detail #end .hr-toggle{position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%)}}
 @media(min-width:900px) and (min-height:560px){body.history-detail main{grid-template-rows:minmax(0,1fr)}}
 @media(max-width:600px){body.history-detail #end .scope-row{grid-row:5;grid-column:1/-1;justify-self:end}body.history-detail #end .result-metrics:not(#totalMetrics){grid-row:6}body.history-detail #end #effortStatus{grid-row:2}body.history-detail #end #totalMetrics{grid-column:1/-1}body.history-detail #end .result-metrics{flex-wrap:wrap}body.history-detail #end .result-metrics .metric{flex-basis:30%}}
+/* Thèmes de couleur (Réglages > Langue et affichage). Sans data-palette, c'est le thème Original : rien ci-dessous ne s'applique. */
+:root[data-palette=moderne]{--p-r:24px;--p-rb:26px;--p-ri:20px;--p-bw:1px;--p-fw:600;--p-fs:normal;color-scheme:light;--p-pbg:#f1eef7;--p-card:#ffffff;--p-inset:#f1eef7;--p-line:#dcd6e8;--p-ink:#1f1a2b;--p-mut:#5f5870;--p-btn:#e9e4f4;--p-btnl:#e9e4f4;--p-btni:#1f1a2b;--p-cta:#5b3fd1;--p-ctag:#5b3fd1;--p-ctai:#ffffff;--p-man:#dcd3f7;--p-mani:#1f1a2b;--p-sel:#5b3fd1;--p-sels:#5b3fd1;--p-sell:#5b3fd1;--p-tim:#5b3fd1;--p-spd:#b33c16;--p-grd:#5a53a0;--p-heart:#bd2543;--p-elev:#5b3fd1;--z1:#6f7f88;--seg-warm:#b45f00}
+:root[data-palette=moderne][data-theme=dark]{color-scheme:dark;--p-pbg:#16141d;--p-card:#221f2c;--p-inset:#16141d;--p-line:#3a3549;--p-ink:#f4f1fa;--p-mut:#bdb6cc;--p-btn:#322d41;--p-btnl:#322d41;--p-btni:#f4f1fa;--p-cta:#b9a5ff;--p-ctag:#b9a5ff;--p-ctai:#1b1230;--p-man:#3d3654;--p-mani:#f4f1fa;--p-sel:#4a3f78;--p-sels:#4a3f78;--p-sell:#b9a5ff;--p-tim:#b9a5ff;--p-spd:#ff9d7a;--p-grd:#b3aee0;--p-heart:#ff5a6e;--p-elev:#b9a5ff;--z1:#f2f4f7;--seg-warm:#ff9f1a}
+@media(prefers-color-scheme:dark){:root[data-palette=moderne][data-theme=auto]{color-scheme:dark;--p-pbg:#16141d;--p-card:#221f2c;--p-inset:#16141d;--p-line:#3a3549;--p-ink:#f4f1fa;--p-mut:#bdb6cc;--p-btn:#322d41;--p-btnl:#322d41;--p-btni:#f4f1fa;--p-cta:#b9a5ff;--p-ctag:#b9a5ff;--p-ctai:#1b1230;--p-man:#3d3654;--p-mani:#f4f1fa;--p-sel:#4a3f78;--p-sels:#4a3f78;--p-sell:#b9a5ff;--p-tim:#b9a5ff;--p-spd:#ff9d7a;--p-grd:#b3aee0;--p-heart:#ff5a6e;--p-elev:#b9a5ff;--z1:#f2f4f7;--seg-warm:#ff9f1a}}
+:root[data-palette=contraste]{--p-r:4px;--p-rb:4px;--p-ri:4px;--p-bw:2px;--p-fw:800;--p-fs:normal;color-scheme:light;--p-pbg:#ffffff;--p-card:#ffffff;--p-inset:#ffffff;--p-line:#000000;--p-ink:#000000;--p-mut:#000000;--p-btn:#ffffff;--p-btnl:#000000;--p-btni:#000000;--p-cta:#000000;--p-ctag:#000000;--p-ctai:#ffffff;--p-man:#0047d6;--p-mani:#ffffff;--p-sel:#0047d6;--p-sels:#0047d6;--p-sell:#000000;--p-tim:#0038ab;--p-spd:#0047d6;--p-grd:#2c6a00;--p-heart:#bd2543;--p-elev:#0038ab;--z1:#6f7f88;--seg-warm:#b45f00}
+:root[data-palette=contraste][data-theme=dark]{color-scheme:dark;--p-pbg:#000000;--p-card:#000000;--p-inset:#000000;--p-line:#ffffff;--p-ink:#ffffff;--p-mut:#ffffff;--p-btn:#000000;--p-btnl:#ffffff;--p-btni:#ffffff;--p-cta:#ffe100;--p-ctag:#ffe100;--p-ctai:#000000;--p-man:#ffffff;--p-mani:#000000;--p-sel:#0047d6;--p-sels:#0047d6;--p-sell:#ffe100;--p-tim:#ffe100;--p-spd:#39d5ff;--p-grd:#8fe04a;--p-heart:#ff5a6e;--p-elev:#ffe100;--z1:#f2f4f7;--seg-warm:#ff9f1a}
+@media(prefers-color-scheme:dark){:root[data-palette=contraste][data-theme=auto]{color-scheme:dark;--p-pbg:#000000;--p-card:#000000;--p-inset:#000000;--p-line:#ffffff;--p-ink:#ffffff;--p-mut:#ffffff;--p-btn:#000000;--p-btnl:#ffffff;--p-btni:#ffffff;--p-cta:#ffe100;--p-ctag:#ffe100;--p-ctai:#000000;--p-man:#ffffff;--p-mani:#000000;--p-sel:#0047d6;--p-sels:#0047d6;--p-sell:#ffe100;--p-tim:#ffe100;--p-spd:#39d5ff;--p-grd:#8fe04a;--p-heart:#ff5a6e;--p-elev:#ffe100;--z1:#f2f4f7;--seg-warm:#ff9f1a}}
+:root[data-palette=dynamique]{--p-r:14px;--p-rb:10px;--p-ri:12px;--p-bw:1px;--p-fw:900;--p-fs:italic;color-scheme:light;--p-pbg:linear-gradient(125deg,#ffd9ec 0%,#ffe0cf 55%,#ffe9a8 100%);--p-card:#ffffff;--p-inset:#fff3ee;--p-line:#e0a3bb;--p-ink:#35092b;--p-mut:#6e3a58;--p-btn:#ffe3ee;--p-btnl:#df8db0;--p-btni:#35092b;--p-cta:#ffc928;--p-ctag:linear-gradient(95deg,#ff8a1f,#ffc928);--p-ctai:#2a0c00;--p-man:#c2185b;--p-mani:#ffffff;--p-sel:linear-gradient(95deg,#8d1767,#c2185b);--p-sels:#c2185b;--p-sell:#5a0f45;--p-tim:#a8124c;--p-spd:#0b6fa4;--p-grd:#6a3fc0;--p-heart:#c2185b;--p-elev:#a84a00;--z1:#6f7f88;--seg-warm:#b45f00}
+:root[data-palette=dynamique][data-theme=dark]{color-scheme:dark;--p-pbg:linear-gradient(125deg,#2b0b45 0%,#7c1450 52%,#c4431d 100%);--p-card:#250c36;--p-inset:#180722;--p-line:#8a3f74;--p-ink:#fff6f0;--p-mut:#f0cfdc;--p-btn:#4d1a5a;--p-btnl:#a8478a;--p-btni:#ffffff;--p-cta:#ffc928;--p-ctag:linear-gradient(95deg,#ff8a1f,#ffc928);--p-ctai:#2a0c00;--p-man:#c2185b;--p-mani:#ffffff;--p-sel:linear-gradient(95deg,#8d1767,#c2185b);--p-sels:#c2185b;--p-sell:#ffc928;--p-tim:#ffc928;--p-spd:#ff6fa8;--p-grd:#bd9bff;--p-heart:#ff7043;--p-elev:#ffc928;--z1:#f2f4f7;--seg-warm:#ff9f1a}
+@media(prefers-color-scheme:dark){:root[data-palette=dynamique][data-theme=auto]{color-scheme:dark;--p-pbg:linear-gradient(125deg,#2b0b45 0%,#7c1450 52%,#c4431d 100%);--p-card:#250c36;--p-inset:#180722;--p-line:#8a3f74;--p-ink:#fff6f0;--p-mut:#f0cfdc;--p-btn:#4d1a5a;--p-btnl:#a8478a;--p-btni:#ffffff;--p-cta:#ffc928;--p-ctag:linear-gradient(95deg,#ff8a1f,#ffc928);--p-ctai:#2a0c00;--p-man:#c2185b;--p-mani:#ffffff;--p-sel:linear-gradient(95deg,#8d1767,#c2185b);--p-sels:#c2185b;--p-sell:#ffc928;--p-tim:#ffc928;--p-spd:#ff6fa8;--p-grd:#bd9bff;--p-heart:#ff7043;--p-elev:#ffc928;--z1:#f2f4f7;--seg-warm:#ff9f1a}}
+:root[data-palette=sobre]{--p-r:8px;--p-rb:6px;--p-ri:6px;--p-bw:1px;--p-fw:600;--p-fs:normal;color-scheme:light;--p-pbg:#f0f1f1;--p-card:#fbfbfb;--p-inset:#f0f1f1;--p-line:#cdd2d4;--p-ink:#22282b;--p-mut:#566065;--p-btn:#e8eaeb;--p-btnl:#c0c7ca;--p-btni:#22282b;--p-cta:#37474f;--p-ctag:#37474f;--p-ctai:#ffffff;--p-man:#dde3e6;--p-mani:#22282b;--p-sel:#4d636e;--p-sels:#4d636e;--p-sell:#37474f;--p-tim:#22282b;--p-spd:#3d6577;--p-grd:#4c5d51;--p-heart:#bd2543;--p-elev:#22282b;--z1:#6f7f88;--seg-warm:#b45f00}
+:root[data-palette=sobre][data-theme=dark]{color-scheme:dark;--p-pbg:#1b1e20;--p-card:#24282a;--p-inset:#1b1e20;--p-line:#3d4447;--p-ink:#e6e9ea;--p-mut:#a9b1b5;--p-btn:#2f3538;--p-btnl:#4a5256;--p-btni:#e6e9ea;--p-cta:#d9dfe2;--p-ctag:#d9dfe2;--p-ctai:#1b1e20;--p-man:#3a4347;--p-mani:#e6e9ea;--p-sel:#36454d;--p-sels:#36454d;--p-sell:#9fb6c1;--p-tim:#e6e9ea;--p-spd:#9fb6c1;--p-grd:#a3b3a7;--p-heart:#ff5a6e;--p-elev:#e6e9ea;--z1:#f2f4f7;--seg-warm:#ff9f1a}
+@media(prefers-color-scheme:dark){:root[data-palette=sobre][data-theme=auto]{color-scheme:dark;--p-pbg:#1b1e20;--p-card:#24282a;--p-inset:#1b1e20;--p-line:#3d4447;--p-ink:#e6e9ea;--p-mut:#a9b1b5;--p-btn:#2f3538;--p-btnl:#4a5256;--p-btni:#e6e9ea;--p-cta:#d9dfe2;--p-ctag:#d9dfe2;--p-ctai:#1b1e20;--p-man:#3a4347;--p-mani:#e6e9ea;--p-sel:#36454d;--p-sels:#36454d;--p-sell:#9fb6c1;--p-tim:#e6e9ea;--p-spd:#9fb6c1;--p-grd:#a3b3a7;--p-heart:#ff5a6e;--p-elev:#e6e9ea;--z1:#f2f4f7;--seg-warm:#ff9f1a}}
+:root[data-palette]{--bg:var(--p-inset);--card:var(--p-card);--ink:var(--p-ink);--mut:var(--p-mut);--acc:var(--p-cta);--line:var(--p-line);--speed:var(--p-spd);--grade:var(--p-grd);--play:var(--p-ink);--hr:var(--p-heart);--session-bg:var(--p-inset);--session-card:var(--p-card);--session-ink:var(--p-ink);--session-mut:var(--p-mut);--session-line:var(--p-line);--session-speed:var(--p-spd);--session-grade:var(--p-grd);--session-play:var(--p-ink);--session-hr:var(--p-heart);--session-timer:var(--p-tim);--session-panel:var(--p-inset);--session-chart:var(--p-inset);--session-button:var(--p-btn);--session-dialog-button:var(--p-btn);--hb:var(--p-pbg);--hbar:var(--p-card);--hpanel:var(--p-card);--hhist:var(--p-card);--hcard:var(--p-inset);--hdiv:var(--p-line);--hcta:var(--p-ctag);--hman:var(--p-sel)}
+:root[data-palette] body:not(.running):not(.ending){background:linear-gradient(var(--p-inset),var(--p-inset)) fixed;background:var(--p-pbg) fixed}
+:root[data-palette] body.running,:root[data-palette] body.ending{--hdiv:var(--p-line);background:var(--p-pbg) fixed}
+:root[data-palette] .preview-card,:root[data-palette] .result-chart,:root[data-palette] body.running .run-plot-card{--plot-speed:var(--p-spd);--plot-elevation:var(--p-elev);--plot-grade:var(--p-grd);--plot-heart:var(--p-heart)}
+:root[data-palette] section,:root[data-palette] body.running section,:root[data-palette] body.ending section,:root[data-palette] .app-dialog,:root[data-palette] #profileMenu,:root[data-palette] .countdown-card,:root[data-palette] .seg-track,:root[data-palette] .seg-card,:root[data-palette] .similar-panel{border-radius:var(--p-r)}
+:root[data-palette] body:not(.running):not(.ending) section,:root[data-palette] #dashboard section,:root[data-palette] body.running section,:root[data-palette] body.ending section,:root[data-palette] .similar-panel{border:var(--p-bw) solid var(--p-line)}
+:root[data-palette] .seg-card .seg-glow,:root[data-palette] .seg-glow::after{border-radius:calc(var(--p-r) - 2px)}
+:root[data-palette] button:not(.connection-dot):not(#photoButton):not(#photoRemove),:root[data-palette] input:not([type=checkbox]),:root[data-palette] select,:root[data-palette] .picker-import,:root[data-palette] .share-links a{border-radius:var(--p-rb)}
+:root[data-palette] .preview-card,:root[data-palette] .result-metrics .metric,:root[data-palette] .settings-box,:root[data-palette] .profile-row,:root[data-palette] .zone-row,:root[data-palette] .profile-default,:root[data-palette] body.ending .result-chart,:root[data-palette] .training-empty,:root[data-palette] #similarStats div,:root[data-palette] #dashboard .training-grid .training-card,:root[data-palette] .history-card{border-radius:var(--p-ri)}
+:root[data-palette] .scope-toggle{border-radius:var(--p-rb)}:root[data-palette] .scope-toggle button:not(.connection-dot):not(#photoButton):not(#photoRemove){border-radius:0}
+:root[data-palette] .connection-device{border-radius:var(--p-rb)}:root[data-palette] body.running.free-running .free-speed-open:not(.connection-dot):not(#photoButton):not(#photoRemove){border-radius:var(--p-ri)}
+:root[data-palette] h1,:root[data-palette] h2,:root[data-palette] h3,:root[data-palette] h4,:root[data-palette] .big,:root[data-palette] .metric strong,:root[data-palette] .seg-card strong,:root[data-palette] .seg-time,:root[data-palette] .seg-value,:root[data-palette] .seg-name,:root[data-palette] #metrics strong{font-weight:var(--p-fw);font-style:var(--p-fs)}
+:root[data-palette] #dashboard .connection-device{background:var(--p-btn);border-color:var(--p-btnl);color:var(--p-btni)}
+:root[data-palette] body:not(.running):not(.ending) button:not(.connection-dot),:root[data-palette] body:not(.running):not(.ending) .picker-import{background:var(--p-btn);border-color:var(--p-btnl);color:var(--p-btni)}
+:root[data-palette] body:not(.running):not(.ending) .connection-device button:not(.connection-dot),:root[data-palette] .photo-pick #photoButton#photoButton{background:transparent;color:inherit}
+:root[data-palette] body:not(.running):not(.ending) input,:root[data-palette] body:not(.running):not(.ending) select{border-color:var(--p-btnl);background:var(--p-inset);color:var(--p-ink)}
+:root[data-palette] body:not(.running):not(.ending) button[aria-pressed=true]:not(.connection-dot),:root[data-palette] #dashboard .training-grid .training-card[aria-pressed=true],:root[data-palette] #kindPicker button[aria-pressed=true],:root[data-palette] #similar .similar-choice button[aria-pressed=true],:root[data-palette] #settings #settingsTabs button[aria-pressed=true],:root[data-palette] #settings .settings-choice button[aria-pressed=true],:root[data-palette] #profileMenuList button[aria-pressed=true],:root[data-palette] .scope-toggle button[aria-pressed=true],:root[data-palette] body.ending .history-card[aria-pressed=true]{background:var(--p-sel)!important;color:#fff!important;border-color:var(--p-sell);box-shadow:inset 0 0 0 2px var(--p-sell)}
+:root[data-palette] #dashboard .training-grid .training-card[aria-pressed=true],:root[data-palette] body.ending .history-card[aria-pressed=true]{box-shadow:none}
+:root[data-palette] body.ending .history-card[aria-pressed=true] *{color:#fff}
+:root[data-palette] #dashboard .training-grid .training-card[aria-pressed=true]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23222' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:root[data-palette] #dashboard .training-grid .training-card:not([aria-pressed=true]),:root[data-palette] .history-card:not([aria-pressed=true]){background:var(--p-inset)!important;border-color:var(--p-line)!important;color:var(--p-ink)!important}
+:root[data-palette] #dashboard .training-card-meta>span strong{color:var(--p-ink)!important}
+:root[data-palette] .kind-tag{background:transparent;color:inherit}
+:root[data-palette] body:not(.running):not(.ending) .go,:root[data-palette] body:not(.running):not(.ending) button.go:not(.connection-dot),:root[data-palette] #dashboard .dashboard-grid #newTraining,:root[data-palette] #dashboard .preview-actions #start,:root[data-palette] body.running .run-actions #pause,:root[data-palette] body.ending .end-actions .go,:root[data-palette] .share-links a{background:var(--p-ctag);color:var(--p-ctai);border-color:transparent}
+:root[data-palette] #dashboard .preview-actions #startManual{background:var(--p-man);color:var(--p-mani)}:root[data-palette] #dashboard .preview-actions #startManual small{color:inherit}
+:root[data-palette] #dashboard #openHistory,:root[data-palette] #similar #similarAgain{background:var(--p-btn);color:var(--p-btni);border:1px solid var(--p-btnl)}
+:root[data-palette] body.running .run-actions button:not(#pause):not(#stop),:root[data-palette] body.ending .end-actions button:not(.go){background:var(--p-btn);border-color:var(--p-btnl);color:var(--p-btni)}
+:root[data-palette] body.running .run-actions #stop,:root[data-palette] #cancelFreeSpeed{background:#c92444;border-color:#c92444;color:#fff}
+:root[data-palette] .seg-badge{background:var(--p-ctag);color:var(--p-ctai)}:root[data-palette] .seg-card.soon .seg-badge{background:#ff9f1a;color:#10210a}
+:root[data-palette] .end-card{background:var(--p-card);color:var(--p-ink)}:root[data-palette] .end-heading{border-color:var(--p-line)}:root[data-palette] .end-heading p,:root[data-palette] .result-metrics .metric span,:root[data-palette] .hr-toggle{color:var(--p-mut)}
+:root[data-palette] body.ending .result-metrics .metric{background:var(--p-inset)}:root[data-palette] body.history-detail #end .result-metrics .metric{background:none;border-radius:0}
+:root[data-palette=dynamique] #similar{--mut:var(--p-ink)}
+:root[data-palette] body.ending .end-actions{box-shadow:0 -6px 16px rgba(0,0,0,.22)}:root[data-palette] body.history-detail .end-actions{box-shadow:none}
+:root[data-palette] .profile-badge{background:var(--p-sels)}
+:root[data-palette] #similar .similar-new{border-color:var(--p-cta)}:root[data-palette] .similar-plot .area{fill:var(--p-grd)}
+:root[data-palette] body:not(.running):not(.ending) #profileList button.danger:not(.connection-dot){background:#a12b35;border-color:#a12b35;color:#fff}
+:root[data-palette] .history-card[aria-pressed=true]{border-color:var(--p-sell)!important}
+[data-select=palette] button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px!important;font-size:15px!important;text-align:center}
+[data-select=palette] button::before{content:"12";order:-1;height:30px;line-height:30px;border:6px solid;border-bottom-width:16px;border-color:var(--w-bg);border-radius:8px;background:var(--w-card);color:var(--w-tim);font-size:18px;font-weight:800;box-shadow:inset 0 -3px 0 var(--w-cta),0 0 0 1px var(--hdiv)}
+[data-select=palette] [data-value=original]{--w-bg:#e9eef8;--w-card:#ffffff;--w-tim:#4f6900;--w-cta:#c5e84a}:root[data-theme=dark] [data-select=palette] [data-value=original]{--w-bg:#123a73;--w-card:#0d2045;--w-tim:#c5e84a;--w-cta:#c5e84a}
+[data-select=palette] [data-value=moderne]{--w-bg:#f1eef7;--w-card:#ffffff;--w-tim:#5b3fd1;--w-cta:#5b3fd1}:root[data-theme=dark] [data-select=palette] [data-value=moderne]{--w-bg:#16141d;--w-card:#221f2c;--w-tim:#b9a5ff;--w-cta:#b9a5ff}
+[data-select=palette] [data-value=contraste]{--w-bg:#ffffff;--w-card:#ffffff;--w-tim:#0038ab;--w-cta:#000000}:root[data-theme=dark] [data-select=palette] [data-value=contraste]{--w-bg:#000000;--w-card:#000000;--w-tim:#ffe100;--w-cta:#ffe100}
+[data-select=palette] [data-value=dynamique]{--w-bg:#ffe0cf;--w-card:#ffffff;--w-tim:#a8124c;--w-cta:#ffc928}:root[data-theme=dark] [data-select=palette] [data-value=dynamique]{--w-bg:#7c1450;--w-card:#250c36;--w-tim:#ffc928;--w-cta:#ffc928}
+[data-select=palette] [data-value=sobre]{--w-bg:#f0f1f1;--w-card:#fbfbfb;--w-tim:#22282b;--w-cta:#37474f}:root[data-theme=dark] [data-select=palette] [data-value=sobre]{--w-bg:#1b1e20;--w-card:#24282a;--w-tim:#e6e9ea;--w-cta:#d9dfe2}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] [data-select=palette] [data-value=original]{--w-bg:#123a73;--w-card:#0d2045;--w-tim:#c5e84a;--w-cta:#c5e84a}:root[data-theme=auto] [data-select=palette] [data-value=moderne]{--w-bg:#16141d;--w-card:#221f2c;--w-tim:#b9a5ff;--w-cta:#b9a5ff}:root[data-theme=auto] [data-select=palette] [data-value=contraste]{--w-bg:#000000;--w-card:#000000;--w-tim:#ffe100;--w-cta:#ffe100}:root[data-theme=auto] [data-select=palette] [data-value=dynamique]{--w-bg:#7c1450;--w-card:#250c36;--w-tim:#ffc928;--w-cta:#ffc928}:root[data-theme=auto] [data-select=palette] [data-value=sobre]{--w-bg:#1b1e20;--w-card:#24282a;--w-tim:#e6e9ea;--w-cta:#d9dfe2}}
+@media(max-width:600px){#settings [data-select=palette]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){#settings .settings-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.settings-pair>div{min-width:0}#settings .settings-pair button{min-height:72px}}
 </style>
 </head>
 <body>
@@ -841,7 +903,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.36</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.37</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -859,13 +921,18 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
    <p id="backupStatus" role="status" aria-live="polite"></p>
   </section>
   <section class="similar-panel settings-panel" data-tab="display" hidden><h3>Langue et affichage</h3>
-   <h4 id="langTitle">Langue de l’application et des annonces vocales</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="langTitle" data-select="language" style="--n:3"></div>
+   <div class="settings-pair"><div>
+   <h4 id="langTitle">Langue et annonces vocales</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="langTitle" data-select="language" style="--n:2"></div>
    <select id="language" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="fr" lang="fr">Français</option><option value="en" lang="en">English</option></select>
-   <h4 id="unitsTitle">Unités</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="unitsTitle" data-select="units" style="--n:3"></div>
+   </div><div>
+   <h4 id="unitsTitle">Unités</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="unitsTitle" data-select="units" style="--n:2"></div>
    <select id="units" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="metric" data-note="km, km/h">Métrique</option><option value="imperial" data-note="miles, mph">Impérial</option></select>
+   </div></div>
    <p id="unitsStatus" role="status"></p>
    <p>Changer la langue ou les unités recharge l’application : le capteur cardio sera à reconnecter.</p>
-   <h4 id="themeTitle">Thème de l’application</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="themeTitle" data-select="theme" style="--n:3"></div>
+   <h4 id="paletteTitle">Thème de couleur</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="paletteTitle" data-select="palette" style="--n:5"></div>
+   <select id="palette" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="original">Original</option><option value="moderne">Moderne</option><option value="contraste">Contrasté</option><option value="dynamique">Dynamique</option><option value="sobre">Sobre</option></select>
+   <h4 id="themeTitle">Luminosité</h4><div class="similar-choice settings-choice" role="group" aria-labelledby="themeTitle" data-select="theme" style="--n:3"></div>
    <select id="theme" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Automatique</option></select>
    <p id="themeStatus" role="status"></p>
   </section>
@@ -1109,7 +1176,13 @@ Affichage=Display
 Langue et affichage=Language and display
 Langue de l’application et des annonces vocales=Language of the app and voice announcements
 Changer la langue ou les unités recharge l’application : le capteur cardio sera à reconnecter.=Changing the language or units reloads the app: you will need to reconnect the heart rate sensor.
-Thème de l’application=App theme
+Langue et annonces vocales=Language and voice announcements
+Thème de couleur=Colour theme
+Luminosité=Brightness
+Moderne=Modern
+Contrasté=High contrast
+Dynamique=Dynamic
+Sobre=Minimal
 Sombre=Dark
 Clair=Light
 Automatique=Automatic
@@ -3492,6 +3565,13 @@ function openSettings(tab='profiles'){
 }
 SETTINGS_TABS.forEach(([tab,label])=>{const button=document.createElement('button');button.type='button';button.dataset.tab=tab;button.textContent=label;button.onclick=()=>showSettingsTab(tab);$('settingsTabs').append(button)});
 $('units').value=IMPERIAL?'imperial':'metric';$('language').value=LANG;
+$('palette').value=document.documentElement.dataset.palette||'original';
+$('palette').addEventListener('change',()=>{
+ const palette=$('palette').value;
+ if(palette==='original')delete document.documentElement.dataset.palette;else document.documentElement.dataset.palette=palette;
+ try{localStorage.setItem('ht.palette',palette);$('themeStatus').textContent=''}
+ catch{$('themeStatus').textContent='Impossible d’enregistrer le thème sur cet appareil.'}
+});
 document.querySelectorAll('[data-select]').forEach(group=>{
  const select=$(group.dataset.select),update=()=>{for(const button of group.children)button.setAttribute('aria-pressed',String(button.dataset.value===select.value))};
  for(const option of select.options){

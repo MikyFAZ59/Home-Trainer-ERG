@@ -683,6 +683,15 @@ body.running:not(.free-running) #run .run-metrics #meas:empty{display:none}
 .ask-body{display:flex;gap:16px;align-items:flex-start}.ask-body>div{min-width:0;overflow-wrap:anywhere}#askTitle{font-size:21px;line-height:1.25;margin:0 0 6px}#askText{margin:0;font-size:16px;color:var(--mut)}
 .ask-icon{flex:none;width:48px;height:48px;border-radius:50%;background:var(--ask);color:var(--ask-ink);display:grid;place-items:center}#askIcon{width:26px;height:26px;min-height:0}
 .ask-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-top:20px}#askDialog .ask-actions button{min-height:54px;font-size:16px;font-weight:600}#askDialog #askOk#askOk{background:var(--ask);color:var(--ask-ink);border-color:transparent;font-weight:700}
+/* Historique : qui a fait la séance */
+.history-card{display:flex;align-items:center;gap:12px}.history-card>div{flex:1;min-width:0}.history-card .history-who{font-weight:700;color:var(--ink)}
+.history-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.history-filter[hidden]{display:none}.history-filter button{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:4px 14px;font-size:15px;font-weight:600}:root:not([data-palette]) .history-filter button{border-radius:999px}
+.history-filter button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-filter button[aria-pressed=true]{background:#0a5ff0!important;border-color:#0a5ff0;color:#fff;box-shadow:inset 0 0 0 2px #fff}.history-filter button[aria-pressed=true] span{color:#fff!important}
+:root[data-palette] .history-filter button[aria-pressed=true]{background:var(--p-sel)!important;border-color:var(--p-sell);box-shadow:inset 0 0 0 2px var(--p-sell)}
+body.history-detail .history-filter{gap:6px;margin-bottom:8px;flex:none}body.history-detail .history-filter button{min-height:38px;padding:3px 10px;font-size:13px}
+.avatar.unknown{--c:#8a5a00!important}
+#resultPerson{display:inline-flex;align-items:center;gap:8px;max-width:45%;font-weight:700}#resultPerson[hidden]{display:none}#resultPerson span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#resultPerson svg{width:14px;height:14px;min-height:0;flex:none}#resultPerson.unknown{border-color:#ffb454}
+body.history-detail #end #resultPerson{font-size:15px;padding:3px 10px}
 /* Réglages */
 .settings-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.settings-head h2,.settings-panel h3,.settings-panel h4,.settings-panel p,.settings-tabs p{margin:0}
 .settings-layout{display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr);gap:14px}
@@ -919,7 +928,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 <div id="settings" hidden>
  <div class="settings-head"><h2>Réglages</h2><button id="settingsBack">Retour à l’accueil</button></div>
  <div class="settings-layout">
-  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.39</strong></p></nav>
+  <nav class="similar-panel settings-tabs" aria-label="Rubriques des réglages"><div id="settingsTabs"></div><p>ClickRide <strong id="appVersion">v1.40</strong></p></nav>
   <section class="similar-panel settings-panel" data-tab="profiles"><h3>Profils</h3>
    <p>« Modifier » permet de changer le nom, la photo, les zones cardiaques et le profil par défaut.</p>
    <div id="profileList"></div><p id="profileListStatus" role="status" aria-live="polite"></p><button id="profileNew" class="go">＋ Nouveau profil</button>
@@ -1008,6 +1017,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
   <div class="picker-heading"><div><h2>Historique des séances</h2><span class="picker-count" id="historyCount"></span></div><button id="historyBack">Retour à l’accueil</button></div>
   <p class="history-status">Séances enregistrées sur cet appareil. Dans le détail, choisissez « Efforts uniquement » ou « Tout » pour les performances et le bilan par étape.</p>
   <p id="historyStatus" class="history-status" role="status" aria-live="polite"></p>
+  <div id="historyFilter" class="history-filter" role="group" aria-label="Filtrer par profil" hidden></div>
   <div id="historyList" class="history-list"></div>
  </section>
 </div>
@@ -1070,7 +1080,7 @@ body.history-detail #history .history-card span,body.history-detail #history .hi
 </div>
 <div id="end" hidden>
  <section class="end-card" id="endCard">
-  <div class="end-heading"><h2>Séance terminée</h2><p id="resultName"></p><button id="back">Retour à l’accueil</button></div>
+  <div class="end-heading"><h2>Séance terminée</h2><p id="resultName"></p><button type="button" id="resultPerson" aria-haspopup="dialog" hidden></button><button id="back">Retour à l’accueil</button></div>
   <p id="endControlStatus" role="alert"></p>
   <h3 id="totalHeading">Séance entière</h3>
   <div class="metrics result-metrics" id="totalMetrics">
@@ -1290,6 +1300,12 @@ Réessayer l’enregistrement dans l’historique=Retry saving to history
 Garmin : connect.garmin.com, « Importer des données ».=Garmin: connect.garmin.com, “Import Data”.
 Strava : strava.com/upload/select.=Strava: strava.com/upload/select.
 Qui s’entraîne ?=Who is training?
+Profil à préciser=Profile to be set
+Qui a fait cette séance ?=Who did this workout?
+Qui a fait la séance : {}=Who did the workout: {}
+Filtrer par profil=Filter by profile
+Tous=All
+Impossible d’enregistrer ce choix : {t}.=Unable to save this choice: {}.
 Séance interrompue=Interrupted workout
 La dernière séance ne s’est pas terminée normalement.=The last workout did not end normally.
 Enregistrer dans l’historique=Save to history
@@ -1762,8 +1778,8 @@ const tr=(()=>{
  }
 })();
 // Noms saisis par l'utilisateur : jamais traduits, sauf ceux que l'application crée elle-même
-const USER_TEXT='.training-card-title,#selectedTitle,.profile-row strong,#profileMenuList span,.profile-btn span,#exportTraining option,#resultName,.history-name';
-const trUser=text=>text.split(' · ').map(part=>/^(Aucune séance sélectionnée|Nouvelle séance|Séance libre|Invité|Profil \d+|Séance)$/.test(part.trim())?tr(part):part).join(' · ');
+const USER_TEXT='.training-card-title,#selectedTitle,.profile-row strong,#profileMenuList span,.profile-btn span,#exportTraining option,#resultName,.history-name,.history-who,.person-name';
+const trUser=text=>text.split(' · ').map(part=>/^(Aucune séance sélectionnée|Nouvelle séance|Séance libre|Invité|Profil à préciser|Profil \d+|Séance)$/.test(part.trim())?tr(part):part).join(' · ');
 function startTranslation(){
  if(LANG!=='en')return;
  document.documentElement.lang='en';
@@ -2426,17 +2442,18 @@ async function deleteProfile(p){
  const ok=saveProfileStore();renderProfileButton();renderProfileList();
  $('profileListStatus').textContent=ok?`Profil « ${p.name} » supprimé.`:'Impossible d’enregistrer : stockage de l’appareil indisponible.'
 }
-// Accueil : choix rapide du profil
-function openProfileMenu(){
- const list=$('profileMenuList'),menu=$('profileMenu'),box=$('profileButton').getBoundingClientRect();list.textContent='';
+// Accueil : choix rapide du profil ; historique : qui a fait la séance
+function openPeopleMenu(anchor,title,selected,pick){
+ const list=$('profileMenuList'),menu=$('profileMenu'),box=anchor.getBoundingClientRect();list.textContent='';$('profileMenuTitle').textContent=title;
  allProfiles().forEach(p=>{
   const button=document.createElement('button'),name=document.createElement('span');name.textContent=p.name;
-  button.setAttribute('aria-pressed',String(p.id===activeProfileId));button.append(avatarEl(p,32),name);
-  button.onclick=()=>{activeProfileId=p.id;renderProfileButton();menu.close()};list.append(button)
+  button.setAttribute('aria-pressed',String(p.id===selected));button.append(avatarEl(p,32),name);
+  button.onclick=()=>{menu.close();pick(p)};list.append(button)
  });
  menu.showModal();
  menu.style.left=Math.max(8,Math.min(box.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=box.bottom+6+'px'
 }
+const openProfileMenu=()=>openPeopleMenu($('profileButton'),'Qui s’entraîne ?',activeProfileId,p=>{activeProfileId=p.id;renderProfileButton()});
 const METHODS=[['bpm','bpm (manuel)'],['fcmax','% FC max'],['rfc','% RFC'],['lthr','% FC seuil lactique']];
 const METHOD_HELP={bpm:'Saisissez directement la fin de chaque zone en battements par minute.',fcmax:'Zones calculées en pourcentage de la FC max.',rfc:'Zones calculées sur la réserve de FC (FC max moins FC repos).',lthr:'Zones calculées en pourcentage de la FC au seuil lactique ; la zone 5 va jusqu’à la FC max.'};
 function renderProfileEditor(){
@@ -3001,7 +3018,8 @@ document.addEventListener('fullscreenchange',()=>{
 });
 $('stop').onclick=()=>{if($('stop').textContent!==T('Confirmer la fin')){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
-const sessionResult=()=>({id:S.id||crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,...(S.free?{}:{plan:S.q}),profile:{name:activeProfile().name,maxHr:activeProfile().maxHr,ends:[...zoneEnds(activeProfile())]},simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})});
+const sessionResult=()=>({id:S.id||crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,...(S.free?{}:{plan:S.q}),profile:sessionProfile(activeProfile()),simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingPower:S.missingPower}:{})});
+const sessionProfile=p=>({id:p.id,name:p.name,maxHr:p.maxHr,ends:[...zoneEnds(p)]});
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
  $('stop').textContent='Terminer la séance';
  if(!S.simulated)stopTreadmill();
@@ -3071,30 +3089,62 @@ const averageRate=rates=>rates.length?`${Math.round(rates.reduce((a,b)=>a+b,0)/r
 const maximumRate=rates=>rates.length?`${rates.reduce((max,value)=>Math.max(max,value),0)} bpm`:'—';
 // Écran large : la liste reste à gauche du détail, la page « liste seule » n'a donc pas lieu d'être.
 // Écran étroit : la liste sert à choisir, sauf s'il n'y a qu'une séance.
-const historyWide=matchMedia('(min-width:900px)'),historyDirect=()=>historyWide.matches||$('historyList').children.length===1;
+const historyWide=matchMedia('(min-width:900px)'),historyDirect=()=>historyWide.matches||historySessions.length===1;
+// Personne qui a fait la séance : le profil s'il existe encore (nom et photo à jour), sinon le nom gardé avec la séance
+function historyPerson(session){
+ const saved=session.profile;if(!saved?.name)return {key:'unknown',name:'Profil à préciser',unknown:true};
+ const live=allProfiles().find(p=>saved.id?p.id===saved.id:p.name===saved.name);
+ return live?{...live,key:live.id}:{key:`nom:${saved.name}`,name:saved.name}
+}
+function personAvatar(person,size){const el=avatarEl(person,size);if(person.unknown){el.textContent='?';el.classList.add('unknown')}return el}
+let historySessions=[],historyFilter='all';
+function renderHistory(keepId){
+ const people=new Map();for(const session of historySessions){const person=historyPerson(session);if(!people.has(person.key))people.set(person.key,person)}
+ if(!people.has(historyFilter))historyFilter='all';
+ const bar=$('historyFilter');bar.textContent='';bar.hidden=people.size<2;
+ for(const person of [{key:'all',name:'Tous'},...people.values()]){
+  const button=document.createElement('button'),name=document.createElement('span');button.type='button';button.setAttribute('aria-pressed',String(person.key===historyFilter));name.textContent=person.name;if(person.key!=='all'){name.className='person-name';button.append(personAvatar(person,24))}
+  button.append(name);button.onclick=()=>{historyFilter=person.key;renderHistory(document.body.classList.contains('history-detail')?result?.id:undefined)};bar.append(button)
+ }
+ const sessions=historySessions.filter(session=>historyFilter==='all'||historyPerson(session).key===historyFilter);
+ $('historyList').innerHTML='';
+ $('historyCount').textContent=`${sessions.length} séance${sessions.length===1?'':'s'}`;
+ $('historyStatus').textContent=sessions.length?'':'Aucune séance terminée enregistrée sur cet appareil.';
+ sessions.forEach(session=>{
+  const person=historyPerson(session),card=document.createElement('button');card.className='history-card';
+  const text=document.createElement('div'),title=document.createElement('strong'),who=document.createElement('span'),date=document.createElement('span'),summary=document.createElement('small');
+  title.className='history-name';title.textContent=session.name||'Séance';who.className='history-who';who.textContent=person.name;date.textContent=new Date(session.t0).toLocaleString(LOCALE,{dateStyle:'medium',timeStyle:'short'});
+  summary.textContent=`${session.free?'Séance libre · ':''}${formatElapsed(session.T)}${session.missingSpeed?'':` · ${formatDistance(session.D)}`} · ${Number.isFinite(session.U)?kilojoules(session.U):'— kJ'}`;
+  card.setAttribute('aria-pressed','false');
+  text.append(title,who,date,summary);card.append(personAvatar(person,40),text);card.onclick=()=>{
+   $('historyList').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed','false'));
+   card.setAttribute('aria-pressed','true');result=session;resultFromHistory=true;showEnd()
+  };$('historyList').append(card)
+ });
+ if(sessions.length&&historyDirect()){const card=$('historyList').children[Math.max(0,sessions.findIndex(session=>session.id===keepId))];card.click();card.scrollIntoView({block:'nearest'})}
+}
 async function showHistory(keepId){
  try{
   await migrateLastResult();
-  const sessions=await historyOperation('readonly',store=>store.getAll());
-  sessions.sort((a,b)=>b.t0-a.t0);
-  view('history');$('historyList').innerHTML='';
-  $('historyCount').textContent=`${sessions.length} séance${sessions.length===1?'':'s'}`;
-  $('historyStatus').textContent=sessions.length?'':'Aucune séance terminée enregistrée sur cet appareil.';
-  sessions.forEach(session=>{
-   const stats=effortStats(session),card=document.createElement('button');card.className='history-card';
-   const title=document.createElement('strong'),date=document.createElement('span'),summary=document.createElement('small');
-   title.className='history-name';title.textContent=session.name||'Séance';date.textContent=new Date(session.t0).toLocaleString(LOCALE,{dateStyle:'medium',timeStyle:'short'});
-   summary.textContent=`${session.free?'Séance libre · ':''}${formatElapsed(session.T)}${session.missingSpeed?'':` · ${formatDistance(session.D)}`} · ${Number.isFinite(session.U)?kilojoules(session.U):'— kJ'}`;
-   card.setAttribute('aria-pressed','false');
-   card.append(title,date,summary);card.onclick=()=>{
-    $('historyList').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed','false'));
-    card.setAttribute('aria-pressed','true');result=session;resultFromHistory=true;showEnd()
-   };$('historyList').append(card)
-  });
-  if(sessions.length&&historyDirect()){const card=$('historyList').children[Math.max(0,sessions.findIndex(session=>session.id===keepId))];card.click();card.scrollIntoView({block:'nearest'})}
- }catch(error){view('history');$('historyList').innerHTML='';$('historyCount').textContent='';$('historyStatus').textContent=`Impossible de charger l’historique : ${error.message}. Réessayez.`}
+  historySessions=(await historyOperation('readonly',store=>store.getAll())).sort((a,b)=>b.t0-a.t0);
+  view('history');renderHistory(keepId)
+ }catch(error){view('history');$('historyFilter').hidden=true;$('historyList').innerHTML='';$('historyCount').textContent='';$('historyStatus').textContent=`Impossible de charger l’historique : ${error.message}. Réessayez.`}
 }
-$('openHistory').onclick=()=>showHistory();
+function renderResultPerson(){
+ const button=$('resultPerson');button.hidden=!resultFromHistory;if(!resultFromHistory)return;
+ const person=historyPerson(result),name=document.createElement('span'),arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');name.className='person-name';name.textContent=person.name;
+ arrow.setAttribute('viewBox','0 0 14 14');arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<path d="M2 4.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/>';
+ button.classList.toggle('unknown',!!person.unknown);button.setAttribute('aria-label',`Qui a fait la séance : ${person.name}`);button.replaceChildren(personAvatar(person,28),name,arrow)
+}
+$('resultPerson').onclick=()=>{
+ const session=result;
+ openPeopleMenu($('resultPerson'),'Qui a fait cette séance ?',historyPerson(session).key,async p=>{
+  const changed={...session,profile:sessionProfile(p)};
+  try{await historyOperation('readwrite',store=>store.put(changed));if(historyFilter!==p.id)historyFilter='all';await showHistory(session.id)}
+  catch(error){$('msg').textContent=`Impossible d’enregistrer ce choix : ${error.message}.`}
+ })
+};
+$('openHistory').onclick=()=>{historyFilter='all';showHistory()};
 $('historyBack').onclick=()=>view('edit');
 async function deleteHistorySession(){
  const session=result;
@@ -3257,7 +3307,7 @@ function showEnd(){
  });
  if(rowsToShow.length>1)addRow($('effortFoot'),['Total',formatElapsed(shown.duration),averagePower(shown),averageCadence(shown.cadences),kilojoules(shown.work),averageRate(shown.rates),maximumRate(shown.rates)]);
  $('back').textContent=resultFromHistory?'Retour':'Retour à l’accueil';
- $('deleteHistory').hidden=!resultFromHistory;
+ $('deleteHistory').hidden=!resultFromHistory;renderResultPerson();
  $('retryHistory').hidden=!pendingHistoryResult;
  $('historySaveStatus').textContent=pendingHistoryResult?'Séance en attente d’enregistrement dans l’historique.':'';
  drawResultPlot(result)
@@ -3702,13 +3752,15 @@ $('restoreFile').onchange=async()=>{
   if(trainings&&!persistLibrary(next))throw new Error('espace de stockage insuffisant');
   addedKinds.forEach(([name,value])=>saveKind(name,value));
   const blank=JSON.stringify(normalizeProfile(standardProfile('p1','Profil 1')));let profiles=0;
+  const profileIds=new Map([['guest','guest']]);
   const incoming=(Array.isArray(data.profiles?.profiles)?data.profiles.profiles:[]).filter(validProfile).map(normalizeProfile);
   if(incoming.length&&!(incoming.length===1&&JSON.stringify(incoming[0])===blank)){
    const fresh=profileStore.profiles.length===1&&JSON.stringify(normalizeProfile(profileStore.profiles[0]))===blank;
    const before=structuredClone(profileStore),list=fresh?[]:[...profileStore.profiles];
    for(const profile of incoming){
-    if(list.some(other=>other.name===profile.name))continue;
+    const same=list.find(other=>other.name===profile.name),old=profile.id;if(same){profileIds.set(old,same.id);continue}
     if(list.some(other=>other.id===profile.id)||profile.id==='guest')profile.id=crypto.randomUUID();
+    profileIds.set(old,profile.id);
     list.push(profile);profiles++
    }
    profileStore.profiles=list;
@@ -3720,6 +3772,7 @@ $('restoreFile').onchange=async()=>{
   for(const session of Array.isArray(data.history)?data.history:[]){
    if(!validHistory(session)){skipped++;continue}
    if(known.has(session.id))continue;
+   if(session.profile?.id){const id=profileIds.get(session.profile.id);if(id)session.profile.id=id;else delete session.profile.id}
    await historyOperation('readwrite',store=>store.put(session));known.add(session.id);sessions++
   }
   saved();fillExportList();
